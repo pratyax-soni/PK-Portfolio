@@ -8,7 +8,7 @@ interface Props {
   title: string;
   text?: string;
   href?: string;
-  headingLevel?: 'h3' | 'h4';
+  headingLevel?: 'h2' | 'h3' | 'h4';
 }
 const { number, title, text, href, headingLevel: H = 'h3' } = Astro.props;
 const Tag = href ? 'a' : 'div';

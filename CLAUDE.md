@@ -137,6 +137,8 @@ TODO.md (founder photos, project screenshots, resume PDF).
 - pnpm is v12 with a minimum release age: very new versions are skipped (adapter resolved to
   15.0.0-beta.6). Native build scripts are allowed per package in `pnpm-workspace.yaml`.
 - TypeScript stays on 6.x: `@astrojs/check` does not support TypeScript 7 yet.
+- New static page → add its path to `src/lib/routes.ts` (feeds the sitemap). Collection pages are automatic.
+- Studio facts shared across pages (principles, team, contact, stack) live in `src/config/`; never invent values.
 - React costs ~68 KB gzip on every page that has an island (today: only the theme toggle).
 - Tailwind v4 has no tailwind.config.js. Tokens go in CSS via `@theme`. Don't create one.
 - Keystatic + Cloudflare: GitHub mode needs the OAuth app's callback set to

@@ -1,0 +1,60 @@
+---
+/**
+ * FAQ list using native <details> (keyboard and screen-reader friendly, works without JS),
+ * plus FAQPage structured data for search engines.
+ */
+interface Props {
+  items: { question: string; answer: string }[];
+  headingId?: string;
+  title?: string;
+}
+const { items, headingId = 'faq-title', title = 'Questions people ask' } = Astro.props;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+{items.length > 0 && (
+  <div class="grid gap-10 lg:grid-cols-12">
+    <h2 id={headingId} class="text-step-4 lg:col-span-4">
+      {title}
+    </h2>
+    <div class="lg:col-span-8">
+      {items.map((f) => (
+        <details class="faq border-b border-hairline first:border-t">
+          <summary class="flex cursor-pointer items-baseline justify-between gap-6 py-6 text-step-1">
+            <span>{f.question}</span>
+            <span aria-hidden="true" class="faq-icon text-muted">
+              +
+            </span>
+          </summary>
+          <p class="max-w-[62ch] pb-7 text-muted">{f.answer}</p>
+        </details>
+      ))}
+    </div>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </div>
+)}
+
+<style>
+  .faq summary {
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-icon {
+    display: inline-block;
+    transition: transform 0.25s ease;
+  }
+  .faq[open] .faq-icon {
+    transform: rotate(45deg);
+  }
+</style>

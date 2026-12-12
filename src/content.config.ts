@@ -11,11 +11,19 @@ const services = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/services' }),
   schema: z.object({
     title: z.string(),
+    /** Browser tab / search result title. Falls back to title. */
+    seoTitle: z.string().optional(),
     order: z.number().int(),
     /** One line, plain English, what the client gets. Shown on the home page list. */
     outcome: z.string(),
     /** Meta description and card summary. */
     summary: z.string(),
+    /** The service page's H1: the promise, in the client's words. */
+    headline: z.string(),
+    /** Situations where this service helps. Written as the client would describe them. */
+    forWho: z.array(z.string()).default([]),
+    included: z.array(z.string()).default([]),
+    faqs: z.array(z.object({ question: z.string(), answer: z.string() })).default([]),
   }),
 });
 

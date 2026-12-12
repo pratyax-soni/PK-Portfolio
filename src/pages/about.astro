@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import Section from '../components/ui/Section.astro';
+import FinalCta from '../components/home/FinalCta.astro';
+import { principles, team } from '../config/studio';
+import { stack } from '../config/site';
+
+const people = team.filter((p) => p.name.trim());
+---
+
+<BaseLayout
+  title="About: a two-person software studio in India"
+  description="PK Solutions is two experienced developers in India building web apps, mobile apps and automation for small businesses and startups, with no account managers in between."
+>
+  <header class="container-site pt-[clamp(3rem,8vw,7rem)] pb-[clamp(3rem,6vw,5rem)]">
+    <Eyebrow number="03">About</Eyebrow>
+    <h1 class="mt-6 max-w-[14ch] text-step-6">A small studio, on purpose.</h1>
+    <p class="mt-8 max-w-[54ch] text-step-1 text-muted">
+      PK Solutions is two developers in India who design and build software for small businesses and startups,
+      here and abroad. We keep the studio small so that the people you hire are the people who do the work.
+    </p>
+  </header>
+
+  <Section labelledby="why-title">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <h2 id="why-title" class="text-step-4 lg:col-span-4" data-reveal>
+        Why two people
+      </h2>
+      <div class="prose-pk text-step-1 text-muted lg:col-span-7 lg:col-start-6" data-reveal>
+        <p>
+          When you hire an agency, you usually meet a salesperson, then a project manager, and only rarely the
+          people writing your code. Every layer adds cost and loses detail. When you hire a single freelancer,
+          everything depends on one person's health, workload and availability.
+        </p>
+        <p>
+          Two people sits in between. We work on every project together, so there is always someone who knows
+          your code, and we review each other's work before you see it. You get direct contact with the
+          builders and a studio that can't hide behind a process.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  {people.length > 0 && (
+    <Section labelledby="team-title">
+      <h2 id="team-title" class="text-step-4" data-reveal>
+        Who we are
+      </h2>
+      <ul class="mt-12 grid gap-12 md:grid-cols-2" role="list" data-reveal-stagger>
+        {people.map((p) => (
+          <li data-reveal>
+            {p.photo && (
+              <img
+                src={p.photo}
+                alt={`Portrait of ${p.name}`}
+                width="640"
+                height="800"
+                loading="lazy"
+                decoding="async"
+                class="aspect-[4/5] w-full max-w-sm rounded-[var(--radius-card)] object-cover"
+              />
+            )}
+            <h3 class={p.photo ? 'mt-6 text-step-3' : 'text-step-3'}>{p.name}</h3>
+            {p.role && <p class="mt-1 text-muted">{p.role}</p>}
+            {p.bio && <p class="mt-4 max-w-[48ch]">{p.bio}</p>}
+            <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2" role="list">
+              {p.github && (
+                <li>
+                  <a href={p.github} class="link-draw" rel="me noopener">
+                    GitHub <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              )}
+              {p.linkedin && (
+                <li>
+                  <a href={p.linkedin} class="link-draw" rel="me noopener">
+                    LinkedIn <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              )}
+              {p.resume && (
+                <li>
+                  <a href={p.resume} class="link-draw" download>
+                    Download résumé (PDF)
+                  </a>
+                </li>
+              )}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  <Section labelledby="principles-title">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <h2 id="principles-title" class="text-step-4 lg:col-span-4" data-reveal>
+        How we work
+      </h2>
+      <ol class="lg:col-span-8" role="list" data-reveal-stagger>
+        {principles.map((p, i) => (
+          <li
+            class="grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-hairline py-7 first:border-t md:grid-cols-[4rem_minmax(0,5fr)_minmax(0,7fr)]"
+            data-reveal
+          >
+            <span class="text-step--1 text-muted tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="text-step-2">{p.title}</h3>
+            <p class="col-start-2 mt-2 text-muted md:col-start-3 md:row-start-1 md:mt-0">{p.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </Section>
+
+  <Section labelledby="tools-title">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <h2 id="tools-title" class="text-step-4 lg:col-span-4" data-reveal>
+        What we use
+      </h2>
+      <div class="lg:col-span-8" data-reveal>
+        <p class="max-w-[56ch] text-muted">
+          We pick tools that are well known, well supported and easy for someone else to take over. No
+          experiments on your budget.
+        </p>
+        <ul class="mt-8 flex flex-wrap gap-3" role="list">
+          {stack.map((tool) => (
+            <li class="rounded-full border border-hairline px-4 py-1.5">{tool}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Section labelledby="where-title">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <h2 id="where-title" class="text-step-4 lg:col-span-4" data-reveal>
+        Where we are
+      </h2>
+      <p class="max-w-[56ch] text-step-1 text-muted lg:col-span-7 lg:col-start-6" data-reveal>
+        We're based in India and work with clients across India and abroad, mostly online: calls, shared
+        documents and a weekly look at working software. Being in India means our rates are lower than in the
+        UK or US, without cutting corners on how the work is done.
+      </p>
+    </div>
+  </Section>
+
+  <FinalCta />
+</BaseLayout>

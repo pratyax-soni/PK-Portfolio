@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Eyebrow from '../../components/ui/Eyebrow.astro';
+import NumberedRow from '../../components/ui/NumberedRow.astro';
+import Section from '../../components/ui/Section.astro';
+import HowItWorks from '../../components/home/HowItWorks.astro';
+import FinalCta from '../../components/home/FinalCta.astro';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Web app, mobile app and automation services in India"
+  description="Custom web apps, Android and iPhone apps, business automation and contract developers for small businesses and startups in India and worldwide."
+>
+  <header class="container-site pt-[clamp(3rem,8vw,7rem)] pb-[clamp(3rem,6vw,5rem)]">
+    <Eyebrow number="02">Services</Eyebrow>
+    <h1 class="mt-6 max-w-[16ch] text-step-6">Four ways we can help.</h1>
+    <p class="mt-8 max-w-[52ch] text-step-1 text-muted">
+      Each one starts the same way: a conversation about the problem, not the technology. If you're not sure
+      which you need, describe the problem and we'll tell you.
+    </p>
+  </header>
+
+  <div class="container-site">
+    <ol role="list" data-reveal-stagger>
+      {services.map((s, i) => (
+        <NumberedRow
+          number={String(i + 1).padStart(2, '0')}
+          title={s.data.title}
+          text={s.data.outcome}
+          href={`/services/${s.id}`}
+          headingLevel="h2"
+        />
+      ))}
+    </ol>
+  </div>
+
+  <Section labelledby="unsure-title" rule={false}>
+    <div class="grid gap-6 lg:grid-cols-12" data-reveal>
+      <h2 id="unsure-title" class="text-step-4 lg:col-span-5">
+        Not sure which one fits?
+      </h2>
+      <div class="max-w-[52ch] text-muted lg:col-span-6 lg:col-start-7">
+        <p>
+          Plenty of projects mix them: a web app with an Android app for staff, or an automation that later
+          becomes a small app. Tell us what is slowing your business down and we'll suggest the simplest thing
+          that fixes it.
+        </p>
+        <p class="mt-6">
+          <a href="/contact" class="link-draw text-ink">
+            Describe your problem <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <HowItWorks />
+  <FinalCta />
+</BaseLayout>

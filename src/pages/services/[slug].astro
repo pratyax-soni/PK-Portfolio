@@ -1,0 +1,111 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import Eyebrow from '../../components/ui/Eyebrow.astro';
+import NumberedRow from '../../components/ui/NumberedRow.astro';
+import Section from '../../components/ui/Section.astro';
+import Faq from '../../components/ui/Faq.astro';
+import HowItWorks from '../../components/home/HowItWorks.astro';
+import FinalCta from '../../components/home/FinalCta.astro';
+
+export async function getStaticPaths() {
+  const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+  return services.map((service, i) => ({
+    params: { slug: service.id },
+    props: {
+      service,
+      number: String(i + 1).padStart(2, '0'),
+      others: services.filter((s) => s.id !== service.id),
+    },
+  }));
+}
+
+interface Props {
+  service: CollectionEntry<'services'>;
+  number: string;
+  others: CollectionEntry<'services'>[];
+}
+
+const { service, number, others } = Astro.props;
+const { data } = service;
+const { Content } = await render(service);
+---
+
+<BaseLayout title={data.seoTitle ?? data.title} description={data.summary}>
+  <article>
+    <header class="container-site pt-[clamp(2rem,6vw,5rem)] pb-[clamp(3rem,7vw,6rem)]">
+      <Breadcrumbs items={[{ label: 'Services', href: '/services' }, { label: data.title }]} />
+      <div class="mt-[clamp(3rem,7vw,6rem)] grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <Eyebrow number={number}>{data.title}</Eyebrow>
+          <h1 class="mt-6 max-w-[17ch] text-step-6">{data.headline}</h1>
+        </div>
+        <div class="prose-pk text-step-1 text-muted lg:col-span-5 lg:col-start-8">
+          <Content />
+        </div>
+      </div>
+    </header>
+
+    {data.forWho.length > 0 && (
+      <Section labelledby="for-title">
+        <div class="grid gap-10 lg:grid-cols-12">
+          <h2 id="for-title" class="text-step-4 lg:col-span-4" data-reveal>
+            Who it's for
+          </h2>
+          <ul class="lg:col-span-8" role="list" data-reveal-stagger>
+            {data.forWho.map((line) => (
+              <li class="border-b border-hairline py-5 text-step-1 first:border-t first:pt-5" data-reveal>
+                {line}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+    )}
+
+    {data.included.length > 0 && (
+      <Section labelledby="included-title">
+        <div class="grid gap-10 lg:grid-cols-12">
+          <h2 id="included-title" class="text-step-4 lg:col-span-4" data-reveal>
+            What's included
+          </h2>
+          <ol class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8" role="list" data-reveal-stagger>
+            {data.included.map((item, i) => (
+              <li class="border-t border-hairline pt-5" data-reveal>
+                <span class="text-step--1 text-muted tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                <p class="mt-2">{item}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Section>
+    )}
+
+    <HowItWorks />
+
+    {data.faqs.length > 0 && (
+      <Section labelledby="faq-title">
+        <Faq items={data.faqs} />
+      </Section>
+    )}
+
+    <Section labelledby="others-title">
+      <h2 id="others-title" class="text-step-4" data-reveal>
+        Other ways we can help
+      </h2>
+      <ol class="mt-10" role="list" data-reveal-stagger>
+        {others.map((s) => (
+          <NumberedRow
+            number={String(s.data.order).padStart(2, '0')}
+            title={s.data.title}
+            text={s.data.outcome}
+            href={`/services/${s.id}`}
+          />
+        ))}
+      </ol>
+    </Section>
+  </article>
+
+  <FinalCta />
+</BaseLayout>

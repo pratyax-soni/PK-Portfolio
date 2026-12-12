@@ -1,21 +1,9 @@
 ---
 import Section from '../ui/Section.astro';
 import Eyebrow from '../ui/Eyebrow.astro';
+import { principles } from '../../config/studio';
 
-const principles = [
-  {
-    title: 'You talk to the builders',
-    text: 'No account manager in the middle. The people on your first call are the people writing your software.',
-  },
-  {
-    title: 'Small first, then grow',
-    text: "We'd rather put something useful in your hands in weeks than make you wait months for everything at once.",
-  },
-  {
-    title: 'Straight answers',
-    text: "If a ready-made tool already does the job, we'll tell you, and save you the money.",
-  },
-];
+const shown = principles.slice(0, 3);
 ---
 
 <Section labelledby="why-title">
@@ -33,7 +21,7 @@ const principles = [
     </div>
 
     <ol class="grid content-start gap-8 lg:col-span-4 lg:col-start-9 lg:pt-24" data-reveal-stagger>
-      {principles.map((p, i) => (
+      {shown.map((p, i) => (
         <li class="border-t border-hairline pt-6" data-reveal>
           <p class="text-step--1 text-muted tabular-nums">{String(i + 1).padStart(2, '0')}</p>
           <h3 class="mt-2 font-sans text-step-0 font-semibold tracking-normal">{p.title}</h3>

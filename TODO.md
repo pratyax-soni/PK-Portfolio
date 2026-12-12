@@ -18,6 +18,15 @@ Until these are filled in, "Book a call" goes to /contact and the WhatsApp and p
       Astro, Cloudflare. I took these from your other projects on this computer. Remove anything you would not
       want a client to hire you for; add anything missing.
 
+- [ ] **Service pages** (`src/content/services/*.md`): read all four. In particular confirm "you own the code,
+      accounts and data", "screen designs you approve before we build", NDA signing, and contract billing
+      "by the day, week or month".
+- [ ] **About page**: "we review each other's work before you see it" and "rates lower than the UK or US".
+- [ ] **Principles** (`src/config/studio.ts`): "Everything in writing" and "You own what we build".
+
+## About page (`src/config/studio.ts` → `team`)
+- [ ] Both founders: name, role, two-line bio. The "Who we are" section stays hidden until a name is set.
+
 ## Assets
 - [ ] Founder photos (About page, Phase 4)
 - [ ] Real project screenshots, once client work can be shown (Work, Phase 6)

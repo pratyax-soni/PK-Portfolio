@@ -1,0 +1,26 @@
+---
+/** Visible breadcrumb trail. The last item is the current page (not a link). */
+interface Props {
+  items: { label: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb">
+  <ol class="flex flex-wrap items-center gap-2 text-step--1 text-muted">
+    {items.map((item, i) => (
+      <li class="flex items-center gap-2">
+        {i > 0 && <span aria-hidden="true">/</span>}
+        {item.href ? (
+          <a href={item.href} class="link-draw">
+            {item.label}
+          </a>
+        ) : (
+          <span aria-current="page" class="text-ink">
+            {item.label}
+          </span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
