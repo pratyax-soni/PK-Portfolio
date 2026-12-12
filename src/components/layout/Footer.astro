@@ -1,5 +1,6 @@
 ---
 import { nav, site } from '../../config/site';
+import Logo from '../brand/Logo.astro';
 
 const year = new Date().getFullYear();
 ---
@@ -7,8 +8,8 @@ const year = new Date().getFullYear();
 <footer class="container-site mt-auto">
   <div class="grid gap-10 border-t border-hairline py-12 md:grid-cols-[2fr_1fr] md:py-16">
     <div class="max-w-[34ch]">
-      <a href="/" class="font-serif text-step-3 leading-none no-underline">
-        {site.name}
+      <a href="/" class="no-underline" aria-label="PK Solutions, home">
+        <Logo size={40} />
       </a>
       <p class="mt-4 text-muted">
         A two-person software studio in India, building for clients in India and around the world.

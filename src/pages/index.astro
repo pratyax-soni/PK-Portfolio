@@ -1,13 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-// Phase 1 shell only. The real hero arrives in Phase 2 (src/components/home/Hero.astro).
+import Hero from '../components/home/Hero.astro';
 ---
 
 <BaseLayout>
-  <section class="container-site py-[var(--section-pad)]">
-    <h1 class="max-w-[14ch] text-step-6">Software that removes the boring part of your business.</h1>
-    <p class="mt-8 max-w-[52ch] text-step-1 text-muted">
-      Web apps, mobile apps and automation for small businesses and startups, in India and worldwide.
-    </p>
-  </section>
+  <Hero />
 </BaseLayout>

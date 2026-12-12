@@ -52,6 +52,8 @@ WCAG 2.2 AA in BOTH themes. Visible focus. Skip link. Semantic landmarks. One H1
 SVG only: primary lockup (geometric "PK" mark + "PK Solutions" wordmark), icon-only, monochrome,
 favicon.svg, apple-touch-icon, 1200×630 OG template. Legible at 16px. Quiet and confident —
 no rocket, hexagon or gradient blob. Rationale and rules in `docs/brand.md`.
+The mark is defined once in `src/brand/mark.ts`; `pnpm brand` regenerates favicon, Apple icon, OG image
+and logo files (dev tools: opentype.js, sharp). Use `<Logo />` from `src/components/brand/` on the site.
 
 ## Site map
 / · /services + /services/[slug] (web-apps, mobile-apps, automation, freelance-dev) ·

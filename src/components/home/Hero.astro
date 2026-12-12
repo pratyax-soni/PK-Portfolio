@@ -1,0 +1,151 @@
+---
+/*
+ * HEADLINE OPTIONS — founder to pick one. Change CHOSEN below; nothing else needs editing.
+ * (After choosing, also set OG_TITLE in scripts/build-brand.mjs and run `pnpm brand`.)
+ *
+ *  A  "Software that removes the boring part of your business."
+ *     Pain-first and concrete. Names the feeling (boring, repetitive work) without jargon.
+ *     Works for every service: an app, an automation or extra hands all remove drudgery.
+ *
+ *  B  "Your business runs on busywork. We write the software that does it."
+ *     Two beats: the problem, then us. Warmer and more conversational; slightly longer.
+ *
+ *  C  "Stop doing by hand what software can do for you."
+ *     Most direct, almost an instruction. Leans hardest towards automation, less towards apps.
+ *
+ * Lines are broken by hand for the type; _underscores_ mark the one italic accent word.
+ */
+const HEADLINES = {
+  A: ['Software that', 'removes the _boring_', 'part of your business.'],
+  B: ['Your business runs on', '_busywork._ We write the', 'software that does it.'],
+  C: ['Stop doing _by hand_', 'what software can', 'do for you.'],
+} as const;
+
+const CHOSEN: keyof typeof HEADLINES = 'A';
+
+const lines = HEADLINES[CHOSEN].map((line) =>
+  line.split(/_(.+?)_/).map((text, i) => ({ text, em: i % 2 === 1 })),
+);
+---
+
+<section class="hero container-site" aria-labelledby="hero-title">
+  <h1 id="hero-title" class="hero-title text-step-6">
+    {lines.map((segments, i) => (
+      <span class="hero-line" style={`--i:${i}`}>
+        <span>{segments.map((s) => (s.em ? <em>{s.text}</em> : s.text))}</span>
+      </span>
+    ))}
+  </h1>
+
+  <div class="hero-foot grid gap-8 md:grid-cols-12">
+    <p class="text-step-1 text-muted md:col-span-8 md:col-start-5 lg:col-span-5 lg:col-start-8">
+      We're a two-person studio in India. We build web apps, mobile apps and automation, and take on contract
+      development, for businesses in India and around the world.
+    </p>
+    <ul
+      class="flex flex-wrap gap-x-10 gap-y-4 text-step-1 md:col-span-8 md:col-start-5 lg:col-span-5 lg:col-start-8"
+      role="list"
+    >
+      <li>
+        <a href="/contact#book" class="hero-link link-draw text-ink">
+          Book a call{' '}
+          <span aria-hidden="true" class="hero-arrow">
+            →
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="/work" class="hero-link link-draw text-muted hover:text-ink">
+          See work{' '}
+          <span aria-hidden="true" class="hero-arrow">
+            →
+          </span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <hr class="hero-rule border-hairline" />
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(3rem, 9vw, 9rem);
+  }
+
+  .hero-title {
+    max-width: 15ch;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  /*
+   * Showpiece: each line rises out of its own mask. CSS only (no JS), transform only.
+   * The padding/margin pair keeps descenders (g, p, y) inside the mask.
+   */
+  .hero-line {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .hero-line > span {
+    display: block;
+    transform: translate3d(0, 105%, 0);
+    animation: hero-rise 1s cubic-bezier(0.19, 0.8, 0.22, 1) forwards;
+    animation-delay: calc(80ms + var(--i) * 110ms);
+  }
+
+  .hero-foot {
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+    animation: hero-fade 0.9s ease-out 0.55s both;
+  }
+
+  .hero-rule {
+    margin-top: clamp(4rem, 9vw, 8rem);
+  }
+
+  .hero-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4em;
+    padding-block: 0.25rem;
+  }
+  .hero-arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+  }
+  .hero-link:hover .hero-arrow,
+  .hero-link:focus-visible .hero-arrow {
+    transform: translateX(0.25em);
+  }
+
+  @keyframes hero-rise {
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.75rem, 0);
+    }
+  }
+
+  /* Static fallback: everything in place from the first frame. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-line > span,
+    .hero-foot {
+      animation: none;
+      transform: none;
+    }
+    .hero-arrow {
+      transition: none;
+    }
+  }
+</style>

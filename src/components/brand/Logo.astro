@@ -1,0 +1,62 @@
+---
+/**
+ * PK Solutions logo.
+ *  variant="lockup" (default): mark + "PK Solutions" wordmark
+ *  variant="icon": mark only
+ *  mono: one colour (currentColor) knockout instead of ink tile + paper letters
+ * Colours follow the theme tokens, so the mark inverts in dark mode automatically.
+ * The wordmark is live text in Instrument Serif (crisp, selectable); exported files use outlines.
+ */
+import { MARK_SIZE, K_PATH, P_PATH, KNOCKOUT_PATH, MARK_RADIUS } from '../../brand/mark';
+
+interface Props {
+  variant?: 'lockup' | 'icon';
+  mono?: boolean;
+  /** Mark height in px. The wordmark scales with it. */
+  size?: number;
+  class?: string;
+  /** Accessible name when used on its own (e.g. icon variant). Lockups are named by their text. */
+  label?: string;
+}
+
+const { variant = 'lockup', mono = false, size = 32, class: className, label } = Astro.props;
+const iconOnly = variant === 'icon';
+---
+
+<span class:list={['pk-logo inline-flex items-center', className]} style={`--pk-mark:${size}px`}>
+  <svg
+    viewBox={`0 0 ${MARK_SIZE} ${MARK_SIZE}`}
+    width={size}
+    height={size}
+    class="shrink-0"
+    role={iconOnly ? 'img' : undefined}
+    aria-label={iconOnly ? (label ?? 'PK Solutions') : undefined}
+    aria-hidden={iconOnly ? undefined : 'true'}
+    focusable="false"
+  >
+    {mono ? (
+      <path d={KNOCKOUT_PATH} fill="currentColor" fill-rule="evenodd" />
+    ) : (
+      <>
+        <rect width={MARK_SIZE} height={MARK_SIZE} rx={MARK_RADIUS} fill="var(--ink)" />
+        <path d={P_PATH} fill="var(--bg)" />
+        <path d={K_PATH} fill="var(--bg)" />
+      </>
+    )}
+  </svg>
+  {!iconOnly && <span class="pk-wordmark">PK Solutions</span>}
+</span>
+
+<style>
+  .pk-logo {
+    gap: calc(var(--pk-mark) * 0.3);
+  }
+  /* Cap height of Instrument Serif ≈ 0.7em; sized so caps match the mark's letters (half the tile). */
+  .pk-wordmark {
+    font-family: var(--font-serif);
+    font-size: calc(var(--pk-mark) * 0.72);
+    line-height: 1;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+</style>
