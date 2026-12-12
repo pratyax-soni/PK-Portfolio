@@ -1,16 +1,18 @@
 ---
-/** Small numbered label above a section heading, e.g. "02 — Services". */
+/**
+ * Small rounded label above a section heading, with a sparkle.
+ * `number` is accepted for older pages and no longer shown (the numbered nav was retired in the rebrand).
+ */
+import Icon from './Icon.astro';
+
 interface Props {
   number?: string;
   class?: string;
 }
-const { number, class: className } = Astro.props;
+const { class: className } = Astro.props;
 ---
 
-<p class:list={['flex items-baseline gap-3 text-step--1 text-muted', className]}>
-  {number && <span class="tabular-nums">{number}</span>}
-  {number && <span aria-hidden="true" class="h-px w-6 translate-y-[-0.25em] bg-current opacity-50"></span>}
-  <span>
-    <slot />
-  </span>
+<p class:list={['badge', className]}>
+  <Icon name="sparkle" size={14} strokeWidth={2} />
+  <span><slot /></span>
 </p>

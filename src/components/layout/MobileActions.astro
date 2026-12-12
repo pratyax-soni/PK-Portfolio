@@ -55,13 +55,13 @@ const actions = [
     font-size: var(--step-0);
     color: var(--ink);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-input);
+    border-radius: 999px;
     background: var(--surface);
   }
   .ma-primary {
     color: var(--on-primary);
-    background: var(--primary);
-    border-color: var(--primary);
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    border-color: transparent;
   }
   /* Keep the footer clear of the bar, and keep a focused link from hiding behind it (WCAG 2.4.11). */
   @media (max-width: 63.99rem) {

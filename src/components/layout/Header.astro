@@ -1,76 +1,287 @@
 ---
+/**
+ * Site header: logo, main navigation (Services opens a menu of the four service groups), theme switch
+ * and "Get started". Below 1024px the links move into a Menu panel. Both menus are <details> elements,
+ * so they work without JavaScript; the script below only adds Escape and click-outside closing.
+ */
 import { cleanPath, contactHref, nav } from '../../config/site';
+import { offeringGroups } from '../../config/offerings';
 import ThemeToggle from '../ThemeToggle.astro';
 import Logo from '../brand/Logo.astro';
+import Icon from '../ui/Icon.astro';
 
 const path = cleanPath(Astro.url.pathname);
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+const links = nav.filter((item) => item.href !== '/services');
+const servicesCurrent = isCurrent('/services');
+const startHref = contactHref(path);
 ---
 
-<header class="container-site grid grid-cols-[1fr_auto] items-center gap-x-8 gap-y-5 pt-6 pb-4 md:grid-cols-[1fr_auto_auto] lg:grid-cols-[1fr_auto_auto_auto] md:pt-8">
-  <a href="/" class="justify-self-start no-underline" aria-label="PK Solutions, home">
-    <Logo size={30} />
-  </a>
+<header class="site-header">
+  <div class="container-site flex h-[4.25rem] items-center gap-4 md:h-[4.75rem]">
+    <a href="/" class="mr-auto no-underline" aria-label="PK Solutions, home">
+      <Logo size={36} />
+    </a>
 
-  <nav aria-label="Main" class="col-span-2 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1">
-    <ol class="flex flex-wrap gap-x-6 gap-y-2 text-step-0 md:gap-x-8">
-      {nav.map((item) => (
+    <!-- Desktop navigation -->
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-1" role="list">
         <li>
-          <a
-            href={item.href}
-            class="link-draw inline-flex items-baseline gap-2 py-1"
-            aria-current={isCurrent(item.href) ? 'page' : undefined}
-          >
-            <span class="text-step--1 text-muted tabular-nums" aria-hidden="true">
-              {item.number}
-            </span>
-            {item.label}
-          </a>
+          <details class="dd" data-menu>
+            <summary class:list={['nav-link', servicesCurrent && 'is-current']}>
+              Services <Icon name="chevronDown" size={16} class="dd-chevron" />
+            </summary>
+            <div class="dd-panel card">
+              <ul class="grid grid-cols-2 gap-2" role="list">
+                {offeringGroups.map((g) => (
+                  <li>
+                    <a href={`/services#${g.id}`} class="dd-item">
+                      <span class="icon-tile">
+                        <Icon name={g.icon} size={22} />
+                      </span>
+                      <span>
+                        <span class="block font-semibold text-ink">{g.title}</span>
+                        <span class="mt-0.5 block text-step--1 text-muted">{g.blurb}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <a href="/services" class="dd-all">
+                All services <Icon name="arrowRight" size={16} />
+              </a>
+            </div>
+          </details>
         </li>
-      ))}
-    </ol>
-  </nav>
+        {links.map((item) => (
+          <li>
+            <a href={item.href} class="nav-link" aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
 
-  <!-- Below 1024px the sticky bar at the bottom carries this action instead. -->
-  <a
-    href={contactHref(path)}
-    class="header-cta hidden lg:col-start-3 lg:row-start-1 lg:inline-flex"
-    aria-current={path.replace(/\/$/, '') === '/contact' ? 'page' : undefined}
-  >
-    Book a call <span aria-hidden="true">→</span>
-  </a>
+    <div class="hidden md:block lg:ml-2">
+      <ThemeToggle />
+    </div>
 
-  <div class="col-start-2 row-start-1 justify-self-end md:col-start-3 lg:col-start-4">
-    <ThemeToggle />
+    <a href={startHref} class="btn btn-primary btn-sm hidden lg:inline-flex">
+      Get started <Icon name="arrowRight" size={16} class="btn-arrow" />
+    </a>
+
+    <!-- Phone and tablet navigation -->
+    <details class="mm lg:hidden" data-menu>
+      <summary class="mm-button" aria-label="Menu">
+        <Icon name="menu" size={22} class="mm-open" />
+        <Icon name="close" size={22} class="mm-close" />
+      </summary>
+      <div class="mm-panel card">
+        <nav aria-label="Main">
+          <ul class="grid gap-1" role="list">
+            <li>
+              <a href="/services" class="mm-link" aria-current={path === '/services' ? 'page' : undefined}>
+                Services
+              </a>
+              <ul class="mt-1 mb-2 grid grid-cols-2 gap-2" role="list">
+                {offeringGroups.map((g) => (
+                  <li>
+                    <a href={`/services#${g.id}`} class="mm-group">
+                      <Icon name={g.icon} size={18} class="text-primary" />
+                      {g.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+            {links.map((item) => (
+              <li>
+                <a href={item.href} class="mm-link" aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-4">
+          <div class="md:hidden">
+            <ThemeToggle />
+          </div>
+          <a href={startHref} class="btn btn-primary btn-sm">
+            Get started <Icon name="arrowRight" size={16} class="btn-arrow" />
+          </a>
+        </div>
+      </div>
+    </details>
   </div>
 </header>
 
+<script>
+  // Close an open menu on Escape (focus returns to its button) or on a click outside it.
+  const menus = [...document.querySelectorAll<HTMLDetailsElement>('details[data-menu]')];
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const m of menus) {
+      if (m.open) {
+        m.open = false;
+        m.querySelector('summary')?.focus();
+      }
+    }
+  });
+  document.addEventListener('click', (e) => {
+    for (const m of menus) if (m.open && !m.contains(e.target as Node)) m.open = false;
+  });
+  // Opening one menu closes the other.
+  for (const m of menus) {
+    m.addEventListener('toggle', () => {
+      if (m.open) for (const other of menus) if (other !== m) other.open = false;
+    });
+  }
+</script>
+
 <style>
-  .header-cta {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid color-mix(in srgb, var(--hairline) 70%, transparent);
+  }
+
+  .nav-link {
+    display: inline-flex;
     align-items: center;
-    gap: 0.4em;
-    min-height: 2.5rem;
-    padding: 0.4rem 1rem;
+    gap: 0.3rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .nav-link:hover {
+    background: color-mix(in srgb, var(--lilac) 25%, transparent);
+  }
+  .nav-link[aria-current='page'],
+  .nav-link.is-current {
+    color: var(--primary);
+    background: color-mix(in srgb, var(--lilac) 30%, transparent);
+  }
+
+  /* <summary> resets */
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .dd {
+    position: relative;
+  }
+  .dd :global(.dd-chevron) {
+    transition: transform 0.2s ease;
+  }
+  .dd[open] :global(.dd-chevron) {
+    transform: rotate(180deg);
+  }
+  .dd-panel {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    left: 50%;
+    width: min(38rem, 90vw);
+    padding: 0.75rem;
+    transform: translateX(-35%);
+    box-shadow: var(--shadow-lift);
+  }
+  .dd-item {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    padding: 0.75rem;
+    border-radius: 14px;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+  .dd-item:hover {
+    background: var(--tint);
+  }
+  .dd-all {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    padding: 0.6rem 0.75rem 0.25rem;
+    border-top: 1px solid var(--hairline);
+    font-weight: 600;
+    font-size: var(--step--1);
+    color: var(--primary);
+    text-decoration: none;
+  }
+
+  .mm-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .mm :global(.mm-close),
+  .mm[open] :global(.mm-open) {
+    display: none;
+  }
+  .mm[open] :global(.mm-close) {
+    display: block;
+  }
+  .mm-panel {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: var(--gutter);
+    right: var(--gutter);
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+    padding: 1rem;
+    box-shadow: var(--shadow-lift);
+  }
+  .mm-link {
+    display: block;
+    padding: 0.7rem 0.75rem;
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-1);
+    text-decoration: none;
+  }
+  .mm-link[aria-current='page'] {
+    color: var(--primary);
+    background: var(--tint);
+  }
+  .mm-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+    background: var(--tint);
     font-size: var(--step--1);
     font-weight: 600;
-    color: var(--on-primary);
-    background: var(--primary);
-    border-radius: 999px;
-    transition: opacity 0.2s ease;
+    text-decoration: none;
   }
-  .header-cta:hover {
-    opacity: 0.86;
+  /* The menu panel is positioned against the header bar. */
+  .site-header > div {
+    position: relative;
   }
-  .header-cta span {
-    transition: transform 0.3s ease;
-  }
-  .header-cta:hover span {
-    transform: translateX(0.2em);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .header-cta span {
-      transition: none;
-    }
+  .mm {
+    position: static;
   }
 </style>
 
@@ -78,9 +289,10 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .theme-toggle {
     display: inline-flex;
     gap: 2px;
-    padding: 2px;
+    padding: 3px;
     border: 1px solid var(--hairline);
     border-radius: 999px;
+    background: var(--surface);
   }
   .theme-toggle button {
     display: grid;
@@ -101,7 +313,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   html[data-theme-pref='light'] .theme-toggle [data-value='light'],
   html[data-theme-pref='dark'] .theme-toggle [data-value='dark'],
   html[data-theme-pref='system'] .theme-toggle [data-value='system'] {
-    background: var(--ink);
-    color: var(--bg);
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: var(--on-primary);
   }
 </style>

@@ -1,34 +1,34 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/home/Hero.astro';
-import IndexStrip from '../components/home/IndexStrip.astro';
-import Services from '../components/home/Services.astro';
-import HowItWorks from '../components/home/HowItWorks.astro';
+import FeatureBar from '../components/home/FeatureBar.astro';
+import Offerings from '../components/home/Offerings.astro';
+import AiBand from '../components/home/AiBand.astro';
+import BusinessTools from '../components/home/BusinessTools.astro';
+import WhyUs from '../components/home/WhyUs.astro';
+import Audiences from '../components/home/Audiences.astro';
 import FeaturedWork from '../components/home/FeaturedWork.astro';
-import WhyTwo from '../components/home/WhyTwo.astro';
 import Testimonials from '../components/home/Testimonials.astro';
 import BlogTeaser from '../components/home/BlogTeaser.astro';
-import StackStrip from '../components/home/StackStrip.astro';
 import FinalCta from '../components/home/FinalCta.astro';
-import { getCollection } from 'astro:content';
 import { graph, ldJson, organization, website } from '../lib/schema';
+import { offeringGroups } from '../config/offerings';
 
-const serviceNames = (await getCollection('services'))
-  .sort((a, b) => a.data.order - b.data.order)
-  .map((s) => s.data.title);
+const serviceNames = offeringGroups.flatMap((g) => g.items.map((i) => i.title));
 const jsonLd = graph(organization(Astro.site, serviceNames), website(Astro.site));
 ---
 
 <BaseLayout>
   <script slot="head" type="application/ld+json" set:html={ldJson(jsonLd)} />
   <Hero />
-  <IndexStrip />
-  <Services />
-  <HowItWorks />
+  <FeatureBar />
+  <Offerings />
+  <AiBand />
+  <BusinessTools />
+  <WhyUs />
+  <Audiences />
   <FeaturedWork />
-  <WhyTwo />
   <Testimonials />
   <BlogTeaser />
-  <StackStrip />
   <FinalCta />
 </BaseLayout>

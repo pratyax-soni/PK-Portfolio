@@ -4,22 +4,24 @@ import { studioData } from './studio-data';
 
 export const site = {
   name: 'PK Solutions',
-  tagline: 'A senior two-person software studio in India.',
+  tagline: 'Design, software and AI marketing for growing businesses.',
   description:
-    'PK Solutions is a two-person software studio in India. We build web apps, mobile apps and business automation for small businesses and startups in India and worldwide.',
+    'PK Solutions is a small studio in India. We design, build and market for small businesses and startups in India and worldwide: web and mobile apps, business tools, cards and invitations, and AI-made marketing content.',
   locale: 'en_IN',
 } as const;
 
 /** A page's path in its one public form: no trailing slash (except "/"), no ".html". */
 export const cleanPath = (pathname: string) => pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
 
-export type NavItem = { number: string; label: string; href: string };
+export type NavItem = { label: string; href: string };
 
-// Numbered section navigation, shared by header and footer.
+// Main navigation, shared by header and footer. Services also opens a menu of the service groups.
 export const nav: NavItem[] = [
-  { number: '01', label: 'Work', href: '/work' },
-  { number: '02', label: 'Services', href: '/services' },
-  { number: '03', label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
+  { label: 'Work', href: '/work' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 /**

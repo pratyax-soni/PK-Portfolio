@@ -1,163 +1,247 @@
 ---
-/*
- * HEADLINE OPTIONS — founder to pick one. Change CHOSEN below; nothing else needs editing.
- * (After choosing, also set OG_TITLE in scripts/build-brand.mjs and run `pnpm brand`.)
- *
- *  A  "Software that removes the boring part of your business."
- *     Pain-first and concrete. Names the feeling (boring, repetitive work) without jargon.
- *     Works for every service: an app, an automation or extra hands all remove drudgery.
- *
- *  B  "Your business runs on busywork. We write the software that does it."
- *     Two beats: the problem, then us. Warmer and more conversational; slightly longer.
- *
- *  C  "Stop doing by hand what software can do for you."
- *     Most direct, almost an instruction. Leans hardest towards automation, less towards apps.
- *
- * Lines are broken by hand for the type; _underscores_ mark the one italic accent word.
+/**
+ * Home hero: headline, one sub-line, two actions and three honest facts on the left; a drawn laptop
+ * with floating service chips on the right (SVG + CSS, no images, so nothing extra to download).
+ * The headline is the page's largest text and paints first. The chips drift gently; with reduced motion
+ * they stay still. If the headline changes, update OG_TITLE in scripts/build-brand.mjs and run `pnpm brand`.
  */
 import { contactHref } from '../../config/site';
+import Icon from '../ui/Icon.astro';
+import type { IconName } from '../ui/icons';
 
-const HEADLINES = {
-  A: ['Software that', 'removes the _boring_', 'part of your business.'],
-  B: ['Your business runs on', '_busywork._ We write the', 'software that does it.'],
-  C: ['Stop doing _by hand_', 'what software can', 'do for you.'],
-} as const;
+const facts = ['Free first call', 'Price agreed before we start', 'India & worldwide'];
 
-const CHOSEN: keyof typeof HEADLINES = 'A';
-
-const lines = HEADLINES[CHOSEN].map((line) =>
-  line.split(/_(.+?)_/).map((text, i) => ({ text, em: i % 2 === 1 })),
-);
+// Chips around the laptop. `pos` is a class placing each one; phones show the first four.
+const chips: { label: string; icon: IconName; pos: string; tint: string }[] = [
+  { label: 'Bill generator', icon: 'receipt', pos: 'c1', tint: 'var(--lilac)' },
+  { label: 'AI product videos', icon: 'play', pos: 'c2', tint: 'var(--blush)' },
+  { label: 'Customer outreach', icon: 'users', pos: 'c3', tint: 'var(--sky)' },
+  { label: 'Wedding cards', icon: 'ring', pos: 'c4', tint: 'var(--blush)' },
+  { label: 'Business cards', icon: 'idcard', pos: 'c5', tint: 'var(--sky)' },
+  { label: 'Marketing insights', icon: 'trend', pos: 'c6', tint: 'var(--lilac)' },
+];
 ---
 
-<section class="hero container-site" aria-labelledby="hero-title">
-  <h1 id="hero-title" class="hero-title">
-    {lines.map((segments, i) => (
-      <span class="hero-line" style={`--i:${i}`}>
-        <span>{segments.map((s) => (s.em ? <em>{s.text}</em> : s.text))}</span>
-      </span>
-    ))}
-  </h1>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container-site grid items-center gap-12 py-12 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:py-20">
+    <div>
+      <p class="badge">
+        <Icon name="sparkle" size={14} strokeWidth={2} />
+        AI-powered creative &amp; business solutions
+      </p>
+      <h1 id="hero-title" class="hero-title mt-6">
+        Smart solutions to <span class="text-gradient">create, manage &amp; grow</span> your business
+      </h1>
+      <p class="mt-6 max-w-[48ch] text-step-1 text-muted">
+        Apps, billing and customer tools, cards and invitations, and AI-made marketing content. Designed and
+        built by one small studio in India, for businesses in India and around the world.
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a href={contactHref('/')} class="btn btn-primary">
+          Get started <Icon name="arrowRight" size={18} class="btn-arrow" />
+        </a>
+        <a href="/services" class="btn btn-ghost">Explore services</a>
+      </div>
+      <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-step--1 text-muted" role="list">
+        {facts.map((f) => (
+          <li class="inline-flex items-center gap-2">
+            <Icon name="checkCircle" size={18} class="text-primary" />
+            {f}
+          </li>
+        ))}
+      </ul>
+    </div>
 
-  <div class="hero-foot grid gap-8 md:grid-cols-12">
-    <p class="text-step-1 text-muted md:col-span-8 md:col-start-5 lg:col-span-5 lg:col-start-8">
-      We're a two-person studio in India. We build web apps, mobile apps and automation, and take on contract
-      development, for businesses in India and around the world.
-    </p>
-    <ul
-      class="flex flex-wrap gap-x-10 gap-y-4 text-step-1 md:col-span-8 md:col-start-5 lg:col-span-5 lg:col-start-8"
-      role="list"
-    >
-      <li>
-        <a href={contactHref("/")} class="hero-link hero-link-primary text-ink">
-          <span class="hero-u">Book a call</span>{' '}
-          <span aria-hidden="true" class="hero-arrow">
-            →
-          </span>
-        </a>
-      </li>
-      <li>
-        <a href="/work" class="hero-link link-draw text-muted hover:text-ink">
-          See work{' '}
-          <span aria-hidden="true" class="hero-arrow">
-            →
-          </span>
-        </a>
-      </li>
-    </ul>
+    <div class="stage" aria-hidden="true">
+      <div class="stage-glow"></div>
+      <svg class="laptop" viewBox="0 0 560 380" fill="none">
+        <defs>
+          <linearGradient id="hero-screen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="var(--surface)" />
+            <stop offset="1" stop-color="var(--mist)" />
+          </linearGradient>
+          <linearGradient id="hero-violet" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#7656EE" />
+            <stop offset="1" stop-color="#A98BFF" />
+          </linearGradient>
+        </defs>
+        <!-- lid -->
+        <rect x="70" y="20" width="420" height="290" rx="18" fill="var(--ink)" opacity="0.92" />
+        <rect x="82" y="32" width="396" height="266" rx="8" fill="url(#hero-screen)" />
+        <!-- app sidebar -->
+        <rect x="82" y="32" width="78" height="266" rx="8" fill="var(--tint)" />
+        <rect x="98" y="50" width="22" height="22" rx="6" fill="url(#hero-violet)" />
+        <rect x="98" y="90" width="46" height="7" rx="3.5" fill="var(--lilac)" />
+        <rect x="98" y="108" width="38" height="7" rx="3.5" fill="var(--hairline)" />
+        <rect x="98" y="126" width="42" height="7" rx="3.5" fill="var(--hairline)" />
+        <rect x="98" y="144" width="34" height="7" rx="3.5" fill="var(--hairline)" />
+        <!-- header -->
+        <rect x="178" y="50" width="120" height="10" rx="5" fill="var(--ink)" opacity="0.8" />
+        <rect x="178" y="68" width="80" height="7" rx="3.5" fill="var(--hairline)" />
+        <rect x="408" y="48" width="52" height="22" rx="11" fill="url(#hero-violet)" />
+        <!-- three tiles -->
+        <rect x="178" y="92" width="88" height="58" rx="10" fill="var(--surface)" stroke="var(--hairline)" />
+        <rect x="190" y="104" width="22" height="22" rx="6" fill="var(--lilac)" opacity="0.7" />
+        <rect x="190" y="134" width="50" height="6" rx="3" fill="var(--hairline)" />
+        <rect x="275" y="92" width="88" height="58" rx="10" fill="var(--surface)" stroke="var(--hairline)" />
+        <rect x="287" y="104" width="22" height="22" rx="6" fill="var(--blush)" />
+        <rect x="287" y="134" width="56" height="6" rx="3" fill="var(--hairline)" />
+        <rect x="372" y="92" width="88" height="58" rx="10" fill="var(--surface)" stroke="var(--hairline)" />
+        <rect x="384" y="104" width="22" height="22" rx="6" fill="var(--sky)" />
+        <rect x="384" y="134" width="44" height="6" rx="3" fill="var(--hairline)" />
+        <!-- chart card -->
+        <rect x="178" y="162" width="185" height="118" rx="10" fill="var(--surface)" stroke="var(--hairline)" />
+        <path d="M192 258 C220 250 232 226 258 230 S300 200 318 204 S340 182 350 178" stroke="url(#hero-violet)" stroke-width="3" stroke-linecap="round" />
+        <path d="M192 258 C220 250 232 226 258 230 S300 200 318 204 S340 182 350 178 V266 H192 Z" fill="var(--lilac)" opacity="0.25" />
+        <!-- list card -->
+        <rect x="372" y="162" width="88" height="118" rx="10" fill="var(--surface)" stroke="var(--hairline)" />
+        <circle cx="390" cy="184" r="7" fill="var(--lilac)" />
+        <rect x="402" y="181" width="44" height="6" rx="3" fill="var(--hairline)" />
+        <circle cx="390" cy="210" r="7" fill="var(--blush)" />
+        <rect x="402" y="207" width="38" height="6" rx="3" fill="var(--hairline)" />
+        <circle cx="390" cy="236" r="7" fill="var(--sky)" />
+        <rect x="402" y="233" width="42" height="6" rx="3" fill="var(--hairline)" />
+        <circle cx="390" cy="262" r="7" fill="var(--lilac)" opacity="0.6" />
+        <rect x="402" y="259" width="30" height="6" rx="3" fill="var(--hairline)" />
+        <!-- base -->
+        <path d="M30 318 H530 L512 344 a14 14 0 0 1 -12 6 H60 a14 14 0 0 1 -12 -6 Z" fill="var(--ink)" opacity="0.85" />
+        <rect x="236" y="318" width="88" height="8" rx="4" fill="var(--muted)" opacity="0.5" />
+      </svg>
+
+      <ul class="chips" role="list">
+        {chips.map((c, i) => (
+          <li class:list={['chip', c.pos]} style={`--d:${i * -1.3}s;--chip-tint:${c.tint}`}>
+            <span class="chip-icon"><Icon name={c.icon} size={18} /></span>
+            {c.label}
+          </li>
+        ))}
+      </ul>
+      <span class="spark s1"><Icon name="sparkle" size={22} /></span>
+      <span class="spark s2"><Icon name="sparkle" size={16} /></span>
+    </div>
   </div>
-
-  <hr class="hero-rule border-hairline" />
 </section>
 
 <style>
   .hero {
-    padding-top: clamp(3rem, 9vw, 9rem);
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(50% 60% at 85% 20%, color-mix(in srgb, var(--lilac) 45%, transparent), transparent 70%),
+      radial-gradient(40% 50% at 10% 90%, color-mix(in srgb, var(--blush) 40%, transparent), transparent 70%),
+      radial-gradient(35% 45% at 60% 95%, color-mix(in srgb, var(--sky) 45%, transparent), transparent 70%);
   }
-
   .hero-title {
-    /* Oversized: a step above the type scale's top, for the hero only. */
-    font-size: clamp(2.5rem, 1.25rem + 6.9vw, 9rem);
-    max-width: 15ch;
-    line-height: 1.04;
-    letter-spacing: -0.02em;
+    font-size: var(--step-6);
+    line-height: 1.1;
+    max-width: 16ch;
   }
 
-  .hero-title em {
-    font-style: italic;
-    color: var(--accent);
+  .stage {
+    position: relative;
+    max-width: 36rem;
+    margin-inline: auto;
+    width: 100%;
+    padding: 3rem 0.5rem;
+  }
+  .stage-glow {
+    position: absolute;
+    inset: 10% 5%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--lavender) 35%, transparent), transparent);
+  }
+  .laptop {
+    position: relative;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 30px 40px rgb(76 50 200 / 0.18));
   }
 
-  /*
-   * Showpiece: each line rises out of its own mask. CSS only (no JS), transform only.
-   * The padding/margin pair keeps descenders (g, p, y) inside the mask.
-   */
-  .hero-line {
-    display: block;
-    overflow: clip;
-    padding-bottom: 0.1em;
-    margin-bottom: -0.1em;
+  .chips {
+    position: absolute;
+    inset: 0;
   }
-  .hero-line > span {
-    display: block;
-    transform: translate3d(0, 105%, 0);
-    animation: hero-rise 1s cubic-bezier(0.19, 0.8, 0.22, 1) forwards;
-    animation-delay: calc(80ms + var(--i) * 110ms);
-  }
-
-  .hero-foot {
-    margin-top: clamp(2.5rem, 6vw, 5rem);
-    animation: hero-fade 0.9s ease-out 0.55s both;
-  }
-
-  .hero-rule {
-    margin-top: clamp(4rem, 9vw, 8rem);
-  }
-
-  .hero-link {
+  .chip {
+    position: absolute;
     display: inline-flex;
-    align-items: baseline;
-    gap: 0.4em;
-    padding-block: 0.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.8rem 0.45rem 0.45rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-lift);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
   }
-  .hero-link-primary .hero-u {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.3em;
+  .chip-icon {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 999px;
+    color: var(--primary);
+    background: color-mix(in srgb, var(--chip-tint) 60%, var(--surface));
   }
-  .hero-link-primary .hero-arrow {
-    color: var(--accent);
+  .c1 { top: 4%; left: 0; }
+  .c2 { top: 0; right: 4%; }
+  .c3 { bottom: 10%; left: -2%; }
+  .c4 { bottom: 4%; right: 0; }
+  .c5 { top: 40%; left: -6%; display: none; }
+  .c6 { top: 36%; right: -6%; display: none; }
+  @media (min-width: 40rem) {
+    .c5,
+    .c6 {
+      display: inline-flex;
+    }
+    .chip {
+      font-size: var(--step--1);
+    }
   }
-  .hero-arrow {
-    display: inline-block;
-    transition: transform 0.3s ease;
-  }
-  .hero-link:hover .hero-arrow,
-  .hero-link:focus-visible .hero-arrow {
-    transform: translateX(0.25em);
+  @media (min-width: 64rem) and (max-width: 80rem) {
+    .c5 { left: -3%; }
+    .c6 { right: -3%; }
   }
 
-  @keyframes hero-rise {
-    to {
+  .spark {
+    position: absolute;
+    color: var(--lavender);
+  }
+  .s1 { top: 22%; left: 46%; }
+  .s2 { bottom: 26%; right: 14%; color: var(--primary-2); }
+
+  /* Gentle drift. Transform only, on a handful of small elements. */
+  @media (prefers-reduced-motion: no-preference) {
+    .chip {
+      animation: drift 7s ease-in-out var(--d) infinite;
+    }
+    .spark {
+      animation: twinkle 4s ease-in-out infinite;
+    }
+    .s2 {
+      animation-delay: -2s;
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
       transform: translate3d(0, 0, 0);
     }
-  }
-  @keyframes hero-fade {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 0.75rem, 0);
+    50% {
+      transform: translate3d(0, -8px, 0);
     }
   }
-
-  /* Static fallback: everything in place from the first frame. */
-  @media (prefers-reduced-motion: reduce) {
-    .hero-line > span,
-    .hero-foot {
-      animation: none;
-      transform: none;
+  @keyframes twinkle {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
     }
-    .hero-arrow {
-      transition: none;
+    50% {
+      transform: scale(0.7) rotate(20deg);
+      opacity: 0.6;
     }
   }
 </style>

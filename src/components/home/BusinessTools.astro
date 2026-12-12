@@ -1,0 +1,127 @@
+---
+/** "Manage your business, better": the business tools we build and set up for a client. */
+import Section from '../ui/Section.astro';
+import Eyebrow from '../ui/Eyebrow.astro';
+import Icon from '../ui/Icon.astro';
+import { offeringGroups } from '../../config/offerings';
+
+const text: Record<string, string> = {
+  receipt: 'Bills and invoices with your logo and tax details, sent on WhatsApp or email.',
+  users: 'Every customer in one list, so you can follow up and send the right offer to the right people.',
+  box: 'Know what is in stock, what is selling and what to reorder.',
+  trend: 'Simple reports that show what sells, when, and where your customers come from.',
+};
+const tools = offeringGroups.find((g) => g.id === 'tools')!.items;
+---
+
+<Section labelledby="tools-title">
+  <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+    <div class="order-2 lg:order-1" aria-hidden="true" data-reveal>
+      <div class="board card p-5 md:p-6">
+        <div class="flex items-center justify-between">
+          <span class="h-3 w-28 rounded-full bg-ink/80"></span>
+          <span class="pill">Paid</span>
+        </div>
+        <div class="mt-5 grid grid-cols-3 gap-3">
+          <span class="stat" style="--c:var(--lilac)"></span>
+          <span class="stat" style="--c:var(--blush)"></span>
+          <span class="stat" style="--c:var(--sky)"></span>
+        </div>
+        <div class="mt-5 grid gap-3">
+          {[72, 58, 84, 46].map((w, i) => (
+            <div class="row">
+              <span class="dot" style={`--c:${['var(--lilac)', 'var(--blush)', 'var(--sky)', 'var(--lilac)'][i]}`}></span>
+              <span class="line" style={`width:${w}%`}></span>
+              <span class="amt"></span>
+            </div>
+          ))}
+        </div>
+        <div class="bars mt-6">
+          {[40, 65, 50, 80, 60, 92, 70].map((h) => (
+            <span style={`height:${h}%`}></span>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="order-1 lg:order-2">
+      <header data-reveal>
+        <Eyebrow>Business tools</Eyebrow>
+        <h2 id="tools-title" class="mt-5 text-step-4">
+          Manage your business, <span class="text-gradient">better</span>
+        </h2>
+        <p class="mt-5 max-w-[50ch] text-step-1 text-muted">
+          We build and set up the tools a growing business needs, shaped around how you already work. No
+          monthly software you have to learn on your own.
+        </p>
+      </header>
+      <ul class="mt-9 grid gap-4 sm:grid-cols-2" role="list" data-reveal-stagger>
+        {tools.map((t) => (
+          <li class="card p-5" data-reveal>
+            <span class="icon-tile"><Icon name={t.icon} size={22} /></span>
+            <h3 class="mt-4 font-sans text-step-0 font-semibold tracking-normal">{t.title}</h3>
+            <p class="mt-1.5 text-step--1 text-muted">{text[t.icon]}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .board {
+    max-width: 30rem;
+    margin-inline: auto;
+    box-shadow: var(--shadow-lift);
+  }
+  .pill {
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--success) 75%, var(--ink));
+    background: color-mix(in srgb, var(--success) 10%, var(--surface));
+  }
+  .stat {
+    height: 4.5rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c) 70%, var(--surface)), var(--surface));
+    border: 1px solid var(--hairline);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .dot {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    border-radius: 999px;
+    background: var(--c);
+  }
+  .line {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--hairline);
+  }
+  .amt {
+    margin-left: auto;
+    width: 3rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--primary) 35%, var(--hairline));
+  }
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    height: 6rem;
+  }
+  .bars span {
+    flex: 1;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(var(--primary-2), var(--lilac));
+    opacity: 0.85;
+  }
+</style>

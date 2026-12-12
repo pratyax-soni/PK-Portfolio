@@ -3,11 +3,23 @@
  * PK Solutions logo.
  *  variant="lockup" (default): mark + "PK Solutions" wordmark
  *  variant="icon": mark only
- *  mono: one colour (currentColor) knockout instead of ink tile + paper letters
- * Colours follow the theme tokens, so the mark inverts in dark mode automatically.
- * The wordmark is live text in Instrument Serif (crisp, selectable); exported files use outlines.
+ *  mono: one colour (currentColor) for print, stamps and single-colour use
+ * The mark is the same in both themes (a violet tile reads on light and dark). The wordmark is live
+ * Poppins text in the ink colour, so it follows the theme; exported files use outlines.
  */
-import { MARK_SIZE, K_PATH, P_PATH, KNOCKOUT_PATH, MARK_RADIUS } from '../../brand/mark';
+import {
+  GRADIENT,
+  K_PATH,
+  LETTERS_TRANSFORM,
+  MARK_RADIUS,
+  MARK_SIZE,
+  P_PATH,
+  SPARKLE_PATH,
+  SWOOSH_PATH,
+  SWOOSH_GAP,
+  SWOOSH_WIDTH,
+  TILE_PATH,
+} from '../../brand/mark';
 
 interface Props {
   variant?: 'lockup' | 'icon';
@@ -21,6 +33,8 @@ interface Props {
 
 const { variant = 'lockup', mono = false, size = 32, class: className, label } = Astro.props;
 const iconOnly = variant === 'icon';
+// Each instance needs its own gradient id (the header and footer both show the logo).
+const gid = `pk-g-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
 <span class:list={['pk-logo inline-flex items-center', className]} style={`--pk-mark:${size}px`}>
@@ -34,29 +48,58 @@ const iconOnly = variant === 'icon';
     aria-hidden={iconOnly ? undefined : 'true'}
     focusable="false"
   >
-    {mono ? (
-      <path d={KNOCKOUT_PATH} fill="currentColor" fill-rule="evenodd" />
-    ) : (
-      <>
-        <rect width={MARK_SIZE} height={MARK_SIZE} rx={MARK_RADIUS} fill="var(--ink)" />
-        <path d={P_PATH} fill="var(--bg)" />
-        <path d={K_PATH} fill="var(--bg)" />
-      </>
-    )}
+    {
+      mono ? (
+        <>
+          <path d={TILE_PATH} fill="none" stroke="currentColor" stroke-width="2.5" />
+          <g transform={LETTERS_TRANSFORM} fill="currentColor">
+            <path d={P_PATH} />
+            <path d={K_PATH} />
+          </g>
+          <path d={SWOOSH_PATH} fill="none" stroke="currentColor" stroke-width={SWOOSH_WIDTH} stroke-linecap="round" />
+          <path d={SPARKLE_PATH} fill="currentColor" />
+        </>
+      ) : (
+        <>
+          <defs>
+            <linearGradient id={gid} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={MARK_SIZE} y2={MARK_SIZE}>
+              {GRADIENT.map((s) => (
+                <stop offset={s.offset} stop-color={s.colour} />
+              ))}
+            </linearGradient>
+          </defs>
+          <rect width={MARK_SIZE} height={MARK_SIZE} rx={MARK_RADIUS} fill={`url(#${gid})`} />
+          <g transform={LETTERS_TRANSFORM} fill="#fff">
+            <path d={P_PATH} />
+            <path d={K_PATH} />
+          </g>
+          <path d={SWOOSH_PATH} fill="none" stroke={`url(#${gid})`} stroke-width={SWOOSH_GAP} stroke-linecap="round" />
+          <path
+            d={SWOOSH_PATH}
+            fill="none"
+            stroke="#fff"
+            stroke-opacity="0.85"
+            stroke-width={SWOOSH_WIDTH}
+            stroke-linecap="round"
+          />
+          <path d={SPARKLE_PATH} fill="#fff" />
+        </>
+      )
+    }
   </svg>
   {!iconOnly && <span class="pk-wordmark">PK Solutions</span>}
 </span>
 
 <style>
   .pk-logo {
-    gap: calc(var(--pk-mark) * 0.3);
+    gap: calc(var(--pk-mark) * 0.32);
   }
-  /* Cap height of Instrument Serif ≈ 0.7em; sized so caps match the mark's letters (half the tile). */
   .pk-wordmark {
-    font-family: var(--font-serif);
-    font-size: calc(var(--pk-mark) * 0.72);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: calc(var(--pk-mark) * 0.56);
     line-height: 1;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.02em;
     white-space: nowrap;
   }
 </style>

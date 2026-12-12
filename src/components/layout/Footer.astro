@@ -1,5 +1,6 @@
 ---
 import { contact, nav, site, telUrl, whatsappUrl } from '../../config/site';
+import { offeringGroups } from '../../config/offerings';
 import Logo from '../brand/Logo.astro';
 
 const year = new Date().getFullYear();
@@ -7,38 +8,43 @@ const wa = whatsappUrl();
 const tel = telUrl();
 ---
 
-<footer class="container-site mt-auto">
-  <div class="grid gap-10 border-t border-hairline py-12 md:grid-cols-[2fr_1fr_1fr] md:py-16">
+<footer class="site-footer mt-auto">
+  <div class="container-site grid gap-10 py-14 md:grid-cols-2 md:py-20 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
     <div class="max-w-[34ch]">
       <a href="/" class="no-underline" aria-label="PK Solutions, home">
         <Logo size={40} />
       </a>
-      <p class="mt-4 text-muted">
-        A two-person software studio in India, building for clients in India and around the world.
+      <p class="mt-5 text-muted">
+        A small studio in India. We design, build and market for growing businesses in India and around the
+        world.
       </p>
     </div>
 
-    <nav aria-label="Footer">
-      <ol class="grid gap-3">
-        {nav.map((item) => (
-          <li>
-            <a href={item.href} class="link-draw inline-flex items-baseline gap-3">
-              <span class="text-step--1 text-muted tabular-nums" aria-hidden="true">
-                {item.number}
-              </span>
-              {item.label}
-            </a>
-          </li>
+    <div>
+      <h2 class="footer-title">Services</h2>
+      <ul class="mt-4 grid gap-3" role="list">
+        {offeringGroups.map((g) => (
+          <li><a href={`/services#${g.id}`} class="link-draw">{g.title}</a></li>
         ))}
-      </ol>
+      </ul>
+    </div>
+
+    <nav aria-label="Footer">
+      <h2 class="footer-title">Studio</h2>
+      <ul class="mt-4 grid gap-3" role="list">
+        {nav.filter((n) => n.href !== '/services' && n.href !== '/contact').map((item) => (
+          <li><a href={item.href} class="link-draw">{item.label}</a></li>
+        ))}
+        <li><a href="/rss.xml" class="link-draw">RSS feed</a></li>
+      </ul>
     </nav>
 
     <div>
-      <h2 class="font-sans text-step--1 font-semibold text-muted">Get in touch</h2>
+      <h2 class="footer-title">Get in touch</h2>
       <ul class="mt-4 grid gap-3" role="list">
         <li><a href="/contact" class="link-draw">Send a message</a></li>
         {contact.calLink && <li><a href="/contact#book" class="link-draw">Book a call</a></li>}
-        {contact.email && <li><a href={`mailto:${contact.email}`} class="link-draw">{contact.email}</a></li>}
+        {contact.email && <li><a href={`mailto:${contact.email}`} class="link-draw break-all">{contact.email}</a></li>}
         {wa && (
           <li>
             <a href={wa} class="link-draw" rel="noopener" target="_blank">
@@ -51,7 +57,22 @@ const tel = telUrl();
     </div>
   </div>
 
-  <p class="border-t border-hairline py-6 text-step--1 text-muted">
-    © {year} {site.name}
-  </p>
+  <div class="container-site">
+    <p class="border-t border-hairline py-6 text-step--1 text-muted">
+      © {year} {site.name}. Made in India.
+    </p>
+  </div>
 </footer>
+
+<style>
+  .site-footer {
+    background: linear-gradient(180deg, transparent, var(--tint) 40%);
+  }
+  .footer-title {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+</style>

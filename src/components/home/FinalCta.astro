@@ -8,18 +8,19 @@ const tel = telUrl();
 ---
 
 <section aria-labelledby="cta-title" class="container-site pb-[var(--gutter)]">
-  <div class="cta grid gap-16 rounded-[var(--radius-card)] px-[var(--gutter)] py-[var(--section-pad)] lg:grid-cols-12 lg:gap-10" data-reveal>
+  <div class="cta grid gap-16 rounded-[var(--radius-panel)] px-[var(--gutter)] py-[calc(var(--section-pad)*0.75)] lg:grid-cols-12 lg:gap-10 lg:px-16" data-reveal>
     <div class="lg:col-span-7">
-    <h2 id="cta-title" class="max-w-[16ch] text-step-6">
-      Tell us what's slowing your business down.
+    <h2 id="cta-title" class="max-w-[18ch] text-step-5">
+      Ready to grow your business? Let's talk.
     </h2>
     <p class="cta-muted mt-8 max-w-[46ch] text-step-1">
-      One short call is enough to know whether we can help. No sales pitch, and no cost to ask.
+      Tell us what you need, big or small. One short call is enough to know whether we can help, and it costs
+      nothing to ask.
     </p>
     <ul class="mt-12 flex flex-wrap gap-x-10 gap-y-5 text-step-1" role="list">
       <li>
-        <a href={bookHref} class="cta-link link-draw">
-          Book a call <span aria-hidden="true">→</span>
+        <a href={bookHref} class="cta-btn">
+          Book a free call <span aria-hidden="true">→</span>
         </a>
       </li>
       {wa && (
@@ -58,10 +59,38 @@ const tel = telUrl();
 </section>
 
 <style>
-  /* Inverted band: dark in light mode, light in dark mode. Accent is not used here (contrast). */
+  /* Violet gradient band. White text passes AA on both ends (6.6:1 and 4.6:1); dark mode flips to light violet. */
   .cta {
-    background: var(--primary);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
     color: var(--on-primary);
+  }
+  .cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(40% 60% at 90% 10%, rgb(255 214 234 / 0.35), transparent 70%),
+      radial-gradient(40% 60% at 0% 100%, rgb(220 235 255 / 0.25), transparent 70%);
+  }
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.875rem;
+    padding: 0.7rem 1.35rem;
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--primary);
+    background: var(--on-primary);
+    transition: transform 0.25s ease;
+  }
+  .cta-btn:hover {
+    transform: translateY(-1px);
   }
   .cta-muted {
     opacity: 0.78;

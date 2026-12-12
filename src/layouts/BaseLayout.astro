@@ -7,9 +7,8 @@ import SEO, { type SeoProps } from '../components/seo/SEO.astro';
 import { cleanPath, site } from '../config/site';
 
 // Fonts used above the fold: preloaded so they arrive before first paint and don't shift the layout on swap.
-import serifFont from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
-import serifItalicFont from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
-import sansFont from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
+import displayFont from '@fontsource/poppins/files/poppins-latin-600-normal.woff2?url';
+import bodyFont from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 
 type Props = SeoProps;
 
@@ -48,9 +47,8 @@ const showsMobileBar = cleanPath(Astro.url.pathname) !== '/contact';
     </script>
 
     <SEO {...Astro.props} />
-    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={serifItalicFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href={new URL('/rss.xml', Astro.site).href} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

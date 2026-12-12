@@ -1,0 +1,46 @@
+---
+/** "Everything you need": the four service groups as cards. Groups and items live in src/config/offerings.ts. */
+import Section from '../ui/Section.astro';
+import Eyebrow from '../ui/Eyebrow.astro';
+import Icon from '../ui/Icon.astro';
+import { offeringGroups } from '../../config/offerings';
+---
+
+<Section labelledby="offer-title">
+  <header class="max-w-[38rem]" data-reveal>
+    <Eyebrow>What we do</Eyebrow>
+    <h2 id="offer-title" class="mt-5 text-step-4">
+      Everything you need to <span class="text-gradient">grow</span>
+    </h2>
+    <p class="mt-5 text-step-1 text-muted">
+      One studio for the software you run on, the designs people see and the content that brings customers in.
+    </p>
+  </header>
+
+  <ul class="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4" role="list" data-reveal-stagger>
+    {offeringGroups.map((g) => (
+      <li id={g.id} class="card card-hover flex flex-col p-6 md:p-7" data-reveal>
+        <span class="icon-tile"><Icon name={g.icon} size={24} /></span>
+        <h3 class="mt-5 text-step-2">{g.title}</h3>
+        <p class="mt-2 text-muted">{g.blurb}</p>
+        <ul class="mt-5 grid gap-2.5 border-t border-hairline pt-5" role="list">
+          {g.items.map((item) => (
+            <li class="flex items-start gap-2.5 text-step--1">
+              <Icon name="check" size={18} class="mt-0.5 text-primary" strokeWidth={2.25} />
+              {item.href ? (
+                <a href={item.href} class="link-draw">{item.title}</a>
+              ) : (
+                <span>{item.title}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ul>
+  <p class="mt-10" data-reveal>
+    <a href="/services" class="btn btn-ghost">
+      See all services <Icon name="arrowRight" size={18} class="btn-arrow" />
+    </a>
+  </p>
+</Section>
