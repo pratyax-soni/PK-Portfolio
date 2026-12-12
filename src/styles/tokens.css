@@ -1,0 +1,97 @@
+/*
+ * Design tokens. The only place colours, type and spacing are defined.
+ * Raw values live on :root / [data-theme]; @theme maps them to Tailwind utilities
+ * (bg-bg, text-ink, text-muted, border-hairline, text-accent, font-serif, text-step-3 ...).
+ */
+
+:root {
+  /* Colour — light */
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --ink: #141413;
+  --muted: #6b6b66;
+  --hairline: #e5e3dd;
+  --primary: #1a1a1a;
+  --on-primary: #faf9f6;
+  --accent: #c2410c;
+  --success: #15803d;
+  color-scheme: light;
+
+  /* Type — fluid scale, ratio 1.25, from 360px to 1440px viewports */
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.96rem + 0.19vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.19rem + 0.28vw, 1.4rem);
+  --step-2: clamp(1.56rem, 1.44rem + 0.56vw, 1.95rem);
+  --step-3: clamp(1.95rem, 1.72rem + 1.02vw, 2.75rem);
+  --step-4: clamp(2.44rem, 2.03rem + 1.85vw, 3.9rem);
+  --step-5: clamp(3.05rem, 2.35rem + 3.1vw, 5.5rem);
+  --step-6: clamp(3.4rem, 2.4rem + 4.6vw, 7.5rem);
+
+  /* Layout */
+  --section-pad: clamp(5rem, 10vw, 10rem);
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --max-width: 1240px;
+  --prose: 66ch;
+}
+
+/* Dark: explicit choice */
+:root[data-theme='dark'] {
+  --bg: #111110;
+  --surface: #1a1a18;
+  --ink: #f2f1ec;
+  --muted: #9c9a93;
+  --hairline: #2a2a27;
+  --primary: #f2f1ec;
+  --on-primary: #111110;
+  --accent: #fb923c;
+  --success: #4ade80;
+  color-scheme: dark;
+}
+
+/* Dark: no script ran (JS off) and the OS prefers dark */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #111110;
+    --surface: #1a1a18;
+    --ink: #f2f1ec;
+    --muted: #9c9a93;
+    --hairline: #2a2a27;
+    --primary: #f2f1ec;
+    --on-primary: #111110;
+    --accent: #fb923c;
+    --success: #4ade80;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-hairline: var(--hairline);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --text-step--1: var(--step--1);
+  --text-step-0: var(--step-0);
+  --text-step-1: var(--step-1);
+  --text-step-2: var(--step-2);
+  --text-step-3: var(--step-3);
+  --text-step-4: var(--step-4);
+  --text-step-5: var(--step-5);
+  --text-step-6: var(--step-6);
+
+  --radius-input: 8px;
+  --radius-card: 12px;
+
+  --container-site: var(--max-width);
+  --container-prose: var(--prose);
+}
+
+/* Spacing: Tailwind's default 4px unit; use even steps (2, 4, 6, 8 ...) to stay on the 8px grid. */

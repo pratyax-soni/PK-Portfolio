@@ -1,16 +1,13 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+// Phase 1 shell only. The real hero arrives in Phase 2 (src/components/home/Hero.astro).
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <section class="container-site py-[var(--section-pad)]">
+    <h1 class="max-w-[14ch] text-step-6">Software that removes the boring part of your business.</h1>
+    <p class="mt-8 max-w-[52ch] text-step-1 text-muted">
+      Web apps, mobile apps and automation for small businesses and startups, in India and worldwide.
+    </p>
+  </section>
+</BaseLayout>

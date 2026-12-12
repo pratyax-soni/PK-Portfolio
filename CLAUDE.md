@@ -1,7 +1,7 @@
 # PK Solutions — Project Rules
 
 Two-person software studio site (India + global clients): marketing + blog + lead capture.
-Astro 5 (static + on-demand routes) · Tailwind v4 · Cloudflare Pages/D1 · Brevo email · Keystatic CMS.
+Astro 7 (static + on-demand routes) · Tailwind v4 · Cloudflare Workers/D1 · Brevo email · Keystatic CMS.
 The partner editing content is non-technical: anything they might change lives in the CMS, not JSX.
 
 Full brief: `docs/BRIEF.md`. Phase prompts: `docs/PHASES.md`. Read both before starting a phase.
@@ -14,8 +14,8 @@ Full brief: `docs/BRIEF.md`. Phase prompts: `docs/PHASES.md`. Read both before s
 - Acceptance: a stranger on a phone understands what we do and can book a call within 10 seconds.
 
 ## Stack — do not substitute
-- Astro 5. Static by default; server routes opt out with `export const prerender = false`
-  (Astro 5 removed `output: 'hybrid'`; this is the same behaviour). Adapter: `@astrojs/cloudflare`.
+- Astro 7 (founder approved moving from the brief's Astro 5, Dec 2026). Static by default; server
+  routes opt out with `export const prerender = false`. Adapter: `@astrojs/cloudflare` (v15).
 - Islands only where interaction is needed (React via @astrojs/react). No global JS framework.
 - Tailwind v4 with CSS-variable tokens in `src/styles/tokens.css`, mapped via `@theme`.
 - Server endpoints: Astro API routes in `src/pages/api/*.ts`, built into the Worker by the adapter.
@@ -27,7 +27,8 @@ Full brief: `docs/BRIEF.md`. Phase prompts: `docs/PHASES.md`. Read both before s
 - Analytics: Cloudflare Web Analytics behind `src/lib/analytics.ts` only.
 - Booking: Cal.com embed, loaded only on interaction.
 - pnpm + TypeScript strict + ESLint + Prettier. No jQuery, Bootstrap, UI kit, Three.js or Spline.
-- Hosting: Cloudflare Pages on `*.pages.dev`. Site URL comes only from `SITE_URL` / astro.config `site`.
+- Hosting: Cloudflare Workers with static assets, free tier, on `*.workers.dev` (the v15 adapter targets
+  Workers, not Pages). Site URL comes only from `SITE_URL` (.env locally) / astro.config `site`.
 
 ## Visual direction
 Editorial minimalism (reference: herasymenkox.com) warmed up for SMB buyers. Translate its
@@ -123,11 +124,18 @@ buy domain → add to Cloudflare → update SITE_URL → redeploy) · docs/brand
 TODO.md (founder photos, project screenshots, resume PDF).
 
 ## Known traps (append as encountered)
-- Astro 5 has no `output: 'hybrid'`. Use the default static output and `prerender = false` per route.
-- With the Cloudflare adapter the site ships as `_worker.js`, and Pages then ignores a `functions/`
-  folder. Put server code in `src/pages/api/`, not `functions/`.
-- Bindings: read D1 and secrets from `Astro.locals.runtime.env` inside server routes only, never in
-  prerendered frontmatter. Enable the adapter's `platformProxy` so `astro dev` gets local bindings.
+- There is no `output: 'hybrid'`. Use the default static output and `prerender = false` per route.
+- Server code goes in `src/pages/api/`, never a `functions/` folder (that is Pages-only).
+- Cloudflare config is `cloudflare.config.ts`, not wrangler.toml/jsonc: adapter v15 refuses to build
+  if a wrangler file exists without it. Bindings (D1, secrets) are declared there.
+- Bindings: `import { env } from 'cloudflare:workers'` inside server routes only, never in prerendered
+  frontmatter. `Astro.locals.runtime.env` was removed and throws.
+- Build output is `.cloudflare/output/v1/workers/default/` (not dist/). check-budget reads it there.
+- The adapter auto-adds a `SESSION` KV and an `IMAGES` binding. Revisit before deploy if unused.
+- pnpm is v12 with a minimum release age: very new versions are skipped (adapter resolved to
+  15.0.0-beta.6). Native build scripts are allowed per package in `pnpm-workspace.yaml`.
+- TypeScript stays on 6.x: `@astrojs/check` does not support TypeScript 7 yet.
+- React costs ~68 KB gzip on every page that has an island (today: only the theme toggle).
 - Tailwind v4 has no tailwind.config.js. Tokens go in CSS via `@theme`. Don't create one.
 - Keystatic + Cloudflare: GitHub mode needs the OAuth app's callback set to
   `https://<domain>/api/keystatic/github/oauth/callback`. Keystatic's routes must be on-demand.

@@ -4,12 +4,12 @@ Paste one phase at a time. Use plan mode (Shift+Tab twice) before each, `/clear`
 and commit after each. Every phase ends with `pnpm astro check && pnpm build && pnpm check:budget`
 (or `/verify`), a summary, and a STOP for review.
 
-Two corrections to the original guide are already applied below (see CLAUDE.md "Known traps"):
-server code lives in `src/pages/api/`, not `functions/`, and "hybrid" means static output with
-`prerender = false` on server routes.
+Corrections to the original guide are applied below (see CLAUDE.md "Known traps"): Astro 7 on
+Cloudflare Workers, server code in `src/pages/api/` (not `functions/`), "hybrid" means static output
+with `prerender = false` on server routes, and Cloudflare config lives in `cloudflare.config.ts`.
 
 ## Phase 1 — Foundation
-1. Configure astro.config.mjs: static output, @astrojs/cloudflare adapter (with `platformProxy`),
+1. Configure astro.config.mjs: static output, @astrojs/cloudflare adapter,
    @astrojs/react, Tailwind v4 via @tailwindcss/vite, `site` from SITE_URL env.
 2. Create src/styles/tokens.css with the light/dark tokens from CLAUDE.md, mapped into Tailwind via @theme.
 3. Create BaseLayout.astro: SEO head slot, skip link, header (numbered nav 01 Work · 02 Services ·
@@ -62,7 +62,7 @@ Done when: all pages build, one H1 each, SEO titles/descriptions written, sitema
    actions (WhatsApp prefill, tel:, Book a call). Cal.com embed lazy-loaded on click only.
 4. docs/lead-ops.md: view leads, export CSV, rotate the Brevo key.
 
-Done when: `wrangler d1 migrations apply` succeeds locally, a test POST writes a row, and the
+Done when: the D1 migration applies locally, a test POST writes a row, and the
 founder confirms the email arrived. BREVO_API_KEY set with `wrangler secret put` in prod, never in the repo.
 
 ## Phase 6 — Work, Blog, CMS
@@ -86,7 +86,7 @@ Done when: a post added through Keystatic with zero code changes appears in the 
 Done when: a table of Lighthouse scores per page and a green check:budget.
 
 ## Phase 8 — Docs + launch
-docs/launch-checklist.md, in order: Cloudflare Pages connect → D1 create + migrate (prod) →
+docs/launch-checklist.md, in order: Cloudflare Workers project connect → D1 create + migrate (prod) →
 `wrangler secret put` BREVO_API_KEY and TURNSTILE_SECRET → Brevo sender verification (SPF/DKIM) →
 Turnstile site key → Keystatic GitHub OAuth app → Cloudflare Web Analytics → Search Console +
 sitemap. Plus "custom domain later" (buy .dev/.in → add to Cloudflare → update SITE_URL → redeploy)

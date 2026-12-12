@@ -1,0 +1,37 @@
+---
+import { nav, site } from '../../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="container-site mt-auto">
+  <div class="grid gap-10 border-t border-hairline py-12 md:grid-cols-[2fr_1fr] md:py-16">
+    <div class="max-w-[34ch]">
+      <a href="/" class="font-serif text-step-3 leading-none no-underline">
+        {site.name}
+      </a>
+      <p class="mt-4 text-muted">
+        A two-person software studio in India, building for clients in India and around the world.
+      </p>
+    </div>
+
+    <nav aria-label="Footer">
+      <ol class="grid gap-3">
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} class="link-draw inline-flex items-baseline gap-3">
+              <span class="text-step--1 text-muted tabular-nums" aria-hidden="true">
+                {item.number}
+              </span>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </div>
+
+  <p class="border-t border-hairline py-6 text-step--1 text-muted">
+    © {year} {site.name}
+  </p>
+</footer>
