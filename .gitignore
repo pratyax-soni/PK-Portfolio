@@ -28,6 +28,8 @@ pnpm-debug.log*
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
+# Keys pasted for `pnpm keys` (scripts/push-keys.mjs)
+keys.local.env
 
 # Cloudflare build output
 .cloudflare/

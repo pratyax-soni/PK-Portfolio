@@ -68,6 +68,9 @@ Steps 2–4 are zone settings: they need the custom domain added to Cloudflare. 
 no zone, so until then the app's own limits (Turnstile, 5 per hour, 16 KB cap) are the protection.
 
 
+0. **Changing keys:** paste them into `keys.local.env` (git-ignored; `pnpm keys` creates it) and run `pnpm keys`.
+   It checks for mix-ups, uploads the Brevo key and Turnstile secret, saves the site key in `.env` and erases the secrets
+   from the file. A new site key needs a rebuild + deploy.
 1. **Before the form goes live (Phase 8):** `wrangler secret put` for `BREVO_API_KEY`, `TURNSTILE_SECRET`,
    `IP_HASH_SALT` (a long random string) and, if used, `WHATSAPP_TOKEN`. Create the Turnstile widget for the
    real hostname only. Never use the test keys in production.
