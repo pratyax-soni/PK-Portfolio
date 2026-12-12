@@ -7,6 +7,29 @@
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-600.css';
 
+/*
+ * Georgia resized to Instrument Serif's width and line metrics, used while the web font loads, so a late
+ * font can't re-wrap the hero and shift the page. Values from scripts measuring both fonts (opentype.js).
+ */
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  src: local('Georgia');
+  font-style: normal;
+  size-adjust: 76.21%;
+  ascent-override: 129.9%;
+  descent-override: 40.68%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  font-style: italic;
+  size-adjust: 78.05%;
+  ascent-override: 126.83%;
+  descent-override: 39.72%;
+  line-gap-override: 0%;
+}
+
 @layer base {
   html {
     background: var(--bg);

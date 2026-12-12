@@ -171,3 +171,9 @@ TODO.md (founder photos, project screenshots, resume PDF).
   (`ldJson()` escapes `<`). Person data appears only once a founder's name is set in Studio settings.
 - Audits run against the built site: `pnpm build`, `pnpm preview --port 4322`, then `pnpm audit:a11y` and
   `pnpm audit:lighthouse`. Lighthouse's CPU slowdown is matched to the machine (this i3 laptop → 2×).
+- `wrangler deploy` can't read the adapter's build output on its own ("Missing entry-point"). Deploy with a
+  config pointing `main` at `.cloudflare/output/v1/workers/default/bundle/entry.mjs` and `assets` at
+  `.../default/assets` (steps in docs/launch-checklist.md). Preview: https://pk-solutions.pk-solutions.workers.dev
+- Headings use 'Instrument Serif Fallback' (Georgia resized to match) while the web font loads; all three
+  above-the-fold faces are preloaded. A late font with no matched fallback cost 0.09 CLS on the live site.
+
