@@ -245,6 +245,8 @@ const siteKey =
 
     let submissionId = crypto.randomUUID();
     let token = '';
+    /** Set when Turnstile itself fails (bad config, blocked network): there is no check for the visitor to do. */
+    let tsFailed = false;
     let widgetId: string | undefined;
     let tokenWaiters: ((t: string) => void)[] = [];
     let busy = false;
@@ -256,6 +258,7 @@ const siteKey =
 
     const resolveToken = (t: string) => {
       token = t;
+      if (t) tsFailed = false;
       tokenWaiters.forEach((fn) => fn(t));
       tokenWaiters = [];
     };
@@ -276,6 +279,9 @@ const siteKey =
             'expired-callback': () => (token = ''),
             'error-callback': () => {
               token = '';
+              tsFailed = true;
+              // Stop waiting: nobody can complete a check that failed to load.
+              resolveToken('');
               return false;
             },
           });
@@ -362,7 +368,11 @@ const siteKey =
         await loadTurnstile();
         const turnstileToken = siteKey ? await waitForToken(15000) : '';
         if (siteKey && !turnstileToken) {
-          showAlert('Please complete the quick check above the Send button, then send again.');
+          showAlert(
+            tsFailed
+              ? 'Our spam check could not load, so the message was not sent. Please refresh the page and try again, or message us on WhatsApp.'
+              : 'Please complete the quick check above the Send button, then send again.',
+          );
           return;
         }
 
