@@ -1,0 +1,78 @@
+---
+import Section from '../ui/Section.astro';
+import Eyebrow from '../ui/Eyebrow.astro';
+
+const steps = [
+  {
+    title: 'Talk',
+    text: "A free call. You tell us what's slowing you down; we ask questions and say honestly whether software is the answer.",
+  },
+  {
+    title: 'Plan',
+    text: 'A short written plan: what we will build, how long it takes and what it costs. You agree the price before we start.',
+  },
+  {
+    title: 'Build',
+    text: 'We build in small pieces and show you working software every week, so nothing at the end is a surprise.',
+  },
+  {
+    title: 'Launch',
+    text: 'We put it live, show your team how to use it and stay around for fixes and changes afterwards.',
+  },
+];
+---
+
+<Section labelledby="process-title">
+  <header class="max-w-[40ch]" data-reveal>
+    <Eyebrow>How it works</Eyebrow>
+    <h2 id="process-title" class="mt-4 text-step-5">
+      Four steps, no surprises
+    </h2>
+  </header>
+
+  <ol class="timeline mt-14 grid gap-10 md:mt-20 md:grid-cols-2 lg:grid-cols-4 lg:gap-8" data-reveal-stagger>
+    {steps.map((step, i) => (
+      <li class="step" data-reveal>
+        <span class="step-marker" aria-hidden="true" />
+        <p class="text-step--1 text-muted tabular-nums">{String(i + 1).padStart(2, '0')}</p>
+        <h3 class="mt-2 text-step-3">{step.title}</h3>
+        <p class="mt-3 max-w-[34ch] text-muted">{step.text}</p>
+      </li>
+    ))}
+  </ol>
+</Section>
+
+<style>
+  /* Mobile: a vertical line on the left. Large screens: a horizontal line across the top. */
+  .step {
+    position: relative;
+    padding-left: 1.75rem;
+    border-left: 1px solid var(--hairline);
+  }
+  .step-marker {
+    position: absolute;
+    left: -0.3125rem;
+    top: 0.35rem;
+    width: 0.5625rem;
+    height: 0.5625rem;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--ink);
+  }
+  .step:first-child .step-marker {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  @media (min-width: 1024px) {
+    .step {
+      padding-left: 0;
+      padding-top: 2rem;
+      border-left: 0;
+      border-top: 1px solid var(--hairline);
+    }
+    .step-marker {
+      left: 0;
+      top: -0.3125rem;
+    }
+  }
+</style>

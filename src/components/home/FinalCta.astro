@@ -1,0 +1,57 @@
+---
+import { contact, telUrl, whatsappUrl } from '../../config/site';
+
+const bookHref = contact.calLink ? '/contact#book' : '/contact';
+const wa = whatsappUrl();
+const tel = telUrl();
+---
+
+<section aria-labelledby="cta-title" class="container-site pb-[var(--gutter)]">
+  <div class="cta rounded-[var(--radius-card)] px-[var(--gutter)] py-[var(--section-pad)]" data-reveal>
+    <h2 id="cta-title" class="max-w-[16ch] text-step-6">
+      Tell us what's slowing your business down.
+    </h2>
+    <p class="cta-muted mt-8 max-w-[46ch] text-step-1">
+      One short call is enough to know whether we can help. No sales pitch, and no cost to ask.
+    </p>
+    <ul class="mt-12 flex flex-wrap gap-x-10 gap-y-5 text-step-1" role="list">
+      <li>
+        <a href={bookHref} class="cta-link link-draw">
+          Book a call <span aria-hidden="true">→</span>
+        </a>
+      </li>
+      {wa && (
+        <li>
+          <a href={wa} class="cta-link link-draw" rel="noopener" target="_blank">
+            WhatsApp us <span aria-hidden="true">↗</span>
+            <span class="sr-only">(opens WhatsApp)</span>
+          </a>
+        </li>
+      )}
+      {tel && (
+        <li>
+          <a href={tel} class="cta-link link-draw">
+            Call {contact.phone}
+          </a>
+        </li>
+      )}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Inverted band: dark in light mode, light in dark mode. Accent is not used here (contrast). */
+  .cta {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .cta-muted {
+    opacity: 0.78;
+  }
+  .cta-link {
+    color: var(--on-primary);
+  }
+  .cta :global(:focus-visible) {
+    outline-color: var(--on-primary);
+  }
+</style>

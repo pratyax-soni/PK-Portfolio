@@ -24,6 +24,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <script is:inline>
       (() => {
         const root = document.documentElement;
+        root.classList.add('js');
         const media = matchMedia('(prefers-color-scheme: dark)');
         let pref = 'system';
         try {
@@ -69,5 +70,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       <slot />
     </main>
     <Footer />
+    <script>
+      import '../scripts/reveal';
+    </script>
   </body>
 </html>

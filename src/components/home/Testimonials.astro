@@ -1,0 +1,32 @@
+---
+/** Real client quotes only, from the CMS. Renders nothing at all while there are none. */
+import { getCollection } from 'astro:content';
+import Section from '../ui/Section.astro';
+import Eyebrow from '../ui/Eyebrow.astro';
+
+const items = (await getCollection('testimonials')).sort((a, b) => a.data.order - b.data.order);
+---
+
+{items.length > 0 && (
+  <Section labelledby="testimonials-title">
+    <Eyebrow>Clients</Eyebrow>
+    <h2 id="testimonials-title" class="mt-4 text-step-5">
+      In their words
+    </h2>
+    <ul class="mt-14 grid gap-12 md:grid-cols-2" role="list" data-reveal-stagger>
+      {items.map((t) => (
+        <li data-reveal>
+          <figure>
+            <blockquote class="font-serif text-step-3 leading-snug">“{t.data.quote}”</blockquote>
+            <figcaption class="mt-6 text-muted">
+              <span class="text-ink">{t.data.name}</span>
+              {(t.data.role || t.data.company) && (
+                <span>, {[t.data.role, t.data.company].filter(Boolean).join(', ')}</span>
+              )}
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}

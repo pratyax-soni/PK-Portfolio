@@ -1,0 +1,25 @@
+---
+/**
+ * A page section: generous vertical padding, site container, optional hairline on top.
+ * Pass `labelledby` with the id of the section's heading for an accessible region name.
+ */
+interface Props {
+  id?: string;
+  labelledby?: string;
+  rule?: boolean;
+  class?: string;
+}
+const { id, labelledby, rule = true, class: className } = Astro.props;
+---
+
+<section id={id} aria-labelledby={labelledby} class:list={['container-site', className]}>
+  <div class:list={['section-inner', { 'border-t border-hairline': rule }]}>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section-inner {
+    padding-block: var(--section-pad);
+  }
+</style>

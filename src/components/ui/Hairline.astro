@@ -1,0 +1,9 @@
+---
+/** A thin dividing rule. Decorative: hidden from screen readers. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<hr aria-hidden="true" class:list={['border-0 border-t border-hairline', className]} />

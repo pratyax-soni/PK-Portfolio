@@ -1,0 +1,16 @@
+---
+/** Small numbered label above a section heading, e.g. "02 — Services". */
+interface Props {
+  number?: string;
+  class?: string;
+}
+const { number, class: className } = Astro.props;
+---
+
+<p class:list={['flex items-baseline gap-3 text-step--1 text-muted', className]}>
+  {number && <span class="tabular-nums">{number}</span>}
+  {number && <span aria-hidden="true" class="h-px w-6 translate-y-[-0.25em] bg-current opacity-50"></span>}
+  <span>
+    <slot />
+  </span>
+</p>

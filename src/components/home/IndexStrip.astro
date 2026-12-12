@@ -1,0 +1,58 @@
+---
+/** The big 01 / 02 / 03 index right under the hero. */
+const items = [
+  { number: '01', label: 'Work', href: '/work', text: 'Projects that show how we think and build.' },
+  {
+    number: '02',
+    label: 'Services',
+    href: '/services',
+    text: 'Web apps, mobile apps, automation and contract development.',
+  },
+  { number: '03', label: 'About', href: '/about', text: 'Two people, how we work and what we use.' },
+];
+---
+
+<nav aria-label="Site sections" class="container-site">
+  <ol class="grid border-b border-hairline md:grid-cols-3" data-reveal-stagger>
+    {items.map((item) => (
+      <li
+        class="border-t border-hairline first:border-t-0 md:border-t-0 md:border-l md:first:border-l-0"
+        data-reveal
+      >
+        <a
+          href={item.href}
+          class="index-link group flex h-full flex-col gap-3 py-8 md:px-8 md:py-12 md:first:pl-0"
+        >
+          <span class="text-step--1 text-muted tabular-nums">{item.number}</span>
+          <span class="flex items-baseline justify-between gap-4 font-serif text-step-4 leading-none">
+            {item.label}
+            <span aria-hidden="true" class="index-arrow text-step-2">
+              →
+            </span>
+          </span>
+          <span class="text-muted">{item.text}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .index-link {
+    text-decoration: none;
+  }
+  li:first-child .index-link {
+    padding-left: 0;
+  }
+  .index-arrow {
+    display: inline-block;
+    transition:
+      transform 0.3s ease,
+      color 0.3s ease;
+  }
+  .index-link:hover .index-arrow,
+  .index-link:focus-visible .index-arrow {
+    transform: translateX(0.3em);
+    color: var(--accent);
+  }
+</style>

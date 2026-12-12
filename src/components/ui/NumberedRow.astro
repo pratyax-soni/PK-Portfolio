@@ -1,0 +1,57 @@
+---
+/**
+ * One row of an editorial list: number, title, one line of text, arrow.
+ * The whole row is the link, with the title as its accessible name.
+ */
+interface Props {
+  number: string;
+  title: string;
+  text?: string;
+  href?: string;
+  headingLevel?: 'h3' | 'h4';
+}
+const { number, title, text, href, headingLevel: H = 'h3' } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<li class="border-b border-hairline first:border-t">
+  <Tag
+    href={href}
+    class:list={[
+      'row grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 gap-y-2 py-7 md:grid-cols-[4rem_minmax(0,5fr)_minmax(0,6fr)_auto] md:py-9',
+      { 'is-link': href },
+    ]}
+  >
+    <span class="text-step--1 text-muted tabular-nums">{number}</span>
+    <H class="row-title text-step-3">{title}</H>
+    {text && <p class="col-start-2 text-muted md:col-start-3 md:row-start-1">{text}</p>}
+    {href && (
+      <span aria-hidden="true" class="row-arrow col-start-3 row-start-1 text-step-2 md:col-start-4">
+        →
+      </span>
+    )}
+  </Tag>
+</li>
+
+<style>
+  .row.is-link {
+    text-decoration: none;
+  }
+  .row-arrow {
+    display: inline-block;
+    transition:
+      transform 0.3s ease,
+      color 0.3s ease;
+  }
+  .row-title {
+    transition: color 0.3s ease;
+  }
+  .row.is-link:hover .row-arrow,
+  .row.is-link:focus-visible .row-arrow {
+    transform: translateX(0.3em);
+    color: var(--accent);
+  }
+  .row.is-link:hover .row-title {
+    color: var(--accent);
+  }
+</style>

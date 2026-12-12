@@ -1,0 +1,54 @@
+---
+/** Latest three published posts. Hidden until the first post exists. */
+import { getCollection } from 'astro:content';
+import Section from '../ui/Section.astro';
+import Eyebrow from '../ui/Eyebrow.astro';
+
+const posts = (await getCollection('posts', (p) => !p.data.draft))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 3);
+const fmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+{posts.length > 0 && (
+  <Section labelledby="blog-title">
+    <header class="flex flex-wrap items-end justify-between gap-6" data-reveal>
+      <div>
+        <Eyebrow>Writing</Eyebrow>
+        <h2 id="blog-title" class="mt-4 text-step-5">
+          Notes for business owners
+        </h2>
+      </div>
+      <a href="/blog" class="link-draw">
+        All posts <span aria-hidden="true">→</span>
+      </a>
+    </header>
+    <ul class="mt-12" role="list" data-reveal-stagger>
+      {posts.map((p) => (
+        <li class="border-b border-hairline first:border-t" data-reveal>
+          <a
+            href={`/blog/${p.id}`}
+            class="post-row grid gap-2 py-7 no-underline md:grid-cols-[10rem_1fr_auto] md:items-baseline md:gap-8"
+          >
+            <time class="text-step--1 text-muted" datetime={p.data.publishedAt.toISOString()}>
+              {fmt.format(p.data.publishedAt)}
+            </time>
+            <h3 class="post-title text-step-2">{p.data.title}</h3>
+            <span aria-hidden="true" class="hidden text-step-1 md:inline">
+              →
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}
+
+<style>
+  .post-title {
+    transition: color 0.3s ease;
+  }
+  .post-row:hover .post-title {
+    color: var(--accent);
+  }
+</style>
