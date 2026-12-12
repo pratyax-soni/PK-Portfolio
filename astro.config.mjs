@@ -23,6 +23,10 @@ export default defineConfig({
   trailingSlash: 'ignore',
   adapter: CMS_MODE ? undefined : cloudflare(),
   integrations: [react(), keystatic()],
+  // The site's CSS is ~7 KB gzipped: inlining it removes a render-blocking request on first visit.
+  // format 'file' writes /work.html (not /work/index.html), which Cloudflare serves at /work with no redirect,
+  // matching our links, sitemap and canonical URLs (no trailing slash).
+  build: { inlineStylesheets: 'always', format: 'file' },
   vite: {
     plugins: [tailwindcss()],
   },

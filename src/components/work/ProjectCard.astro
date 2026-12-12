@@ -14,7 +14,10 @@ interface Props {
   tall?: boolean;
   headingLevel?: 'h2' | 'h3';
   sizes?: string;
-  /** Show the title and summary under the image (off when the page shows them beside it). */
+  /**
+   * Show the title and summary under the image. Off when the page shows them beside it: the card is then a
+   * duplicate mouse target, hidden from keyboard and screen readers, and the page must repeat the badge text.
+   */
   caption?: boolean;
 }
 
@@ -34,7 +37,8 @@ const services = data.services.map((s) => SERVICE_LABELS[s] ?? s);
 <a
   href={`/work/${project.id}`}
   class="work-card group block no-underline"
-  aria-label={caption ? undefined : `${data.title} case study`}
+  aria-hidden={caption ? undefined : 'true'}
+  tabindex={caption ? undefined : -1}
 >
   <div class:list={['work-media relative overflow-hidden rounded-[var(--radius-card)]', tall && 'work-media-tall']}>
     {

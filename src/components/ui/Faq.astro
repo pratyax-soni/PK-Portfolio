@@ -1,4 +1,6 @@
 ---
+import { ldJson } from '../../lib/schema';
+
 /**
  * FAQ list using native <details> (keyboard and screen-reader friendly, works without JS),
  * plus FAQPage structured data for search engines.
@@ -39,7 +41,7 @@ const jsonLd = {
         </details>
       ))}
     </div>
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={ldJson(jsonLd)} />
   </div>
 )}
 

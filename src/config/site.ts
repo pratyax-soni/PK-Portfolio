@@ -10,6 +10,9 @@ export const site = {
   locale: 'en_IN',
 } as const;
 
+/** A page's path in its one public form: no trailing slash (except "/"), no ".html". */
+export const cleanPath = (pathname: string) => pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
+
 export type NavItem = { number: string; label: string; href: string };
 
 // Numbered section navigation, shared by header and footer.

@@ -138,7 +138,8 @@ TODO.md (founder photos, project screenshots, resume PDF).
   15.0.0-beta.6). Native build scripts are allowed per package in `pnpm-workspace.yaml`.
 - TypeScript stays on 6.x: `@astrojs/check` does not support TypeScript 7 yet.
 - New static page → add its path to `src/lib/routes.ts` (feeds the sitemap). Collection pages are automatic.
-- React costs ~68 KB gzip on every page that has an island (today: only the theme toggle).
+- React costs ~68 KB gzip on every page that has an island. Today there are none: the theme toggle is a plain
+  Astro component with a small script. Add an island only when plain script really can't do it.
 - Tailwind v4 has no tailwind.config.js. Tokens go in CSS via `@theme`. Don't create one.
 - Keystatic + Cloudflare: GitHub mode needs the OAuth app's callback set to
   `https://<domain>/api/keystatic/github/oauth/callback`. Keystatic's routes must be on-demand.
@@ -162,3 +163,11 @@ TODO.md (founder photos, project screenshots, resume PDF).
   navigation in localStorage or a store, not component state.
 - After a dependency change, the first `pnpm dev` can exit with "file does not exist … deps_ssr" while Vite
   re-optimises. Just start it again.
+- Pages build as `/work.html` (`build.format: 'file'`) so Cloudflare serves `/work` with no redirect. Links,
+  sitemap and canonical use the no-slash form; get a page's path with `cleanPath(Astro.url.pathname)`.
+- CSS is inlined into every page (`inlineStylesheets: 'always'`, ~7 KB gzip). Avoid `:has()` on html/body and
+  per-element CSS animations on hidden content: on a phone they cost 100+ ms of main-thread time.
+- Every page's meta tags come from `<SEO>` via BaseLayout props; structured data from `src/lib/schema.ts`
+  (`ldJson()` escapes `<`). Person data appears only once a founder's name is set in Studio settings.
+- Audits run against the built site: `pnpm build`, `pnpm preview --port 4322`, then `pnpm audit:a11y` and
+  `pnpm audit:lighthouse`. Lighthouse's CPU slowdown is matched to the machine (this i3 laptop → 2×).

@@ -8,7 +8,8 @@ import Section from '../../components/ui/Section.astro';
 import Faq from '../../components/ui/Faq.astro';
 import HowItWorks from '../../components/home/HowItWorks.astro';
 import FinalCta from '../../components/home/FinalCta.astro';
-import { contactHref } from '../../config/site';
+import { cleanPath, contactHref } from '../../config/site';
+import { graph, ldJson, organization, service as serviceLd } from '../../lib/schema';
 
 export async function getStaticPaths() {
   const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
@@ -31,9 +32,19 @@ interface Props {
 const { service, number, others } = Astro.props;
 const { data } = service;
 const { Content } = await render(service);
+const jsonLd = graph(
+  serviceLd(Astro.site, {
+    name: data.title,
+    serviceType: data.seoTitle ?? data.title,
+    description: data.summary,
+    path: `/services/${service.id}`,
+  }),
+  organization(Astro.site),
+);
 ---
 
 <BaseLayout title={data.seoTitle ?? data.title} description={data.summary}>
+  <script slot="head" type="application/ld+json" set:html={ldJson(jsonLd)} />
   <article>
     <header class="container-site pt-[clamp(2rem,6vw,5rem)] pb-[clamp(3rem,7vw,6rem)]">
       <Breadcrumbs items={[{ label: 'Services', href: '/services' }, { label: data.title }]} />
@@ -47,7 +58,7 @@ const { Content } = await render(service);
             <Content />
           </div>
           <a
-            href={contactHref(Astro.url.pathname)}
+            href={contactHref(cleanPath(Astro.url.pathname))}
             class="intro-cta mt-8 inline-flex items-baseline gap-2 text-step-1 text-ink"
           >
             <span class="intro-u">Talk to us about {data.title.toLowerCase()}</span> <span aria-hidden="true" class="intro-arrow">→</span>

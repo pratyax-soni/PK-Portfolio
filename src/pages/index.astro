@@ -10,9 +10,17 @@ import Testimonials from '../components/home/Testimonials.astro';
 import BlogTeaser from '../components/home/BlogTeaser.astro';
 import StackStrip from '../components/home/StackStrip.astro';
 import FinalCta from '../components/home/FinalCta.astro';
+import { getCollection } from 'astro:content';
+import { graph, ldJson, organization, website } from '../lib/schema';
+
+const serviceNames = (await getCollection('services'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((s) => s.data.title);
+const jsonLd = graph(organization(Astro.site, serviceNames), website(Astro.site));
 ---
 
 <BaseLayout>
+  <script slot="head" type="application/ld+json" set:html={ldJson(jsonLd)} />
   <Hero />
   <IndexStrip />
   <Services />

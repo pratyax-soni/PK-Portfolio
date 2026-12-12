@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+---
+
+<BaseLayout title="Something went wrong" description="Something went wrong on our side." noindex>
+  <section class="container-site pt-[clamp(3rem,8vw,7rem)] pb-[var(--section-pad)]" aria-labelledby="err-title">
+    <Eyebrow>Error 500</Eyebrow>
+    <h1 id="err-title" class="mt-6 max-w-[16ch] text-step-6">Something went wrong on our side.</h1>
+    <p class="mt-8 max-w-[52ch] text-step-1 text-muted">
+      It's not you. Please try again in a minute. If you were sending us a message and it keeps failing, use the
+      other ways to reach us on the contact page.
+    </p>
+    <p class="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-step-1">
+      <a href="/" class="link-draw">Back to the home page</a>
+      <a href="/contact" class="link-draw">Contact page</a>
+    </p>
+  </section>
+</BaseLayout>

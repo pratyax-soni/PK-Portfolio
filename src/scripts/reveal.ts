@@ -1,7 +1,8 @@
 /**
  * Scroll reveal (Motion One). Mark elements in markup:
  *   data-reveal          fades and rises when it enters the viewport
- *   data-reveal-stagger  its [data-reveal] items (or, if none, its children) reveal one after another
+ *   data-reveal-stagger  its direct children reveal one after another (a [data-reveal] inside a group
+ *                        moves with its group item)
  *
  * Content is only hidden when JS runs and motion is allowed (see global.css). With reduced motion,
  * no JS, or a script failure, everything is simply visible.
@@ -30,9 +31,8 @@ function init() {
   const handled = new Set<Element>();
 
   document.querySelectorAll('[data-reveal-stagger]').forEach((group) => {
-    const marked = [...group.querySelectorAll('[data-reveal]')];
-    const items = marked.length ? marked : [...group.children];
-    items.forEach((el) => handled.add(el));
+    const items = [...group.children];
+    group.querySelectorAll('[data-reveal]').forEach((el) => handled.add(el));
     inView(group, () => reveal(items, true), { amount: 0.1 });
   });
 

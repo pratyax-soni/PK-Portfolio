@@ -1,5 +1,5 @@
 /**
- * Every public page, for the sitemap (and later llms.txt). Add new static pages here;
+ * Every public page, for the sitemap. Error pages (404, 500) are left out on purpose. Add new static pages here;
  * collection pages are added automatically.
  */
 import { getCollection } from 'astro:content';

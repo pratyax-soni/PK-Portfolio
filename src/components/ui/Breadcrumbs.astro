@@ -1,4 +1,7 @@
 ---
+import { ldJson } from '../../lib/schema';
+import { cleanPath } from '../../config/site';
+
 /** Visible breadcrumb trail plus BreadcrumbList JSON-LD. The last item is the current page (not a link). */
 interface Props {
   items: { label: string; href?: string }[];
@@ -13,12 +16,12 @@ const jsonLd = {
     '@type': 'ListItem',
     position: i + 1,
     name: item.label,
-    item: new URL(item.href ?? Astro.url.pathname, Astro.site).href,
+    item: new URL(item.href ?? cleanPath(Astro.url.pathname), Astro.site).href,
   })),
 };
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<script type="application/ld+json" set:html={ldJson(jsonLd)} />
 
 <nav aria-label="Breadcrumb">
   <ol class="flex flex-wrap items-center gap-2 text-step--1 text-muted">

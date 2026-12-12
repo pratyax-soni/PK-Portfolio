@@ -20,7 +20,9 @@
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "db:seed:local": "wrangler d1 execute DB --local --persist-to .cloudflare/state --file scripts/seed-leads.sql",
     "leads:export": "node scripts/export-leads.mjs",
-    "cms": "node scripts/cms.mjs"
+    "cms": "node scripts/cms.mjs",
+    "audit:a11y": "node scripts/audit.mjs a11y",
+    "audit:lighthouse": "node scripts/audit.mjs lighthouse"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0-beta.6",
@@ -43,10 +45,13 @@
     "@cloudflare/workers-types": "^5.20261209.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
     "eslint": "^10.16.0",
+    "lighthouse": "^13.8.0",
     "opentype.js": "^2.0.1",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
+    "puppeteer-core": "^26.1.0",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",
     "wrangler": "^4.173.1"

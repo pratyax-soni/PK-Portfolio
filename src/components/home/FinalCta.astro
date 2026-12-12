@@ -1,8 +1,8 @@
 ---
-import { contact, contactHref, telUrl, whatsappUrl } from '../../config/site';
+import { cleanPath, contact, contactHref, telUrl, whatsappUrl } from '../../config/site';
 import { nextSteps } from '../../config/studio';
 
-const bookHref = contactHref(Astro.url.pathname);
+const bookHref = contactHref(cleanPath(Astro.url.pathname));
 const wa = whatsappUrl();
 const tel = telUrl();
 ---

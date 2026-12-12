@@ -5,14 +5,25 @@ import Section from '../components/ui/Section.astro';
 import FinalCta from '../components/home/FinalCta.astro';
 import { principles, team } from '../config/studio';
 import { stack } from '../config/site';
+import { graph, ldJson, orgId, organization } from '../lib/schema';
 
 const people = team.filter((p) => p.name.trim());
+const jsonLd = graph(
+  {
+    '@type': 'AboutPage',
+    url: new URL('/about', Astro.site).href,
+    name: 'About PK Solutions',
+    about: { '@id': orgId(Astro.site) },
+  },
+  organization(Astro.site),
+);
 ---
 
 <BaseLayout
   title="About: a two-person software studio in India"
   description="PK Solutions is two experienced developers in India building web apps, mobile apps and automation for small businesses and startups, with no account managers in between."
 >
+  <script slot="head" type="application/ld+json" set:html={ldJson(jsonLd)} />
   <header class="container-site pt-[clamp(3rem,8vw,7rem)] pb-[clamp(3rem,6vw,5rem)]">
     <Eyebrow number="03">About</Eyebrow>
     <h1 class="mt-6 max-w-[14ch] text-step-6">A small studio, on purpose.</h1>

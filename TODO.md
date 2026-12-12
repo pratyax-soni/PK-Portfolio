@@ -34,6 +34,7 @@ Until these are filled in, "Book a call" goes to /contact and the WhatsApp and p
       emails arrived. Never paste the API key into chat or commit it.
 
 ## About page (Keystatic → Studio settings → Team)
+Setting a name also adds you to search engines' structured data (schema.org Person) automatically.
 - [ ] Both founders: name, role, two-line bio. The "Who we are" section stays hidden until a name is set.
 
 ## Work and blog (Phase 6), please read before launch

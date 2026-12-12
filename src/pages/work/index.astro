@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Eyebrow from '../../components/ui/Eyebrow.astro';
+import ConceptBadge from '../../components/work/ConceptBadge.astro';
 import ProjectCard from '../../components/work/ProjectCard.astro';
 import FinalCta from '../../components/home/FinalCta.astro';
 import { SERVICE_LABELS, allProjects } from '../../lib/content';
@@ -40,6 +41,7 @@ const hasConcepts = projects.some((p) => p.data.concept);
                 />
               </div>
               <div class:list={['lg:col-span-4', i % 2 === 1 ? 'lg:order-1 lg:col-start-1' : 'lg:col-start-9']}>
+                {p.data.concept && <ConceptBadge class="sr-only" />}
                 <h2 class="text-step-4">
                   <a href={`/work/${p.id}`} class="link-draw">
                     {p.data.title}

@@ -1,17 +1,17 @@
 ---
 /**
  * Sticky contact bar on phones and tablets (below 1024px, where the header has no button): WhatsApp, call, book. Links without a real value are left out.
- * Not shown on /contact (the page is already the contact form).
+ * Not shown on /contact (the page is already the contact form). Keep `showsMobileBar` in BaseLayout in step.
  */
-import { contactHref, telUrl, whatsappUrl } from '../../config/site';
+import { cleanPath, contactHref, telUrl, whatsappUrl } from '../../config/site';
 
 const wa = whatsappUrl();
 const tel = telUrl();
-const onContact = Astro.url.pathname.replace(/\/$/, '') === '/contact';
+const onContact = cleanPath(Astro.url.pathname) === '/contact';
 const actions = [
   wa && { href: wa, label: 'WhatsApp', external: true },
   tel && { href: tel, label: 'Call', external: false },
-  { href: contactHref(Astro.url.pathname), label: 'Book a call', external: false, primary: true },
+  { href: contactHref(cleanPath(Astro.url.pathname)), label: 'Book a call', external: false, primary: true },
 ].filter(Boolean) as { href: string; label: string; external: boolean; primary?: boolean }[];
 ---
 
@@ -63,10 +63,14 @@ const actions = [
     background: var(--primary);
     border-color: var(--primary);
   }
-  /* Keep the footer clear of the bar. */
+  /* Keep the footer clear of the bar, and keep a focused link from hiding behind it (WCAG 2.4.11). */
   @media (max-width: 63.99rem) {
-    :global(body:has(.mobile-actions)) {
+    /* html[data-mobile-bar] is set by BaseLayout (a plain attribute: :has() on the root slows page load). */
+    :global(html[data-mobile-bar] body) {
       padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    }
+    :global(html[data-mobile-bar]) {
+      scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
     }
   }
 </style>

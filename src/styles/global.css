@@ -72,22 +72,15 @@
 }
 
 /*
- * Scroll reveal: hidden only when JS runs and motion is allowed. If the reveal script never
- * loads, a fallback shows everything after 2.5s. See src/scripts/reveal.ts.
+ * Scroll reveal: hidden only when JS runs and motion is allowed. If the reveal script never loads,
+ * BaseLayout's inline script adds .reveal-off after 2.5s and everything shows. See src/scripts/reveal.ts.
+ * Kept to plain selectors on purpose: :has() and per-element fallback animations here cost ~150ms of
+ * main-thread time on a mid-range phone.
  */
 @media (prefers-reduced-motion: no-preference) {
-  html.js:not(.reveal-off) [data-reveal],
-  html.js:not(.reveal-off) [data-reveal-stagger] > :not([data-reveal]):not(:has([data-reveal])) {
+  html.js:not(.reveal-off) [data-reveal]:not([data-reveal-stagger] [data-reveal]),
+  html.js:not(.reveal-off) [data-reveal-stagger] > * {
     opacity: 0;
-  }
-  html.js:not(.reveal-ready):not(.reveal-off) [data-reveal],
-  html.js:not(.reveal-ready):not(.reveal-off) [data-reveal-stagger] > * {
-    animation: reveal-fallback 0.4s ease 2.5s forwards;
-  }
-}
-@keyframes reveal-fallback {
-  to {
-    opacity: 1;
   }
 }
 

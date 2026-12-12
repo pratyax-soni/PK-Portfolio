@@ -3,7 +3,8 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
 import FinalCta from '../../components/home/FinalCta.astro';
-import { site } from '../../config/site';
+import { cleanPath, site } from '../../config/site';
+import { ldJson, orgId } from '../../lib/schema';
 import { dateFormat, publishedPosts, readingMinutes, tagSlug, type Post } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -22,7 +23,7 @@ interface Props {
 const { post, more } = Astro.props;
 const { data } = post;
 const { Content } = await render(post);
-const url = new URL(Astro.url.pathname, Astro.site).href;
+const url = new URL(cleanPath(Astro.url.pathname), Astro.site).href;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -35,9 +36,10 @@ const jsonLd = {
   url,
   inLanguage: 'en-IN',
   keywords: data.tags.join(', '),
-  author: { '@type': 'Organization', name: site.name, url: new URL('/', Astro.site).href },
+  author: { '@type': 'Organization', '@id': orgId(Astro.site), name: site.name, url: new URL('/', Astro.site).href },
   publisher: {
     '@type': 'Organization',
+    '@id': orgId(Astro.site),
     name: site.name,
     logo: { '@type': 'ImageObject', url: new URL('/apple-touch-icon.png', Astro.site).href },
   },
@@ -45,8 +47,15 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={data.title} description={data.description}>
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  type="article"
+  publishedTime={data.publishedAt}
+  modifiedTime={data.updatedAt ?? undefined}
+  tags={data.tags}
+>
+  <script slot="head" type="application/ld+json" set:html={ldJson(jsonLd)} />
 
   <article>
     <header class="container-site pt-[clamp(2rem,6vw,5rem)] pb-[clamp(2.5rem,5vw,4rem)]">

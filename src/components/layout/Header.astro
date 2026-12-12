@@ -1,9 +1,9 @@
 ---
-import { contactHref, nav } from '../../config/site';
-import ThemeToggle from '../ThemeToggle.tsx';
+import { cleanPath, contactHref, nav } from '../../config/site';
+import ThemeToggle from '../ThemeToggle.astro';
 import Logo from '../brand/Logo.astro';
 
-const path = Astro.url.pathname;
+const path = cleanPath(Astro.url.pathname);
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
@@ -41,7 +41,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   </a>
 
   <div class="col-start-2 row-start-1 justify-self-end md:col-start-3 lg:col-start-4">
-    <ThemeToggle client:idle />
+    <ThemeToggle />
   </div>
 </header>
 
@@ -97,7 +97,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .theme-toggle button:hover {
     color: var(--ink);
   }
-  /* Pressed state from the attribute the inline script sets, so it is right before hydration. */
+  /* Pressed state from the attribute the inline script sets, so it is right before any script runs. */
   html[data-theme-pref='light'] .theme-toggle [data-value='light'],
   html[data-theme-pref='dark'] .theme-toggle [data-value='dark'],
   html[data-theme-pref='system'] .theme-toggle [data-value='system'] {
