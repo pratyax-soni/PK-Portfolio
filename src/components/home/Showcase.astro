@@ -1,7 +1,6 @@
 ---
 /**
- * First section of the dark half: one product up close. The phone drifts against the scroll on wide screens
- * (data-parallax, handled by src/scripts/reveal.ts).
+ * First section of the dark half: one product up close, held still (the Globe is the only scroll showpiece).
  */
 import { Image } from 'astro:assets';
 import dukaanPhone from '../../assets/projects/dukaanos-phone.webp';
@@ -27,7 +26,7 @@ import dukaanPhone from '../../assets/projects/dukaanos-phone.webp';
     </div>
 
     <div class="lg:col-span-5 lg:col-start-8">
-      <div class="device" data-parallax="-0.08">
+      <div class="device">
         <Image
           src={dukaanPhone}
           alt="The DukaanOS new-bill screen on a phone: a search box, category filters and a grid of items with prices, in a sample shop."
@@ -44,8 +43,6 @@ import dukaanPhone from '../../assets/projects/dukaanos-phone.webp';
   .showcase {
     position: relative;
     overflow: hidden;
-    /* A faint diagonal sheen across the band. */
-    background: linear-gradient(120deg, transparent 30%, rgb(255 255 255 / 0.04) 50%, transparent 70%);
   }
   .tick {
     width: 0.5rem;

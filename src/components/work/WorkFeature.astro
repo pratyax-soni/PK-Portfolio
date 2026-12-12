@@ -6,6 +6,7 @@
  */
 import { Image } from 'astro:assets';
 import ConceptBadge from './ConceptBadge.astro';
+import PhotoGraphCard from './PhotoGraphCard.astro';
 import { SERVICE_LABELS, type Project } from '../../lib/content';
 
 interface Props {
@@ -38,7 +39,7 @@ const flip = index % 2 === 1;
             />
           ) : (
             <div class="empty">
-              <span class="empty-name">{data.title}</span>
+              {project.id === 'photo-graph' ? <PhotoGraphCard /> : <span class="empty-name">{data.title}</span>}
               {emptyNote && <p class="empty-note">{emptyNote}</p>}
             </div>
           )
@@ -110,22 +111,16 @@ const flip = index % 2 === 1;
   .feature:hover .frame {
     border-color: var(--hairline-strong);
   }
-  .feature:hover .frame :global(.cover) {
-    transform: scale(1.025);
-  }
 
   /* No screenshot: a quiet frame with a fine grid and an explanation. */
   .empty {
     position: absolute;
     inset: 0;
     display: grid;
-    align-content: end;
-    gap: 0.75rem;
+    align-content: center;
+    justify-items: start;
+    gap: 1rem;
     padding: clamp(1.25rem, 3vw, 2.5rem);
-    background-image:
-      linear-gradient(to right, var(--hairline) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
-    background-size: 48px 48px;
   }
   .empty-name {
     font-family: var(--font-display);

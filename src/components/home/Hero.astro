@@ -26,13 +26,13 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
       </div>
 
       <h1 id="hero-title" class="hero-title mt-7">
-        <span class="line" style="--i:0"><span>We turn complex ideas</span></span>
-        <span class="line" style="--i:1"><span>into software that works.</span></span>
+        <span class="line" style="--i:0"><span>Custom software,</span></span>
+        <span class="line" style="--i:1"><span>built by the two of us</span></span>
       </h1>
 
       <p class="sub mt-7 max-w-[44ch] text-step-1 text-muted">
-        We design and build digital products, business platforms and intelligent automation for businesses ready to
-        move forward.
+        Web apps, mobile apps and automation for small businesses and startups, in India and abroad. You talk to
+        the people who write the code.
       </p>
       <div class="ctas mt-9 flex flex-wrap gap-3">
         <a href="#work" class="btn btn-primary">
@@ -45,7 +45,7 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
     <figure class="lg:col-span-7">
       <div class="collage" aria-hidden="true">
         <div class="card c-peak">
-          <Image src={peakcut} alt="" widths={[320, 520, 760]} sizes="(min-width: 1024px) 18vw, 34vw" loading="eager" fetchpriority="low" decoding="async" class="fill left" />
+          <Image src={peakcut} alt="" widths={[320, 520, 760]} sizes="(min-width: 1024px) 18vw, 34vw" loading="lazy" decoding="async" class="fill left" />
         </div>
 
         <div class="card c-note">
@@ -71,11 +71,11 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
         </div>
 
         <div class="card c-phone">
-          <Image src={dukaanPhone} alt="" widths={[200, 320, 480]} sizes="(min-width: 1024px) 14vw, 26vw" loading="eager" fetchpriority="low" decoding="async" class="fill" />
+          <Image src={dukaanPhone} alt="" widths={[200, 320, 480]} sizes="(min-width: 1024px) 14vw, 40vw" loading="eager" fetchpriority="low" decoding="async" class="fill" />
         </div>
       </div>
       <figcaption class="mt-5 text-step--1 text-muted">
-        <span class="sr-only">Screenshots: </span>DukaanOS and PeakCut, two of our own products, shown with sample data.
+        <span class="sr-only">Screenshots: </span>Screens from our own products, DukaanOS and PeakCut, shown with sample data.
       </figcaption>
     </figure>
   </div>
@@ -119,10 +119,6 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
     background: var(--surface);
     border: 1px solid var(--hairline);
     box-shadow: var(--shadow-lift);
-    transition: transform var(--dur-card) var(--ease);
-  }
-  .card:hover {
-    transform: translateY(-4px);
   }
   .fill {
     width: 100%;
@@ -203,6 +199,26 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
   .chip.ok {
     color: color-mix(in srgb, var(--success) 70%, var(--ink));
     background: color-mix(in srgb, var(--success) 14%, transparent);
+  }
+  /* Phones: no shrunken desktop screenshots. The note card and the real phone screen, side by side. */
+  @media (max-width: 40rem) {
+    .collage {
+      grid-template-columns: 1.5fr 1fr;
+      grid-template-rows: auto;
+      align-items: start;
+    }
+    .c-peak,
+    .c-main {
+      display: none;
+    }
+    .c-note {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .c-phone {
+      grid-column: 2;
+      grid-row: 1;
+    }
   }
   @media (max-width: 30rem) {
     .note-text {

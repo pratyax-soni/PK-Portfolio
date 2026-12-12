@@ -173,3 +173,6 @@ TODO.md (founder photos, project screenshots, resume PDF).
   a new third-party script, font, image host or iframe must be added there or the browser blocks it. `docs/security.md`.
 - Keystatic's routes are only built when `PUBLIC_KEYSTATIC_GITHUB_REPO` is set (or in `pnpm cms`); otherwise
   `/keystatic` is a 404 in production. The lead acknowledgement email must never echo the visitor's message.
+- Home capability cards follow the services collection (title, order, link). Card text, tech line and sketch are keyed by
+  service slug in `Capabilities.astro`; a new service still shows, with its CMS summary. Only Inter 400/500 and Manrope
+  500/600 are loaded: never set 600 on body text (the browser fakes bold). No parallax or drifting elements besides the Globe.

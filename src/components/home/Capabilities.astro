@@ -1,14 +1,21 @@
 ---
 /**
- * Four capability cards in a row, dark in both themes, each a step lighter than the last. Each card ends in a
- * small interface sketch of the kind of thing we build there (illustration, not a screenshot).
+ * Four capability cards in a row, dark in both themes, each a step lighter than the last. One card per service
+ * in the CMS (titles, order and links come from the services collection, so the home page and /services always
+ * match). Each card ends in a small interface sketch of the kind of thing we build there (illustration, not a
+ * screenshot). A service without an entry in CARD below still shows, with its CMS summary and no sketch.
  */
-const cards = [
-  { title: 'Custom software development', text: 'Internal tools and back-office systems shaped around how your business already runs.', tech: 'C# · ASP.NET Core · SQL Server' },
-  { title: 'Business platforms & SaaS', text: 'Products many businesses sign up for, each one seeing only its own data.', tech: 'ASP.NET Core · React · PostgreSQL' },
-  { title: 'AI integration & automation', text: 'Repetitive work handed to software, with a person still in charge.', tech: 'Python · AI model APIs · FFmpeg' },
-  { title: 'Web applications', text: 'Fast, accessible web apps and sites that keep working on a weak connection.', tech: 'React · TypeScript · Cloudflare' },
-];
+import { getCollection } from 'astro:content';
+
+const CARD: Record<string, { text: string; tech: string; sketch: 'orders' | 'automation' | 'mobile' | 'contract' }> = {
+  'web-apps': { text: 'Booking systems, customer portals and internal dashboards, shaped around how your business runs.', tech: 'React · TypeScript · ASP.NET Core · PostgreSQL', sketch: 'orders' },
+  automation: { text: 'Invoices, reminders, reports and data entry done by software, with a person still in charge.', tech: 'Python · Google Sheets · WhatsApp · AI model APIs', sketch: 'automation' },
+  'mobile-apps': { text: 'An app your customers keep on their phone, for ordering, booking or tracking.', tech: 'One codebase for Android and iPhone', sketch: 'mobile' },
+  'freelance-dev': { text: 'Experienced React and full-stack developers who work inside your code and process.', tech: 'React · TypeScript · GitHub', sketch: 'contract' },
+};
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const cards = services.map((s) => ({ slug: s.id, title: s.data.title, text: CARD[s.id]?.text ?? s.data.summary, tech: CARD[s.id]?.tech ?? '', sketch: CARD[s.id]?.sketch }));
 ---
 
 <section id="capabilities" aria-labelledby="cap-title" class="container-site py-[calc(var(--section-pad)*0.8)]">
@@ -24,46 +31,47 @@ const cards = [
     {cards.map((c, i) => (
       <li class="cap zone-dark" style={`--shade:${i}`}>
         <p class="cap-num tabular-nums">{String(i + 1).padStart(2, '0')}</p>
-        <h3 class="cap-title">{c.title}</h3>
+        <h3 class="cap-title"><a href={`/services/${c.slug}`} class="cap-link">{c.title}</a></h3>
         <p class="cap-text">{c.text}</p>
-        <p class="cap-tech">{c.tech}</p>
+        {c.tech && <p class="cap-tech">{c.tech}</p>}
 
-        <div class="sketch" aria-hidden="true">
-          {i === 0 && (
-            <div class="rows">
-              <p class="sk-head">Orders</p>
-              <p><span>Order 218</span><span class="pill wait">To approve</span></p>
-              <p><span>Order 217</span><span class="pill ok">Approved</span></p>
-              <p><span>Order 216</span><span class="pill ok">Approved</span></p>
-            </div>
-          )}
-          {i === 1 && (
-            <div class="rows">
-              <p class="sk-head">Workspaces</p>
-              <p><span>Shop A</span><span class="lock">Own data</span></p>
-              <p><span>Shop B</span><span class="lock">Own data</span></p>
-              <p><span>Shop C</span><span class="lock">Own data</span></p>
-            </div>
-          )}
-          {i === 2 && (
-            <div class="rows">
-              <p class="sk-head">Pipeline</p>
-              <p><span>Video in</span><span class="pill ok">Done</span></p>
-              <p><span>Find the best moments</span><span class="pill ok">Done</span></p>
-              <p><span>Add captions</span><span class="pill wait">Running</span></p>
-              <span class="bar"><span></span></span>
-            </div>
-          )}
-          {i === 3 && (
-            <div class="page">
-              <span class="pg-bar"></span>
-              <span class="pg-line w70"></span>
-              <span class="pg-line w45"></span>
-              <span class="pg-grid"><span></span><span></span><span></span></span>
-              <span class="pill ok pg-badge">Works offline</span>
-            </div>
-          )}
-        </div>
+        {c.sketch && (
+          <div class="sketch" aria-hidden="true">
+            {c.sketch === 'orders' && (
+              <div class="rows">
+                <p class="sk-head">Orders</p>
+                <p><span>Order 218</span><span class="pill wait">To approve</span></p>
+                <p><span>Order 217</span><span class="pill ok">Approved</span></p>
+                <p><span>Order 216</span><span class="pill ok">Approved</span></p>
+              </div>
+            )}
+            {c.sketch === 'automation' && (
+              <div class="rows">
+                <p class="sk-head">Every morning, 9:00</p>
+                <p><span>Invoices sent</span><span class="pill ok">Done</span></p>
+                <p><span>Payment reminders</span><span class="pill ok">Done</span></p>
+                <p><span>Sales report</span><span class="pill wait">Running</span></p>
+                <span class="bar"><span></span></span>
+              </div>
+            )}
+            {c.sketch === 'mobile' && (
+              <div class="rows">
+                <p class="sk-head">Release 1.2</p>
+                <p><span>Android</span><span class="pill ok">Live</span></p>
+                <p><span>iPhone</span><span class="pill wait">In review</span></p>
+                <p><span>Codebase</span><span class="lock">One for both</span></p>
+              </div>
+            )}
+            {c.sketch === 'contract' && (
+              <div class="rows">
+                <p class="sk-head">Your repository</p>
+                <p><span>Pull request 84</span><span class="pill ok">Merged</span></p>
+                <p><span>Pull request 85</span><span class="pill wait">In review</span></p>
+                <p><span>Pull request 86</span><span class="lock">Tests pass</span></p>
+              </div>
+            )}
+          </div>
+        )}
       </li>
     ))}
   </ul>
@@ -93,10 +101,27 @@ const cards = [
     display: flex;
     flex-direction: column;
     min-height: 26rem;
-    transition: transform var(--dur-card) var(--ease);
+    position: relative;
+    outline: 1px solid transparent;
+    transition: outline-color var(--dur-fast) var(--ease);
   }
+  /* The whole card opens the service page; the title is the link, stretched over the card. */
   .cap:hover {
-    transform: translateY(-6px);
+    outline-color: var(--hairline-strong);
+  }
+  .cap-link {
+    color: inherit;
+  }
+  .cap-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .cap:hover .cap-link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
   .cap-num {
     font-size: var(--step--1);
@@ -174,47 +199,5 @@ const cards = [
     width: 70%;
     height: 100%;
     background: var(--accent);
-  }
-  .page {
-    position: relative;
-    display: grid;
-    gap: 0.5rem;
-    padding: 0.85rem;
-    border: 1px solid var(--hairline-strong);
-    border-radius: var(--radius-input);
-    background: rgb(255 255 255 / 0.03);
-  }
-  .pg-bar {
-    height: 0.5rem;
-    width: 30%;
-    border-radius: 2px;
-    background: var(--hairline-strong);
-  }
-  .pg-line {
-    height: 0.45rem;
-    border-radius: 2px;
-    background: rgb(255 255 255 / 0.12);
-  }
-  .w70 {
-    width: 70%;
-  }
-  .w45 {
-    width: 45%;
-  }
-  .pg-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.35rem;
-    margin-top: 0.25rem;
-  }
-  .pg-grid span {
-    aspect-ratio: 4 / 3;
-    border-radius: 4px;
-    background: rgb(255 255 255 / 0.06);
-  }
-  .pg-badge {
-    position: absolute;
-    top: 0.7rem;
-    right: 0.7rem;
   }
 </style>

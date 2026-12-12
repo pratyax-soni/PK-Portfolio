@@ -1,7 +1,7 @@
 ---
 /**
- * Closing section. A large centred line with screenshot tiles that drift in from the edges as it scrolls into
- * view (data-progress → --progress), then the enquiry form (the same form and endpoint as /contact).
+ * Closing section. A large centred line framed by still screenshot tiles at the edges (the Globe is the page's
+ * only scroll showpiece), then the enquiry form (the same form and endpoint as /contact).
  */
 import { Image } from 'astro:assets';
 import LeadForm from '../contact/LeadForm.astro';
@@ -23,7 +23,7 @@ const tiles = [
 ---
 
 <section id="contact" aria-labelledby="contact-title">
-  <div class="closer" data-progress>
+  <div class="closer">
     <div class="tiles" aria-hidden="true">
       {tiles.map((t) => (
         <div class:list={['tile', t.cls]}>
@@ -32,7 +32,7 @@ const tiles = [
       ))}
     </div>
     <div class="container-site relative text-center">
-      <h2 id="contact-title" class="closer-title mx-auto">Have an idea? Let’s build something useful.</h2>
+      <h2 id="contact-title" class="closer-title mx-auto">Have an idea? Let’s build something useful</h2>
       <p class="mx-auto mt-6 max-w-[46ch] text-step-1 text-muted">
         Tell us what you want to build or fix. A rough description is enough to start.
       </p>
@@ -76,7 +76,6 @@ const tiles = [
 
 <style>
   .closer {
-    --progress: 1;
     position: relative;
     overflow: hidden;
     padding: clamp(7rem, 18vw, 14rem) 0;
@@ -99,8 +98,6 @@ const tiles = [
     border: 1px solid var(--hairline-strong);
     box-shadow: var(--shot-shadow);
     opacity: 0.55;
-    /* Start further out, settle at the edges as the section scrolls into place. */
-    transform: translate3d(calc(var(--dx) * (1 - var(--progress))), calc(var(--dy) * (1 - var(--progress))), 0);
   }
   .tile :global(.tile-img) {
     display: block;
@@ -111,30 +108,22 @@ const tiles = [
     width: 22rem;
     left: -6rem;
     top: 8%;
-    --dx: -14rem;
-    --dy: -4rem;
   }
   .t2 {
     width: 20rem;
     right: -5rem;
     top: 14%;
-    --dx: 14rem;
-    --dy: -6rem;
   }
   .t3 {
     width: 19rem;
     left: 4%;
     bottom: 6%;
-    --dx: -10rem;
-    --dy: 8rem;
   }
   .t4 {
     width: 9rem;
     right: 8%;
     bottom: 4%;
     border-radius: 1.4rem;
-    --dx: 8rem;
-    --dy: 10rem;
   }
   @media (max-width: 56rem) {
     .tile {
@@ -143,11 +132,6 @@ const tiles = [
     .t3,
     .t4 {
       display: none;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) .closer {
-      --progress: 0;
     }
   }
   .form-panel {

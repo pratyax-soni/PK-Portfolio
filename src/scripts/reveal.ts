@@ -3,7 +3,6 @@
  *   data-reveal          fades and rises when it enters the viewport
  *   data-reveal-stagger  its direct children reveal one after another (a [data-reveal] inside a group
  *                        moves with its group item)
- *   data-parallax="n"    moves by n × its distance from the viewport centre (e.g. 0.06). Wide screens only.
  *   data-progress        gets --progress (0–1): how far the viewport has travelled through it. Drives the
  *                        process timeline's line.
  *
@@ -42,25 +41,18 @@ function initReveal() {
   root.classList.add('reveal-ready');
 }
 
-/** Parallax and progress share one passive scroll listener, at most one update per frame. */
+/**
+ * Progress uses one passive scroll listener, at most one update per frame. No parallax or floating elements:
+ * the Globe is the page's only scroll showpiece (CLAUDE.md → Motion).
+ */
 function initScroll() {
-  const wide = matchMedia('(min-width: 56.25rem) and (pointer: fine)');
-  const parallax = [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
   const progress = [...document.querySelectorAll<HTMLElement>('[data-progress]')];
-  if (!parallax.length && !progress.length) return;
+  if (!progress.length) return;
 
   let ticking = false;
   const update = () => {
     ticking = false;
     const vh = innerHeight;
-    if (wide.matches) {
-      for (const el of parallax) {
-        const r = el.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > vh + 200) continue;
-        const offset = (r.top + r.height / 2 - vh / 2) * Number(el.dataset.parallax || 0);
-        el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
-      }
-    }
     for (const el of progress) {
       const r = el.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, (vh * 0.6 - r.top) / r.height));
@@ -75,10 +67,6 @@ function initScroll() {
   };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll, { passive: true });
-  wide.addEventListener('change', () => {
-    if (!wide.matches) parallax.forEach((el) => (el.style.transform = ''));
-    onScroll();
-  });
   update();
 }
 

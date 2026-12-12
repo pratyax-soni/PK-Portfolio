@@ -1,0 +1,85 @@
+---
+/**
+ * Stand-in for a Photo Graph screenshot. Its screens show people's private photo libraries, so we never publish
+ * them; this small interface card shows what it really does instead, with no photos in it.
+ * Dark surface in both themes (it sits on dark tiles).
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={['pg-card zone-dark', className]} aria-hidden="true">
+  <p class="pg-search">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path>
+    </svg>
+    <span>birthday cake</span>
+  </p>
+  <ul class="pg-rows" role="list">
+    <li><span>Sorted into categories</span><span class="pg-pill">Done</span></li>
+    <li><span>Search by what is in a photo</span><span class="pg-pill">Done</span></li>
+    <li><span>People and events mapped</span><span class="pg-pill">Done</span></li>
+  </ul>
+  <p class="pg-foot">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2"></rect><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"></path>
+    </svg>
+    Runs on your computer · nothing uploaded
+  </p>
+</div>
+
+<style>
+  .pg-card {
+    display: grid;
+    gap: 0.75rem;
+    width: min(100%, 26rem);
+    padding: 1rem;
+    font-size: var(--step--1);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .pg-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--ink);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-input);
+  }
+  .pg-search svg,
+  .pg-foot svg {
+    flex: none;
+    color: var(--muted);
+  }
+  .pg-rows {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .pg-rows li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--ink);
+  }
+  .pg-pill {
+    flex: none;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.75rem;
+    color: color-mix(in srgb, var(--success) 85%, var(--ink));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--success) 14%, transparent);
+  }
+  .pg-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    color: var(--muted);
+    border-top: 1px solid var(--hairline);
+  }
+</style>
