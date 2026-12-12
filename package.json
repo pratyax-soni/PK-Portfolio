@@ -15,7 +15,11 @@
     "verify": "astro check && astro build && node scripts/check-budget.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "brand": "node scripts/build-brand.mjs"
+    "brand": "node scripts/build-brand.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local --persist-to .cloudflare/state",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:seed:local": "wrangler d1 execute DB --local --persist-to .cloudflare/state --file scripts/seed-leads.sql",
+    "leads:export": "node scripts/export-leads.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0-beta.6",

@@ -1,7 +1,7 @@
 ---
-import { contact, telUrl, whatsappUrl } from '../../config/site';
+import { contact, contactHref, telUrl, whatsappUrl } from '../../config/site';
 
-const bookHref = contact.calLink ? '/contact#book' : '/contact';
+const bookHref = contactHref(Astro.url.pathname);
 const wa = whatsappUrl();
 const tel = telUrl();
 ---

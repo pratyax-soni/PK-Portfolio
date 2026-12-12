@@ -1,0 +1,15 @@
+# Local secrets for `pnpm dev`. Copy to .dev.vars (git-ignored) and fill in.
+# Production: set each with `pnpm wrangler secret put NAME`. Never commit real values.
+
+# Brevo → SMTP & API → API keys. Leave empty to skip sending email locally (leads are still saved).
+BREVO_API_KEY=
+# Must be a sender verified in Brevo (Senders, domains & dedicated IPs → Senders).
+BREVO_SENDER_EMAIL=
+# Inbox that receives new-lead notifications.
+LEAD_NOTIFY_EMAIL=
+
+# Cloudflare's published Turnstile TEST secret: always passes. Replace in production.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+
+# Any long random string. Production: generate a new one.
+IP_HASH_SALT=local-dev-salt-change-me

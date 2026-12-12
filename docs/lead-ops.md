@@ -1,0 +1,121 @@
+# Lead operations
+
+How enquiries from the contact form are stored, emailed and exported. Commands run from the project
+folder. `--remote` means the live database; anything else is your local copy.
+
+## What happens when someone sends the form
+
+1. The browser checks the fields, then gets a Cloudflare Turnstile token (loaded only once the visitor
+   touches the form; usually invisible).
+2. `POST /api/leads` (`src/pages/api/leads.ts`) checks everything again on the server:
+   fields → honeypot → Turnstile → rate limit (5 per hour per connection) → saves the lead in D1.
+3. Only after the lead is saved, two emails go out through Brevo:
+   - to you (`LEAD_NOTIFY_EMAIL`), with **Reply-To set to the visitor**, so pressing Reply answers them;
+   - to the visitor, a short "we have your message" with a copy of what they wrote.
+4. If an email fails, the lead is still saved. The failure is logged and written to the lead's
+   `email_error` column.
+
+Privacy: the visitor's IP address is never stored. The `ip_hash` column holds a salted SHA-256 of it,
+used only for the rate limit. Bots that fill the hidden honeypot field get a normal "thanks" and nothing
+is stored.
+
+## The `leads` table
+
+| Column | Meaning |
+| --- | --- |
+| `id`, `created_at` | Number and time (UTC) |
+| `name`, `email`, `phone`, `company` | As typed (phone and company optional) |
+| `service` | `web-apps`, `mobile-apps`, `automation`, `freelance-dev` or `not-sure` |
+| `message` | What they wrote |
+| `notified_at` | When your notification email was accepted by Brevo (empty = not sent) |
+| `ack_sent_at` | When their acknowledgement was accepted by Brevo (empty = not sent) |
+| `email_error` | Why an email failed, if it did |
+| `submission_id`, `ip_hash`, `user_agent` | Duplicate protection and spam control |
+
+## View leads
+
+```powershell
+pnpm wrangler d1 execute DB --remote --command "SELECT id, created_at, name, email, service FROM leads ORDER BY id DESC LIMIT 20"
+```
+
+Leads whose emails failed (check these by hand and reply yourself):
+
+```powershell
+pnpm wrangler d1 execute DB --remote --command "SELECT id, created_at, name, email, email_error FROM leads WHERE notified_at IS NULL OR ack_sent_at IS NULL"
+```
+
+Or open the Cloudflare dashboard → Storage & databases → D1 → `pk-solutions-leads` → Console, and run the
+same SQL there.
+
+## Export to CSV (Excel / Google Sheets)
+
+```powershell
+pnpm leads:export --remote
+```
+
+This writes `leads-YYYY-MM-DD.csv` in the project folder. It is git-ignored because it contains personal
+data: don't put it on shared drives, and delete it when you're done. Cells that a spreadsheet would run as a
+formula (starting with `=`, `+`, `-`, `@`) get a leading `'`, which is why phone numbers show as `'+91…`.
+
+Locally (`pnpm leads:export` without `--remote`) it exports your dev database.
+
+## Delete a lead (someone asks you to remove their data)
+
+```powershell
+pnpm wrangler d1 execute DB --remote --command "DELETE FROM leads WHERE email = 'person@example.com'"
+```
+
+Also delete the notification email from your inbox and from Brevo's logs (Brevo → Transactional → Logs).
+
+## Rotate the Brevo API key
+
+Do this if the key may have leaked, when someone with access leaves, or once a year.
+
+1. Brevo → your name (top right) → **SMTP & API** → **API keys** → **Generate a new API key**. Copy it.
+2. Put it in production:
+   ```powershell
+   pnpm wrangler secret put BREVO_API_KEY
+   ```
+   Paste the key when asked. It is stored encrypted in Cloudflare, never in the repo, and takes effect
+   within seconds (wrangler deploys a new version for you).
+3. Send a test enquiry from the live contact form and check both emails arrive.
+4. Back in Brevo, **delete the old key**.
+
+The same command updates the other secrets: `BREVO_SENDER_EMAIL`, `LEAD_NOTIFY_EMAIL`, `TURNSTILE_SECRET`,
+`IP_HASH_SALT`. Changing `IP_HASH_SALT` only resets the rate-limit history.
+
+## Free-tier limits
+
+| Service | Free limit | What happens at the limit |
+| --- | --- | --- |
+| Brevo | 300 emails per day (each lead uses 2, so about 150 leads/day) | Emails fail and are recorded in `email_error`; leads are still saved |
+| Cloudflare D1 | 5 GB storage, 5 million rows read and 100,000 rows written per day | Writes fail; the form shows "something went wrong on our side" |
+| Cloudflare Workers | 100,000 requests per day | Requests fail until the next day (UTC) |
+| Turnstile | Free, no request limit for standard use | — |
+
+## Brevo setup (once)
+
+1. Create a free Brevo account.
+2. **Senders, domains & dedicated IPs → Senders**: add and verify the address you send from (for example
+   `hello@yourdomain.com`; until you have a domain, a Gmail address works but lands in spam more often).
+   This is `BREVO_SENDER_EMAIL`. Brevo rejects mail from an unverified sender with a misleading 400 error.
+3. Once you own a domain, authenticate it in the same screen (DKIM and DMARC records in Cloudflare DNS)
+   so emails don't land in spam.
+4. Generate an API key (see above) and set the secrets.
+
+## Local development
+
+```powershell
+Copy-Item .dev.vars.example .dev.vars   # once; fill in Brevo values to send real emails locally
+pnpm db:migrate:local                   # once, and after adding a migration
+pnpm db:seed:local                      # optional: three fake leads
+pnpm dev
+```
+
+Without Brevo values, local leads are saved and `email_error` explains that email is not configured.
+The example Turnstile keys are Cloudflare's published test keys, which always pass.
+
+## Changing the table
+
+Never edit `migrations/0001_leads.sql` once it has been applied. Add `migrations/0002_<what>.sql`, then run
+`pnpm db:migrate:local` and, when deploying, `pnpm db:migrate:remote`.

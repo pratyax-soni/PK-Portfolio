@@ -31,3 +31,6 @@ pnpm-debug.log*
 
 # Cloudflare build output
 .cloudflare/
+
+# Lead exports (personal data)
+leads-*.csv

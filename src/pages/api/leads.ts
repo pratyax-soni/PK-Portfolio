@@ -1,0 +1,142 @@
+/**
+ * POST /api/leads: contact form → validation → Turnstile → rate limit → D1 → two Brevo emails.
+ * The lead is saved before any email is attempted; email failures are logged and stored on the row.
+ */
+import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
+import { getCollection } from 'astro:content';
+import {
+  RATE_LIMIT,
+  ackEmail,
+  founderEmail,
+  leadSchema,
+  sendBrevoEmail,
+  sha256Hex,
+  verifyTurnstile,
+  type LeadResponse,
+} from '../../lib/lead';
+
+export const prerender = false;
+
+const json = (body: LeadResponse, status: number) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
+
+export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
+  // 1. Parse
+  let raw: unknown;
+  try {
+    raw = await request.json();
+  } catch {
+    return json({ ok: false, error: 'bad_request', message: 'The form could not be read. Please try again.' }, 400);
+  }
+
+  // 2. Validate (server is the source of truth)
+  const parsed = leadSchema.safeParse(raw);
+  if (!parsed.success) {
+    const fields: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? 'form');
+      fields[key] ??= issue.message;
+    }
+    return json({ ok: false, error: 'validation', fields }, 400);
+  }
+  const lead = parsed.data;
+
+  // Honeypot filled: pretend success, store nothing.
+  if (lead.website) return json({ ok: true }, 200);
+
+  const services = await getCollection('services');
+  const serviceLabel =
+    lead.service === 'not-sure' ? 'Not sure yet' : services.find((s) => s.id === lead.service)?.data.title;
+  if (!serviceLabel) {
+    return json({ ok: false, error: 'validation', fields: { service: 'Please choose what you need help with.' } }, 400);
+  }
+
+  const ip = request.headers.get('cf-connecting-ip') ?? clientAddress ?? '';
+
+  // 3. Turnstile
+  if (!(await verifyTurnstile(lead.turnstileToken, env.TURNSTILE_SECRET, ip))) {
+    return json(
+      { ok: false, error: 'captcha', message: 'We could not confirm you are human. Please complete the check and try again.' },
+      400,
+    );
+  }
+
+  try {
+    const ipHash = await sha256Hex(`${env.IP_HASH_SALT ?? ''}:${ip}`);
+
+    // 4. Rate limit per hashed IP
+    const since = new Date(Date.now() - RATE_LIMIT.windowMinutes * 60_000).toISOString();
+    const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE ip_hash = ? AND created_at > ?')
+      .bind(ipHash, since)
+      .first<{ n: number }>();
+    if ((recent?.n ?? 0) >= RATE_LIMIT.max) {
+      return json(
+        { ok: false, error: 'rate_limited', message: 'Too many messages from this connection. Please try again in an hour, or email us.' },
+        429,
+      );
+    }
+
+    // 5. Insert (duplicate submission IDs are ignored, so retries never create a second lead)
+    const row = await env.DB.prepare(
+      `INSERT INTO leads (submission_id, name, email, phone, company, service, message, ip_hash, user_agent)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(submission_id) DO NOTHING
+       RETURNING id`,
+    )
+      .bind(
+        lead.submissionId,
+        lead.name,
+        lead.email,
+        lead.phone || null,
+        lead.company || null,
+        lead.service,
+        lead.message,
+        ipHash,
+        request.headers.get('user-agent')?.slice(0, 300) ?? null,
+      )
+      .first<{ id: number }>();
+
+    if (!row) return json({ ok: true }, 200); // duplicate: already saved and emailed
+
+    // 6. Emails, after the response where the runtime allows it
+    const work = sendLeadEmails(row.id, lead, serviceLabel).catch((err) => console.error('[leads] email step failed', err));
+    const ctx = (locals as { cfContext?: { waitUntil(p: Promise<unknown>): void } }).cfContext;
+    if (ctx?.waitUntil) ctx.waitUntil(work);
+    else await work;
+
+    return json({ ok: true }, 200);
+  } catch (err) {
+    console.error('[leads] database error', err);
+    return json(
+      { ok: false, error: 'server', message: 'Something went wrong on our side. Please try again, or contact us another way.' },
+      500,
+    );
+  }
+};
+
+async function sendLeadEmails(id: number, lead: Parameters<typeof ackEmail>[0], serviceLabel: string) {
+  const cfg = { apiKey: env.BREVO_API_KEY, sender: env.BREVO_SENDER_EMAIL };
+  const errors: string[] = [];
+
+  if (env.LEAD_NOTIFY_EMAIL) {
+    const res = await sendBrevoEmail(cfg, {
+      to: { email: env.LEAD_NOTIFY_EMAIL },
+      replyTo: { email: lead.email, name: lead.name },
+      ...founderEmail(lead, serviceLabel, id),
+    });
+    if (res.ok) await env.DB.prepare(`UPDATE leads SET notified_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`).bind(id).run();
+    else errors.push(`notify: ${res.error}`);
+  } else {
+    errors.push('notify: LEAD_NOTIFY_EMAIL not set');
+  }
+
+  const ack = await sendBrevoEmail(cfg, { to: { email: lead.email, name: lead.name }, ...ackEmail(lead) });
+  if (ack.ok) await env.DB.prepare(`UPDATE leads SET ack_sent_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`).bind(id).run();
+  else errors.push(`ack: ${ack.error}`);
+
+  if (errors.length) {
+    console.error(`[leads] lead #${id} saved, email problems:`, errors);
+    await env.DB.prepare('UPDATE leads SET email_error = ? WHERE id = ?').bind(errors.join(' | ').slice(0, 2000), id).run();
+  }
+}

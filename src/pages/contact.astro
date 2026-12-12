@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import LeadForm from '../components/contact/LeadForm.astro';
+import BookCall from '../components/contact/BookCall.astro';
+import { contact, telUrl, whatsappUrl } from '../config/site';
+
+const wa = whatsappUrl();
+const tel = telUrl();
+const email = contact.email;
+const hasDirect = Boolean(wa || tel || email);
+
+const next = [
+  ['We read it', 'One of us reads your message. Not a bot, not a sales team.'],
+  ['We reply', 'By email, with any questions and a few times for a short call.'],
+  ['You get a plan', 'After the call, a written plan and price, so you can decide calmly.'],
+];
+---
+
+<BaseLayout
+  title="Contact PK Solutions: book a call or send a message"
+  description="Tell us what is slowing your business down. Send a short message or book a free call with the two developers who would build your web app, mobile app or automation."
+>
+  <header class="container-site pt-[clamp(3rem,8vw,7rem)] pb-[clamp(2.5rem,5vw,4rem)]">
+    <Eyebrow>Contact</Eyebrow>
+    <h1 class="mt-6 max-w-[15ch] text-step-6">Tell us what you need.</h1>
+    <p class="mt-8 max-w-[52ch] text-step-1 text-muted">
+      A few lines about your business and the problem is enough. There's no cost to ask, and no sales pitch.
+    </p>
+  </header>
+
+  <div class="container-site grid gap-16 border-t border-hairline pt-[clamp(2.5rem,5vw,4rem)] pb-[var(--section-pad)] lg:grid-cols-12 lg:gap-10">
+    <section aria-labelledby="form-title" class="lg:col-span-7">
+      <h2 id="form-title" class="mb-8 text-step-3">Send a message</h2>
+      <LeadForm />
+    </section>
+
+    <aside aria-label="Other ways to reach us" class="grid content-start gap-14 lg:col-span-4 lg:col-start-9">
+      <BookCall />
+
+      {
+        hasDirect && (
+          <section aria-labelledby="direct-title">
+            <h2 id="direct-title" class="text-step-3">Or reach us directly</h2>
+            <ul class="mt-4 grid gap-3 text-step-0" role="list">
+              {wa && (
+                <li>
+                  <a href={wa} class="link-draw text-ink" rel="noopener" target="_blank">
+                    WhatsApp us <span aria-hidden="true">↗</span>
+                    <span class="sr-only">(opens WhatsApp)</span>
+                  </a>
+                </li>
+              )}
+              {tel && (
+                <li>
+                  <a href={tel} class="link-draw text-ink">Call {contact.phone}</a>
+                </li>
+              )}
+              {email && (
+                <li>
+                  <a href={`mailto:${email}`} class="link-draw text-ink">{email}</a>
+                </li>
+              )}
+            </ul>
+          </section>
+        )
+      }
+
+      <section aria-labelledby="next-title">
+        <h2 id="next-title" class="text-step-3">What happens next</h2>
+        <ol class="mt-6 grid gap-6" role="list">
+          {
+            next.map(([title, text], i) => (
+              <li class="grid grid-cols-[2.5rem_1fr] gap-x-2 border-t border-hairline pt-4">
+                <span class="tabular-nums text-step--1 text-muted">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 class="font-sans text-step-0 font-semibold">{title}</h3>
+                  <p class="mt-1 text-step--1 text-muted">{text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </aside>
+  </div>
+</BaseLayout>

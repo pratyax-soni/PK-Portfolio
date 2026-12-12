@@ -1,0 +1,72 @@
+---
+/**
+ * Sticky contact bar on small screens: WhatsApp, call, book. Links without a real value are left out.
+ * Not shown on /contact (the page is already the contact form).
+ */
+import { contactHref, telUrl, whatsappUrl } from '../../config/site';
+
+const wa = whatsappUrl();
+const tel = telUrl();
+const onContact = Astro.url.pathname.replace(/\/$/, '') === '/contact';
+const actions = [
+  wa && { href: wa, label: 'WhatsApp', external: true },
+  tel && { href: tel, label: 'Call', external: false },
+  { href: contactHref(Astro.url.pathname), label: 'Book a call', external: false, primary: true },
+].filter(Boolean) as { href: string; label: string; external: boolean; primary?: boolean }[];
+---
+
+{
+  !onContact && (
+    <nav aria-label="Quick contact" class="mobile-actions md:hidden">
+      <ul role="list" class="flex gap-2">
+        {actions.map((a) => (
+          <li class="flex-1">
+            <a
+              href={a.href}
+              class:list={['ma-link', a.primary && 'ma-primary']}
+              {...(a.external ? { rel: 'noopener', target: '_blank' } : {})}
+            >
+              {a.label}
+              {a.external && <span class="sr-only">(opens WhatsApp)</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .mobile-actions {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    padding: 0.625rem var(--gutter) calc(0.625rem + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--hairline);
+  }
+  .ma-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    font-size: var(--step-0);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-input);
+    background: var(--surface);
+  }
+  .ma-primary {
+    color: var(--on-primary);
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  /* Keep the footer clear of the bar. */
+  @media (max-width: 47.99rem) {
+    :global(body:has(.mobile-actions)) {
+      padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    }
+  }
+</style>

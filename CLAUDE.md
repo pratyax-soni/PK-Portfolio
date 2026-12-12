@@ -145,5 +145,12 @@ TODO.md (founder photos, project screenshots, resume PDF).
   `https://<domain>/api/keystatic/github/oauth/callback`. Keystatic's routes must be on-demand.
 - Brevo: `sender.email` must be a verified sender or the API returns 400 with a misleading
   message. Log the raw response body on failure.
+- D1 config lives in two places: `cloudflare.config.ts` (the site) and `wrangler.jsonc` (only for
+  `wrangler d1` commands, which can't read the new config yet). Keep binding, name and ID in step.
+  Local D1 lives in `.cloudflare/state`; the `db:*` scripts pass `--persist-to .cloudflare/state`.
+- `wrangler --x-new-config` and the `cf` CLI are not usable here yet (`cf` needs Node ≥ 24.22).
+- Turnstile and Cal.com load on interaction only (first focus on the form / click). check-budget fails on
+  any third-party `<script src>` in the HTML, so keep it that way.
+- Lead emails run after the response via `locals.cfContext.waitUntil`; a lead is saved before any email.
 - View Transitions + React islands: islands remount on navigation. Keep state that must survive
   navigation in localStorage or a store, not component state.

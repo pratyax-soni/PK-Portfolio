@@ -1,0 +1,85 @@
+---
+/**
+ * "Book a call". Cal.com loads only when the visitor clicks: no third-party code before interaction.
+ * The booking page is shown in an iframe (Cal.com's embed mode), so no Cal.com script runs on our page.
+ * With no Cal.com link yet, it says so plainly and points to the form.
+ */
+import { contact } from '../../config/site';
+
+const calUrl = contact.calLink ? `https://cal.com/${contact.calLink.replace(/^\/+/, '')}` : '';
+---
+
+<section id="book" aria-labelledby="book-title" class="scroll-mt-24">
+  <h2 id="book-title" class="text-step-3">Book a call</h2>
+  {
+    calUrl ? (
+      <div data-cal data-cal-url={calUrl}>
+        <p class="mt-4 max-w-[44ch] text-step-0 text-muted">
+          Pick a time for a free 30-minute video call. You'll talk to one of the two people who would build your
+          software.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button type="button" class="cal-btn" data-cal-open>
+            Show available times <span aria-hidden="true">→</span>
+          </button>
+          <a href={calUrl} class="link-draw text-step--1 text-muted" rel="noopener" target="_blank">
+            Open in Cal.com <span aria-hidden="true">↗</span>
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+        </div>
+        <div class="cal-frame mt-6" data-cal-frame hidden />
+      </div>
+    ) : (
+      <p class="mt-4 max-w-[44ch] text-step-0 text-muted">
+        Online booking opens soon. Until then, send the form and we'll reply with a few times that suit you.
+      </p>
+    )
+  }
+</section>
+
+<style>
+  .cal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.25rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-input);
+    cursor: pointer;
+  }
+  .cal-frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 680px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cal]').forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>('[data-cal-open]');
+    const frame = box.querySelector<HTMLElement>('[data-cal-frame]');
+    btn?.addEventListener(
+      'click',
+      () => {
+        if (!frame) return;
+        const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        const iframe = document.createElement('iframe');
+        iframe.src = `${box.dataset.calUrl}?embed=true&theme=${theme}`;
+        iframe.title = 'Book a call with PK Solutions on Cal.com';
+        iframe.loading = 'lazy';
+        frame.appendChild(iframe);
+        frame.hidden = false;
+        btn.hidden = true;
+        window.dispatchEvent(new CustomEvent('pk:booking-opened'));
+      },
+      { once: true },
+    );
+  });
+</script>

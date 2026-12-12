@@ -1,0 +1,373 @@
+---
+/**
+ * Contact form. Plain HTML that works without JS for reading; submitting needs JS (Turnstile + JSON POST).
+ * Turnstile's script is loaded on the first interaction with the form, never on page load.
+ */
+import { getCollection } from 'astro:content';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+// Cloudflare's published test key (always passes) in dev, so the form works before keys exist.
+const siteKey =
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? '1x00000000000000000000AA' : '');
+---
+
+<div data-lead-root>
+  <form
+    id="lead-form"
+    class="lead-form grid gap-7"
+    novalidate
+    aria-describedby="form-note"
+    data-site-key={siteKey}
+  >
+    <p id="form-note" class="text-step--1 text-muted">
+      Fields marked <span aria-hidden="true">*</span><span class="sr-only">required</span> are required.
+    </p>
+
+    <div role="alert" class="form-alert" data-form-alert hidden></div>
+
+    <div class="grid gap-7 sm:grid-cols-2">
+      <div class="field">
+        <label for="lead-name">Your name <span aria-hidden="true">*</span></label>
+        <input id="lead-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="err-name" />
+        <p id="err-name" class="field-error" data-error-for="name"></p>
+      </div>
+      <div class="field">
+        <label for="lead-email">Email <span aria-hidden="true">*</span></label>
+        <input id="lead-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="err-email" />
+        <p id="err-email" class="field-error" data-error-for="email"></p>
+      </div>
+      <div class="field">
+        <label for="lead-phone">Phone or WhatsApp <span class="optional">(optional)</span></label>
+        <input id="lead-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="err-phone" />
+        <p id="err-phone" class="field-error" data-error-for="phone"></p>
+      </div>
+      <div class="field">
+        <label for="lead-company">Business name <span class="optional">(optional)</span></label>
+        <input id="lead-company" name="company" type="text" autocomplete="organization" maxlength="120" aria-describedby="err-company" />
+        <p id="err-company" class="field-error" data-error-for="company"></p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="lead-service">What do you need help with? <span aria-hidden="true">*</span></label>
+      <select id="lead-service" name="service" required aria-describedby="err-service">
+        <option value="">Choose one</option>
+        {services.map((s) => <option value={s.id}>{s.data.title}</option>)}
+        <option value="not-sure">Not sure yet</option>
+      </select>
+      <p id="err-service" class="field-error" data-error-for="service"></p>
+    </div>
+
+    <div class="field">
+      <label for="lead-message">Tell us about the problem <span aria-hidden="true">*</span></label>
+      <p id="hint-message" class="text-step--1 text-muted">
+        What slows you down today, and what would good look like? A few lines is enough.
+      </p>
+      <textarea id="lead-message" name="message" rows="6" required minlength="10" maxlength="5000" aria-describedby="hint-message err-message"></textarea>
+      <p id="err-message" class="field-error" data-error-for="message"></p>
+    </div>
+
+    <!-- Honeypot: hidden from people and screen readers; bots tend to fill every field. -->
+    <div class="hp" aria-hidden="true">
+      <label for="lead-website">Leave this empty</label>
+      <input id="lead-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div data-turnstile></div>
+
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <button type="submit" class="submit" data-submit>
+        <span data-submit-label>Send message</span> <span aria-hidden="true">→</span>
+      </button>
+      <p class="text-step--1 text-muted">We reply by email, usually within one working day.</p>
+    </div>
+    <p class="text-step--1 text-muted">
+      We use your details only to reply to you. This form is protected by Cloudflare Turnstile.
+    </p>
+  </form>
+
+  <div class="lead-success" data-success hidden>
+    <h3 class="text-step-4" tabindex="-1" data-success-title>Thanks, we have your message.</h3>
+    <p class="mt-6 max-w-[48ch] text-step-1 text-muted">
+      One of us will read it and reply by email. You should also get a short confirmation email; if it doesn't
+      arrive, check your spam folder.
+    </p>
+    <button type="button" class="link-draw mt-8 text-step-0 text-ink" data-send-another>
+      Send another message
+    </button>
+  </div>
+</div>
+
+<style>
+  .field {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+  .field label {
+    font-weight: 600;
+    font-size: var(--step-0);
+  }
+  .optional {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 1rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    /* Muted, not hairline: a field's outline needs 3:1 contrast (WCAG 1.4.11). */
+    border: 1px solid var(--muted);
+    border-radius: var(--radius-input);
+    transition: border-color 0.15s;
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 9rem;
+  }
+  .field input:hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: var(--ink);
+  }
+  .field [aria-invalid='true'] {
+    border-color: var(--accent);
+    border-width: 2px;
+  }
+  .field-error {
+    color: var(--accent);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .field-error:empty {
+    display: none;
+  }
+  .form-alert {
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 var(--radius-input) var(--radius-input) 0;
+  }
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.5rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--on-primary);
+    background: var(--primary);
+    border-radius: var(--radius-input);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .submit:hover {
+    opacity: 0.88;
+  }
+  .submit[aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+</style>
+
+<script>
+  type LeadResponse =
+    | { ok: true }
+    | { ok: false; error: 'validation'; fields: Record<string, string> }
+    | { ok: false; error: string; message: string };
+
+  type Turnstile = {
+    render(el: HTMLElement, opts: Record<string, unknown>): string;
+    reset(id?: string): void;
+  };
+  const w = window as unknown as { turnstile?: Turnstile };
+
+  const root = document.querySelector<HTMLElement>('[data-lead-root]');
+  const form = document.querySelector<HTMLFormElement>('#lead-form');
+
+  if (root && form) {
+    const alertBox = form.querySelector<HTMLElement>('[data-form-alert]')!;
+    const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const success = root.querySelector<HTMLElement>('[data-success]')!;
+    const tsBox = form.querySelector<HTMLElement>('[data-turnstile]')!;
+    const siteKey = form.dataset.siteKey ?? '';
+
+    let submissionId = crypto.randomUUID();
+    let token = '';
+    let widgetId: string | undefined;
+    let tokenWaiters: ((t: string) => void)[] = [];
+    let busy = false;
+
+    // Prefill the service from ?service=web-apps (links from service pages).
+    const wanted = new URLSearchParams(location.search).get('service');
+    const select = form.querySelector<HTMLSelectElement>('#lead-service')!;
+    if (wanted && [...select.options].some((o) => o.value === wanted)) select.value = wanted;
+
+    const resolveToken = (t: string) => {
+      token = t;
+      tokenWaiters.forEach((fn) => fn(t));
+      tokenWaiters = [];
+    };
+
+    let tsLoading: Promise<void> | undefined;
+    const loadTurnstile = () => {
+      if (!siteKey) return Promise.resolve();
+      tsLoading ??= new Promise<void>((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.async = true;
+        s.onload = () => {
+          widgetId = w.turnstile!.render(tsBox, {
+            sitekey: siteKey,
+            appearance: 'interaction-only',
+            theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+            callback: resolveToken,
+            'expired-callback': () => (token = ''),
+            'error-callback': () => {
+              token = '';
+              return false;
+            },
+          });
+          resolve();
+        };
+        s.onerror = () => reject(new Error('turnstile'));
+        document.head.appendChild(s);
+      });
+      return tsLoading;
+    };
+
+    // Load on first real interaction with the form only.
+    form.addEventListener('focusin', () => void loadTurnstile().catch(() => {}), { once: true });
+    form.addEventListener('pointerdown', () => void loadTurnstile().catch(() => {}), { once: true });
+
+    const waitForToken = (ms: number) =>
+      token
+        ? Promise.resolve(token)
+        : new Promise<string>((resolve) => {
+            tokenWaiters.push(resolve);
+            setTimeout(() => resolve(token), ms);
+          });
+
+    const setFieldError = (name: string, message: string) => {
+      const el = form.elements.namedItem(name);
+      const err = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      if (err) err.textContent = message;
+      if (el instanceof HTMLElement) el.setAttribute('aria-invalid', message ? 'true' : 'false');
+    };
+    const clearErrors = () => {
+      form.querySelectorAll<HTMLElement>('[data-error-for]').forEach((e) => setFieldError(e.dataset.errorFor!, ''));
+      alertBox.hidden = true;
+      alertBox.textContent = '';
+    };
+    const showAlert = (text: string) => {
+      alertBox.textContent = text;
+      alertBox.hidden = false;
+    };
+    const setBusy = (on: boolean, label = 'Send message') => {
+      busy = on;
+      submitBtn.setAttribute('aria-disabled', String(on));
+      submitLabel.textContent = label;
+    };
+
+    // Quick checks in the browser for fast feedback; the server checks everything again.
+    const localCheck = (data: Record<string, string>) => {
+      const errors: Record<string, string> = {};
+      if (data.name.trim().length < 2) errors.name = 'Please tell us your name.';
+      if (!/^\S+@\S+\.\S+$/.test(data.email.trim())) errors.email = 'Please enter a valid email address.';
+      if (!data.service) errors.service = 'Please choose what you need help with.';
+      if (data.message.trim().length < 10) errors.message = 'Please tell us a little more (at least 10 characters).';
+      return errors;
+    };
+
+    const focusFirstError = () => {
+      form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    };
+
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name && t.getAttribute('aria-invalid') === 'true') setFieldError(t.name, '');
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      clearErrors();
+
+      const fd = new FormData(form);
+      const data = Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)])) as Record<string, string>;
+
+      const errors = localCheck(data);
+      if (Object.keys(errors).length) {
+        Object.entries(errors).forEach(([k, v]) => setFieldError(k, v));
+        showAlert('Please fix the highlighted fields.');
+        focusFirstError();
+        return;
+      }
+
+      setBusy(true, 'Sending…');
+      try {
+        await loadTurnstile();
+        const turnstileToken = siteKey ? await waitForToken(15000) : '';
+        if (siteKey && !turnstileToken) {
+          showAlert('We could not confirm you are human. Please complete the check above, then send again.');
+          return;
+        }
+
+        const res = await fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ...data, submissionId, turnstileToken }),
+        });
+        const body = (await res.json().catch(() => null)) as LeadResponse | null;
+
+        if (body?.ok) {
+          form.hidden = true;
+          success.hidden = false;
+          success.querySelector<HTMLElement>('[data-success-title]')?.focus();
+          window.dispatchEvent(new CustomEvent('pk:lead-submitted', { detail: { service: data.service } }));
+          return;
+        }
+        if (body && body.error === 'validation' && 'fields' in body) {
+          Object.entries(body.fields).forEach(([k, v]) => setFieldError(k, v));
+          showAlert('Please fix the highlighted fields.');
+          focusFirstError();
+        } else {
+          showAlert(
+            body && 'message' in body
+              ? body.message
+              : 'Something went wrong while sending. Please try again, or contact us another way.',
+          );
+        }
+      } catch {
+        showAlert('We could not reach our server. Check your connection and try again.');
+      } finally {
+        setBusy(false);
+        // Turnstile tokens are single use.
+        token = '';
+        if (widgetId !== undefined) w.turnstile?.reset(widgetId);
+      }
+    });
+
+    root.querySelector('[data-send-another]')?.addEventListener('click', () => {
+      form.reset();
+      submissionId = crypto.randomUUID();
+      success.hidden = true;
+      form.hidden = false;
+      form.querySelector<HTMLElement>('#lead-name')?.focus();
+    });
+  }
+</script>

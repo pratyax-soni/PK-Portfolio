@@ -33,6 +33,12 @@ export const contact = {
 
 export const whatsappUrl = (message = 'Hi PK Solutions, I would like to talk about a project.') =>
   contact.whatsapp ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(message)}` : '';
+/** Contact link; on a service page it preselects that service in the form. */
+export const contactHref = (pathname: string) => {
+  const slug = pathname.match(/^\/services\/([\w-]+)/)?.[1];
+  const query = slug ? `?service=${slug}` : '';
+  return `/contact${query}${contact.calLink ? '#book' : ''}`;
+};
 export const telUrl = () => (contact.phone ? `tel:${contact.phone.replace(/[^\d+]/g, '')}` : '');
 
 /**

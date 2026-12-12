@@ -6,7 +6,7 @@ Nothing here is invented on the site: until a value is real, the site hides it o
 - [ ] Cal.com booking link (create a free Cal.com account and a "30-minute intro call" event)
 - [ ] WhatsApp number (international format, digits only)
 - [ ] Phone number
-- [ ] Email address for enquiries (also needed as the Brevo sender in Phase 5)
+- [ ] Email address for enquiries (also the Brevo sender; shown on /contact once set)
 
 Until these are filled in, "Book a call" goes to /contact and the WhatsApp and phone links stay hidden.
 
@@ -23,6 +23,15 @@ Until these are filled in, "Book a call" goes to /contact and the WhatsApp and p
       "by the day, week or month".
 - [ ] **About page**: "we review each other's work before you see it" and "rates lower than the UK or US".
 - [ ] **Principles** (`src/config/studio.ts`): "Everything in writing" and "You own what we build".
+
+- [ ] **Contact page**: "we reply by email, usually within one working day" and "a free 30-minute video call"
+      (shown once the Cal.com link is set). Change the wording if either isn't true.
+
+## Lead emails (Phase 5, needed to finish the phase)
+- [ ] Brevo account with a verified sender address, and an API key (steps in `docs/lead-ops.md`)
+- [ ] The inbox that should receive new enquiries
+- [ ] Put both into `.dev.vars` (copy `.dev.vars.example`), send a test enquiry at /contact, and confirm both
+      emails arrived. Never paste the API key into chat or commit it.
 
 ## About page (`src/config/studio.ts` → `team`)
 - [ ] Both founders: name, role, two-line bio. The "Who we are" section stays hidden until a name is set.
