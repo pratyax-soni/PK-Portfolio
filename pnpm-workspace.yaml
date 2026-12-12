@@ -1,0 +1,7 @@
+minimumReleaseAgeExclude:
+  - '@astrojs/vite-plugin-astro@0.1.6'
+  - astro@7.5.1
+# Native builds allowed: esbuild (Astro/Vite bundler) and workerd (Cloudflare's local runtime for wrangler).
+allowBuilds:
+  esbuild: true
+  workerd: true
