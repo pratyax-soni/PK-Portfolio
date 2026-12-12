@@ -1,0 +1,60 @@
+{
+  "contact": {
+    "calLink": "",
+    "whatsapp": "",
+    "phone": "",
+    "email": ""
+  },
+  "team": [
+    {
+      "name": "",
+      "role": "",
+      "bio": "",
+      "photo": "",
+      "github": "",
+      "linkedin": "",
+      "resume": ""
+    },
+    {
+      "name": "",
+      "role": "",
+      "bio": "",
+      "photo": "",
+      "github": "",
+      "linkedin": "",
+      "resume": ""
+    }
+  ],
+  "principles": [
+    {
+      "title": "You talk to the builders",
+      "text": "No account manager in the middle. The people on your first call are the people writing your software."
+    },
+    {
+      "title": "Small first, then grow",
+      "text": "We'd rather put something useful in your hands in weeks than make you wait months for everything at once."
+    },
+    {
+      "title": "Straight answers",
+      "text": "If a ready-made tool already does the job, we'll tell you, and save you the money."
+    },
+    {
+      "title": "Everything in writing",
+      "text": "Scope, price and timeline are written down and agreed before we start, so nobody has to remember what was said on a call."
+    },
+    {
+      "title": "You own what we build",
+      "text": "The code, the accounts and the data are yours. If you ever want to work with someone else, you can take everything with you."
+    }
+  ],
+  "stack": [
+    "TypeScript",
+    "React",
+    "Flutter",
+    ".NET",
+    "Python",
+    "PostgreSQL",
+    "Astro",
+    "Cloudflare"
+  ]
+}

@@ -19,11 +19,13 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local --persist-to .cloudflare/state",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "db:seed:local": "wrangler d1 execute DB --local --persist-to .cloudflare/state --file scripts/seed-leads.sql",
-    "leads:export": "node scripts/export-leads.mjs"
+    "leads:export": "node scripts/export-leads.mjs",
+    "cms": "node scripts/cms.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0-beta.6",
     "@astrojs/react": "^7.1.10",
+    "@astrojs/rss": "^4.0.20",
     "@fontsource/instrument-serif": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "@keystatic/astro": "^6.0.0",

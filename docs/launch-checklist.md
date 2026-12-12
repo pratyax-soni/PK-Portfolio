@@ -17,10 +17,16 @@ Kept current phase by phase; completed in Phase 8.
 - [ ] Send a real enquiry on the live site; confirm both emails arrive and the row has `notified_at` and
       `ack_sent_at`
 
+## CMS (Phase 6)
+- [ ] Push the repository to GitHub
+- [ ] Keystatic GitHub App, callback URL, build variables and secrets (steps in `docs/cms.md`)
+- [ ] Sign in at `https://<domain>/keystatic` and publish a test post; check it appears on /blog, /rss.xml and
+      /sitemap.xml after the rebuild
+
 ## Custom domain later
 1. Buy the domain (any registrar).
 2. Add it to Cloudflare (move its nameservers to Cloudflare).
 3. Workers & Pages → `pk-solutions` → Settings → Domains & Routes → add the custom domain.
 4. Update `SITE_URL` to the new address and redeploy (canonical links, sitemap, OG tags).
-5. Add the new hostname to the Turnstile widget.
+5. Add the new hostname to the Turnstile widget, and the new Keystatic callback URL to the GitHub App.
 6. Authenticate the domain in Brevo (DKIM, DMARC) and switch `BREVO_SENDER_EMAIL` to an address on it.

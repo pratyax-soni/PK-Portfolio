@@ -1,0 +1,137 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import FinalCta from '../../components/home/FinalCta.astro';
+import { site } from '../../config/site';
+import { dateFormat, publishedPosts, readingMinutes, tagSlug, type Post } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, more: posts.filter((p) => p.id !== post.id).slice(0, 2) },
+  }));
+}
+
+interface Props {
+  post: Post;
+  more: Post[];
+}
+
+const { post, more } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: data.title,
+  description: data.description,
+  datePublished: data.publishedAt.toISOString(),
+  dateModified: (data.updatedAt ?? data.publishedAt).toISOString(),
+  mainEntityOfPage: url,
+  url,
+  inLanguage: 'en-IN',
+  keywords: data.tags.join(', '),
+  author: { '@type': 'Organization', name: site.name, url: new URL('/', Astro.site).href },
+  publisher: {
+    '@type': 'Organization',
+    name: site.name,
+    logo: { '@type': 'ImageObject', url: new URL('/apple-touch-icon.png', Astro.site).href },
+  },
+  image: new URL('/og-default.png', Astro.site).href,
+};
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <article>
+    <header class="container-site pt-[clamp(2rem,6vw,5rem)] pb-[clamp(2.5rem,5vw,4rem)]">
+      <Breadcrumbs items={[{ label: 'Blog', href: '/blog' }, { label: data.title }]} />
+      <div class="mt-[clamp(2.5rem,6vw,5rem)] grid lg:grid-cols-12">
+        <div class="lg:col-span-8 lg:col-start-3">
+          <p class="text-step--1 text-muted">
+            <time datetime={data.publishedAt.toISOString()}>{dateFormat.format(data.publishedAt)}</time>
+            <span aria-hidden="true"> · </span>
+            {readingMinutes(post.body)} min read
+            {
+              data.updatedAt && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  Updated <time datetime={data.updatedAt.toISOString()}>{dateFormat.format(data.updatedAt)}</time>
+                </>
+              )
+            }
+          </p>
+          <h1 class="mt-6 max-w-[20ch] text-step-5">{data.title}</h1>
+          <p class="mt-8 max-w-[56ch] text-step-2 leading-snug text-muted">{data.description}</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="container-site pb-[var(--section-pad)]">
+      <div class="grid border-t border-hairline pt-[clamp(2.5rem,5vw,4rem)] lg:grid-cols-12">
+      <div class="lg:col-span-8 lg:col-start-3">
+        <div class="prose-pk text-step-1">
+          <Content />
+        </div>
+        {
+          data.tags.length > 0 && (
+            <ul class="mt-12 flex flex-wrap gap-2 border-t border-hairline pt-8" role="list" aria-label="Topics">
+              {data.tags.map((t) => (
+                <li>
+                  <a
+                    href={`/blog/tag/${tagSlug(t)}`}
+                    class="inline-flex min-h-10 items-center rounded-full border border-hairline px-4 text-step--1 hover:border-ink"
+                  >
+                    {t}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+      </div>
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section aria-labelledby="more-posts" class="container-site pb-[var(--section-pad)]">
+        <div class="flex flex-wrap items-end justify-between gap-6 border-t border-hairline pt-[clamp(3rem,6vw,5rem)]">
+          <h2 id="more-posts" class="text-step-4">
+            Keep reading
+          </h2>
+          <a href="/blog" class="link-draw">
+            All posts <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <ul class="mt-10 grid gap-10 md:grid-cols-2" role="list">
+          {more.map((p) => (
+            <li class="border-t border-hairline pt-6">
+              <a href={`/blog/${p.id}`} class="more-link block no-underline">
+                <h3 class="more-title text-step-3">{p.data.title}</h3>
+                <p class="mt-3 text-muted">{p.data.description}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <FinalCta />
+</BaseLayout>
+
+<style>
+  .more-title {
+    transition: color 0.3s ease;
+  }
+  .more-link:hover .more-title {
+    color: var(--accent);
+  }
+</style>

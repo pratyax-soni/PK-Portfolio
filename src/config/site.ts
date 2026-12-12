@@ -1,3 +1,5 @@
+import { studioData } from './studio-data';
+
 // Site-wide constants. Content the partner edits (services, posts, projects) belongs in the CMS, not here.
 
 export const site = {
@@ -18,18 +20,9 @@ export const nav: NavItem[] = [
 ];
 
 /**
- * How people reach us. Leave a value empty until it is real: empty links are hidden, never faked.
- * TODO(founder): fill these in (see TODO.md). They move to a Keystatic settings page in Phase 6.
+ * How people reach us. Edited in Keystatic → Studio settings. Empty values are hidden, never faked.
  */
-export const contact = {
-  /** Cal.com booking link, e.g. 'pk-solutions/intro-call'. */
-  calLink: '',
-  /** WhatsApp number in international format, digits only, e.g. '919876543210'. */
-  whatsapp: '',
-  /** Phone number as people should dial it, e.g. '+91 98765 43210'. */
-  phone: '',
-  email: '',
-};
+export const contact = studioData.contact;
 
 export const whatsappUrl = (message = 'Hi PK Solutions, I would like to talk about a project.') =>
   contact.whatsapp ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(message)}` : '';
@@ -41,17 +34,5 @@ export const contactHref = (pathname: string) => {
 };
 export const telUrl = () => (contact.phone ? `tel:${contact.phone.replace(/[^\d+]/g, '')}` : '');
 
-/**
- * Tools we build with, shown on the home page and About.
- * TODO(founder): confirm this list matches what you actually use (see TODO.md).
- */
-export const stack = [
-  'TypeScript',
-  'React',
-  'Flutter',
-  '.NET',
-  'Python',
-  'PostgreSQL',
-  'Astro',
-  'Cloudflare',
-];
+/** Tools we build with, shown on the home page and About. Edited in Keystatic → Studio settings. */
+export const stack = studioData.stack;

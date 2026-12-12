@@ -1,0 +1,139 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import ConceptBadge from '../../components/work/ConceptBadge.astro';
+import ProjectCard from '../../components/work/ProjectCard.astro';
+import FinalCta from '../../components/home/FinalCta.astro';
+import { SERVICE_LABELS, allProjects, type Project } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await allProjects();
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      others: projects
+        .map((p, index) => ({ p, index }))
+        .filter(({ p }) => p.id !== project.id)
+        .slice(0, 2),
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  others: { p: Project; index: number }[];
+}
+
+const { project, others } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+
+const facts = [
+  data.status && { label: 'Status', value: data.status },
+  data.services.length > 0 && {
+    label: 'Services',
+    value: data.services.map((s) => SERVICE_LABELS[s] ?? s).join(', '),
+    links: data.services.filter((s) => SERVICE_LABELS[s]).map((s) => ({ href: `/services/${s}`, label: SERVICE_LABELS[s] })),
+  },
+  data.stack.length > 0 && { label: 'Built with', value: data.stack.join(', ') },
+].filter(Boolean) as { label: string; value: string; links?: { href: string; label: string }[] }[];
+---
+
+<BaseLayout title={`${data.title}: case study`} description={data.summary}>
+  <article>
+    <header class="container-site pt-[clamp(2rem,6vw,5rem)] pb-[clamp(3rem,6vw,5rem)]">
+      <Breadcrumbs items={[{ label: 'Work', href: '/work' }, { label: data.title }]} />
+      <div class="mt-[clamp(3rem,7vw,6rem)]">
+        {data.concept && <ConceptBadge />}
+        <h1 class="mt-6 max-w-[16ch] text-step-6">{data.title}</h1>
+        <p class="mt-8 max-w-[52ch] text-step-2 leading-snug text-muted">{data.summary}</p>
+      </div>
+
+      <dl class="mt-[clamp(3rem,6vw,5rem)] grid gap-6 border-t border-hairline pt-8 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          facts.map((f) => (
+            <div>
+              <dt class="text-step--1 text-muted">{f.label}</dt>
+              <dd class="mt-2">
+                {f.links ? (
+                  f.links.map((l, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={l.href} class="link-draw">
+                        {l.label}
+                      </a>
+                    </>
+                  ))
+                ) : (
+                  f.value
+                )}
+              </dd>
+            </div>
+          ))
+        }
+        {
+          data.link && (
+            <div>
+              <dt class="text-step--1 text-muted">Link</dt>
+              <dd class="mt-2">
+                <a href={data.link} class="link-draw" rel="noopener" target="_blank">
+                  {new URL(data.link).hostname.replace(/^www\./, '')} <span aria-hidden="true">↗</span>
+                  <span class="sr-only">(opens in a new tab)</span>
+                </a>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </header>
+
+    {
+      data.cover && (
+        <div class="container-site">
+          <Image
+            src={data.cover}
+            alt={data.coverAlt ?? ''}
+            widths={[640, 1024, 1440, 2000]}
+            sizes="(min-width: 1336px) 1240px, 100vw"
+            class="w-full rounded-[var(--radius-card)] border border-hairline"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      )
+    }
+
+    <div class="container-site grid pt-[clamp(3rem,6vw,5rem)] pb-[var(--section-pad)] lg:grid-cols-12">
+      <div class="prose-pk text-step-1 lg:col-span-8 lg:col-start-3">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  {
+    others.length > 0 && (
+      <section aria-labelledby="more-work" class="container-site pb-[var(--section-pad)]">
+        <div class="flex flex-wrap items-end justify-between gap-6 border-t border-hairline pt-[clamp(3rem,6vw,5rem)]">
+          <h2 id="more-work" class="text-step-4">
+            More work
+          </h2>
+          <a href="/work" class="link-draw">
+            All work <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <ul class="mt-12 grid gap-12 md:grid-cols-2" role="list">
+          {others.map(({ p, index }) => (
+            <li>
+              <ProjectCard project={p} index={index} sizes="(min-width: 768px) 50vw, 100vw" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <FinalCta />
+</BaseLayout>

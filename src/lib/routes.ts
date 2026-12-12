@@ -3,10 +3,18 @@
  * collection pages are added automatically.
  */
 import { getCollection } from 'astro:content';
+import { allProjects, publishedPosts, tagsInUse } from './content';
 
-const STATIC_PAGES = ['/', '/services', '/about', '/contact'];
+const STATIC_PAGES = ['/', '/services', '/about', '/contact', '/work', '/blog'];
 
 export async function publicRoutes(): Promise<string[]> {
   const services = await getCollection('services');
-  return [...STATIC_PAGES, ...services.map((s) => `/services/${s.id}`)];
+  const [projects, posts, tags] = await Promise.all([allProjects(), publishedPosts(), tagsInUse()]);
+  return [
+    ...STATIC_PAGES,
+    ...services.map((s) => `/services/${s.id}`),
+    ...projects.map((p) => `/work/${p.id}`),
+    ...posts.map((p) => `/blog/${p.id}`),
+    ...tags.map((t) => `/blog/tag/${t.slug}`),
+  ];
 }

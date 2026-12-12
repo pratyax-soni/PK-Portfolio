@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Eyebrow from '../../components/ui/Eyebrow.astro';
+import ProjectCard from '../../components/work/ProjectCard.astro';
+import FinalCta from '../../components/home/FinalCta.astro';
+import { SERVICE_LABELS, allProjects } from '../../lib/content';
+
+const projects = await allProjects();
+const hasConcepts = projects.some((p) => p.data.concept);
+---
+
+<BaseLayout
+  title="Work: software we have built"
+  description="Case studies from PK Solutions: web apps, automation and tools we designed and built ourselves, with what each one does and how it is made."
+>
+  <header class="container-site pt-[clamp(3rem,8vw,7rem)] pb-[clamp(3rem,6vw,5rem)]">
+    <Eyebrow number="01">Work</Eyebrow>
+    <h1 class="mt-6 max-w-[14ch] text-step-6">Software we have built.</h1>
+    <p class="mt-8 max-w-[56ch] text-step-1 text-muted">
+      {
+        hasConcepts
+          ? "We're a new studio, so these are our own products, built end to end by the two of us. Each is marked as a concept: none of them is client work, and we won't pretend otherwise."
+          : 'What we have built, the problem behind each project, and how it is made.'
+      }
+    </p>
+  </header>
+
+  <div class="container-site pb-[var(--section-pad)]">
+    {
+      projects.length > 0 ? (
+        <ol class="grid gap-[clamp(4rem,9vw,7rem)] border-t border-hairline pt-[clamp(3rem,6vw,5rem)]" role="list">
+          {projects.map((p, i) => (
+            <li class="grid items-center gap-8 lg:grid-cols-12 lg:gap-10" data-reveal>
+              <div class:list={['lg:col-span-7', i % 2 === 1 && 'lg:order-2 lg:col-start-6']}>
+                <ProjectCard
+                  project={p}
+                  index={i}
+                  caption={false}
+                  sizes="(min-width: 1024px) 58vw, 100vw"
+                />
+              </div>
+              <div class:list={['lg:col-span-4', i % 2 === 1 ? 'lg:order-1 lg:col-start-1' : 'lg:col-start-9']}>
+                <h2 class="text-step-4">
+                  <a href={`/work/${p.id}`} class="link-draw">
+                    {p.data.title}
+                  </a>
+                </h2>
+                <p class="mt-4 text-step-1 text-muted">{p.data.summary}</p>
+                <dl class="mt-6 grid gap-3 border-t border-hairline pt-5 text-step--1">
+                  {p.data.status && (
+                    <div class="grid grid-cols-[6.5rem_1fr] gap-3">
+                      <dt class="text-muted">Status</dt>
+                      <dd>{p.data.status}</dd>
+                    </div>
+                  )}
+                  {p.data.services.length > 0 && (
+                    <div class="grid grid-cols-[6.5rem_1fr] gap-3">
+                      <dt class="text-muted">Services</dt>
+                      <dd>{p.data.services.map((s) => SERVICE_LABELS[s] ?? s).join(', ')}</dd>
+                    </div>
+                  )}
+                </dl>
+                <a href={`/work/${p.id}`} class="read-link mt-6 inline-flex items-baseline gap-2 text-ink" tabindex="-1" aria-hidden="true">
+                  <span class="read-u">Read the case study</span> <span class="read-arrow">→</span>
+                </a>
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="border-t border-hairline pt-10 text-step-1 text-muted">
+          Our first case studies are being written. In the meantime,{' '}
+          <a href="/contact" class="link-draw text-ink">tell us about your project</a>.
+        </p>
+      )
+    }
+  </div>
+
+  <FinalCta />
+</BaseLayout>
+
+<style>
+  .read-u {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+  .read-arrow {
+    color: var(--accent);
+    transition: transform 0.3s ease;
+  }
+  .read-link:hover .read-arrow {
+    transform: translateX(0.25em);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .read-arrow {
+      transition: none;
+    }
+  }
+</style>

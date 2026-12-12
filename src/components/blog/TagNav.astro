@@ -1,0 +1,62 @@
+---
+/** Tag filter: plain links to static tag pages (works without JavaScript). */
+import { tagsInUse } from '../../lib/content';
+
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+const tags = await tagsInUse();
+---
+
+{
+  tags.length > 0 && (
+    <nav aria-label="Filter posts by topic" class="mt-10">
+      <ul class="flex flex-wrap gap-2" role="list">
+        <li>
+          <a href="/blog" class="tag" aria-current={!current ? 'page' : undefined}>
+            All
+          </a>
+        </li>
+        {tags.map((t) => (
+          <li>
+            <a href={`/blog/tag/${t.slug}`} class="tag" aria-current={current === t.slug ? 'page' : undefined}>
+              {t.tag} <span class="tag-count">{t.count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4em;
+    min-height: 2.5rem;
+    align-items: center;
+    padding: 0.35rem 0.9rem;
+    font-size: var(--step--1);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    transition: border-color 0.2s ease;
+  }
+  .tag:hover {
+    border-color: var(--ink);
+  }
+  .tag[aria-current='page'] {
+    color: var(--bg);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .tag-count {
+    color: var(--muted);
+  }
+  .tag[aria-current='page'] .tag-count {
+    color: inherit;
+    opacity: 0.7;
+  }
+</style>

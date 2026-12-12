@@ -138,7 +138,6 @@ TODO.md (founder photos, project screenshots, resume PDF).
   15.0.0-beta.6). Native build scripts are allowed per package in `pnpm-workspace.yaml`.
 - TypeScript stays on 6.x: `@astrojs/check` does not support TypeScript 7 yet.
 - New static page → add its path to `src/lib/routes.ts` (feeds the sitemap). Collection pages are automatic.
-- Studio facts shared across pages (principles, team, contact, stack) live in `src/config/`; never invent values.
 - React costs ~68 KB gzip on every page that has an island (today: only the theme toggle).
 - Tailwind v4 has no tailwind.config.js. Tokens go in CSS via `@theme`. Don't create one.
 - Keystatic + Cloudflare: GitHub mode needs the OAuth app's callback set to
@@ -152,5 +151,14 @@ TODO.md (founder photos, project screenshots, resume PDF).
 - Turnstile and Cal.com load on interaction only (first focus on the form / click). check-budget fails on
   any third-party `<script src>` in the HTML, so keep it that way.
 - Lead emails run after the response via `locals.cfContext.waitUntil`; a lead is saved before any email.
+- Keystatic local mode can't run inside workerd (its worker build refuses `kind: 'local'`). `pnpm cms`
+  runs `astro dev` in Node without the Cloudflare adapter (`PK_CMS=1`). Production uses GitHub mode,
+  switched on by `PUBLIC_KEYSTATIC_GITHUB_REPO`. Setup: `docs/cms.md`.
+- Keystatic writes empty optional fields as `null`: Astro schemas use `.nullish()`, not `.optional()`.
+- Studio settings (contact, team, principles, stack) live in `src/data/studio.json`, read through
+  `src/config/studio-data.ts`. Never hard-code those values in components.
+- Concept projects always render `<ConceptBadge />`; the wording is fixed.
 - View Transitions + React islands: islands remount on navigation. Keep state that must survive
   navigation in localStorage or a store, not component state.
+- After a dependency change, the first `pnpm dev` can exit with "file does not exist … deps_ssr" while Vite
+  re-optimises. Just start it again.

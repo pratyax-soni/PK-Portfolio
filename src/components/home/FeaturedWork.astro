@@ -1,10 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
 import Section from '../ui/Section.astro';
 import Eyebrow from '../ui/Eyebrow.astro';
+import ProjectCard from '../work/ProjectCard.astro';
 
-const projects = (await getCollection('projects'))
+const projects = (await getCollection('projects', (p) => p.data.featured))
   .sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order)
   .slice(0, 3);
 
@@ -31,30 +31,7 @@ const layout = ['lg:col-span-7 lg:row-span-2', 'lg:col-span-5', 'lg:col-span-5 l
     <ul class="mt-14 grid gap-x-8 gap-y-12 lg:grid-cols-12" role="list" data-reveal-stagger>
       {projects.map((p, i) => (
         <li class={layout[i]} data-reveal>
-          <a href={`/work/${p.id}`} class="work-card group block no-underline">
-            <div class="work-media relative overflow-hidden rounded-[var(--radius-card)] bg-surface">
-              {p.data.cover ? (
-                <Image
-                  src={p.data.cover}
-                  alt={p.data.coverAlt ?? ''}
-                  widths={[480, 800, 1200]}
-                  sizes="(min-width: 1024px) 60vw, 100vw"
-                  class="h-full w-full object-cover"
-                />
-              ) : (
-                <div class="grid h-full place-items-center p-8 font-serif text-step-4 text-muted">
-                  {p.data.title}
-                </div>
-              )}
-              {p.data.concept && (
-                <span class="absolute top-4 left-4 rounded-full bg-bg px-3 py-1 text-step--1">
-                  Concept — built by us to demo our approach
-                </span>
-              )}
-            </div>
-            <h3 class="mt-5 text-step-2">{p.data.title}</h3>
-            <p class="mt-2 max-w-[48ch] text-muted">{p.data.summary}</p>
-          </a>
+          <ProjectCard project={p} index={i} tall={i === 0} />
         </li>
       ))}
     </ul>
@@ -77,23 +54,3 @@ const layout = ['lg:col-span-7 lg:row-span-2', 'lg:col-span-5', 'lg:col-span-5 l
     </div>
   )}
 </Section>
-
-<style>
-  .work-media {
-    aspect-ratio: 4 / 3;
-  }
-  li:first-child .work-media {
-    aspect-ratio: 4 / 5;
-  }
-  @media (max-width: 1023px) {
-    li:first-child .work-media {
-      aspect-ratio: 4 / 3;
-    }
-  }
-  .work-media :global(img) {
-    transition: transform 0.6s cubic-bezier(0.19, 0.8, 0.22, 1);
-  }
-  .work-card:hover .work-media :global(img) {
-    transform: scale(1.02);
-  }
-</style>

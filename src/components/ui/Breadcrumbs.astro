@@ -1,10 +1,24 @@
 ---
-/** Visible breadcrumb trail. The last item is the current page (not a link). */
+/** Visible breadcrumb trail plus BreadcrumbList JSON-LD. The last item is the current page (not a link). */
 interface Props {
   items: { label: string; href?: string }[];
 }
 const { items } = Astro.props;
+
+const trail = [{ label: 'Home', href: '/' }, ...items];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: item.label,
+    item: new URL(item.href ?? Astro.url.pathname, Astro.site).href,
+  })),
+};
 ---
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
 <nav aria-label="Breadcrumb">
   <ol class="flex flex-wrap items-center gap-2 text-step--1 text-muted">

@@ -1,6 +1,7 @@
 /**
  * Content collections. Files live in src/content/<collection>/ and are what Keystatic edits
- * (wired up in Phase 6), so the partner changes content without touching code.
+ * (keystatic.config.ts), so the partner changes content without touching code.
+ * Optional fields accept null because Keystatic writes empty fields that way.
  * Markdown entries use .md so Astro renders them without extra integrations.
  */
 import { defineCollection } from 'astro:content';
@@ -12,7 +13,7 @@ const services = defineCollection({
   schema: z.object({
     title: z.string(),
     /** Browser tab / search result title. Falls back to title. */
-    seoTitle: z.string().optional(),
+    seoTitle: z.string().nullish(),
     order: z.number().int(),
     /** One line, plain English, what the client gets. Shown on the home page list. */
     outcome: z.string(),
@@ -36,8 +37,12 @@ const projects = defineCollection({
       concept: z.boolean(),
       summary: z.string(),
       services: z.array(z.string()).default([]),
-      cover: image().optional(),
-      coverAlt: z.string().optional(),
+      /** Honest one-liner, e.g. "In development". */
+      status: z.string().nullish(),
+      stack: z.array(z.string()).default([]),
+      link: z.url().nullish(),
+      cover: image().nullish(),
+      coverAlt: z.string().nullish(),
       featured: z.boolean().default(false),
       order: z.number().int().default(100),
       publishedAt: z.coerce.date(),
@@ -50,7 +55,7 @@ const posts = defineCollection({
     title: z.string(),
     description: z.string(),
     publishedAt: z.coerce.date(),
-    updatedAt: z.coerce.date().optional(),
+    updatedAt: z.coerce.date().nullish(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),
@@ -61,10 +66,10 @@ const testimonials = defineCollection({
   schema: z.object({
     quote: z.string(),
     name: z.string(),
-    role: z.string().optional(),
-    company: z.string().optional(),
-    /** Only real clients who agreed to be quoted. Never invent one. */
-    permission: z.literal(true),
+    role: z.string().nullish(),
+    company: z.string().nullish(),
+    /** Only real clients who agreed in writing. Entries without it are never shown. Never invent one. */
+    permission: z.boolean().default(false),
     order: z.number().int().default(100),
   }),
 });

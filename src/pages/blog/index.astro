@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Eyebrow from '../../components/ui/Eyebrow.astro';
+import PostList from '../../components/blog/PostList.astro';
+import TagNav from '../../components/blog/TagNav.astro';
+import FinalCta from '../../components/home/FinalCta.astro';
+import { publishedPosts } from '../../lib/content';
+
+const posts = await publishedPosts();
+---
+
+<BaseLayout
+  title="Blog: plain-English notes on software for small businesses"
+  description="Practical writing for business owners in India and abroad: what custom software costs, what to automate first, and how to work with a developer."
+>
+  <header class="container-site pt-[clamp(3rem,8vw,7rem)] pb-[clamp(2.5rem,5vw,4rem)]">
+    <Eyebrow>Blog</Eyebrow>
+    <h1 class="mt-6 max-w-[16ch] text-step-6">Notes for business owners.</h1>
+    <p class="mt-8 max-w-[56ch] text-step-1 text-muted">
+      Plain-English answers to the questions we hear most: what software costs, what's worth automating, and how
+      to get a project started well.
+    </p>
+    <TagNav />
+  </header>
+
+  <div class="container-site pb-[var(--section-pad)]">
+    {
+      posts.length > 0 ? (
+        <PostList posts={posts} />
+      ) : (
+        <p class="border-t border-hairline pt-10 text-step-1 text-muted">The first posts are on their way.</p>
+      )
+    }
+    <p class="mt-10 text-step--1 text-muted">
+      Follow along with the <a href="/rss.xml" class="link-draw text-ink">RSS feed</a>.
+    </p>
+  </div>
+
+  <FinalCta />
+</BaseLayout>

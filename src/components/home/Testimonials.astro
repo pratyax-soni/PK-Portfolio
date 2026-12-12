@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import Section from '../ui/Section.astro';
 import Eyebrow from '../ui/Eyebrow.astro';
 
-const items = (await getCollection('testimonials')).sort((a, b) => a.data.order - b.data.order);
+const items = (await getCollection('testimonials', (t) => t.data.permission)).sort((a, b) => a.data.order - b.data.order);
 ---
 
 {items.length > 0 && (

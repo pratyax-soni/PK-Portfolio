@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/ui/Breadcrumbs.astro';
+import PostList from '../../../components/blog/PostList.astro';
+import TagNav from '../../../components/blog/TagNav.astro';
+import FinalCta from '../../../components/home/FinalCta.astro';
+import { publishedPosts, tagSlug, tagsInUse } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return (await tagsInUse()).map((t) => ({
+    params: { tag: t.slug },
+    props: { label: t.tag, posts: posts.filter((p) => p.data.tags.some((x) => tagSlug(x) === t.slug)) },
+  }));
+}
+
+const { tag } = Astro.params;
+const { label, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`Posts about ${label}`}
+  description={`Articles from PK Solutions about ${label}, written for small-business owners and founders.`}
+>
+  <header class="container-site pt-[clamp(2rem,6vw,5rem)] pb-[clamp(2.5rem,5vw,4rem)]">
+    <Breadcrumbs items={[{ label: 'Blog', href: '/blog' }, { label: label }]} />
+    <h1 class="mt-[clamp(2.5rem,6vw,5rem)] max-w-[16ch] text-step-6">Posts about {label}</h1>
+    <TagNav current={tag} />
+  </header>
+  <div class="container-site pb-[var(--section-pad)]">
+    <PostList posts={posts} />
+  </div>
+  <FinalCta />
+</BaseLayout>
