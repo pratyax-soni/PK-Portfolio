@@ -17,7 +17,7 @@
     "format:check": "prettier --check .",
     "brand": "node scripts/build-brand.mjs",
     "db:migrate:local": "wrangler d1 migrations apply DB --local --persist-to .cloudflare/state",
-    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote --env production",
     "db:seed:local": "wrangler d1 execute DB --local --persist-to .cloudflare/state --file scripts/seed-leads.sql",
     "leads:export": "node scripts/export-leads.mjs",
     "cms": "node scripts/cms.mjs",

@@ -1,7 +1,7 @@
 // Used ONLY by wrangler's D1 commands (migrations, queries). The site itself is configured in
 // cloudflare.config.ts, which this wrangler version cannot read for D1. Keep the two in step:
-// same binding name, database name and ID. Before deploying, replace database_id with the real ID
-// (see docs/launch-checklist.md) and set D1_DATABASE_ID to the same value.
+// same binding name and database name. The top-level ID is the fixed LOCAL one; the live ID is under
+// env.production (use `--env production --remote`) and in the deploy config's d1_databases.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "pk-solutions",
@@ -13,5 +13,18 @@
       "database_id": "00000000-0000-4000-8000-00000000d1d1",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  // The live database (created 12 Dec 2026, region APAC). Remote commands use `--env production`.
+  "env": {
+    "production": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "pk-solutions-leads",
+          "database_id": "9d17dfb8-2174-48e2-ba24-2667cbe88012",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
+  }
 }

@@ -362,7 +362,7 @@ const siteKey =
         await loadTurnstile();
         const turnstileToken = siteKey ? await waitForToken(15000) : '';
         if (siteKey && !turnstileToken) {
-          showAlert('We could not confirm you are human. Please complete the check above, then send again.');
+          showAlert('Please complete the quick check above the Send button, then send again.');
           return;
         }
 

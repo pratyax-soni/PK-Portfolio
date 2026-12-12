@@ -93,7 +93,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals, url }) =>
   // 3. Turnstile
   if (!(await verifyTurnstile(lead.turnstileToken, env.TURNSTILE_SECRET, ip))) {
     return json(
-      { ok: false, error: 'captcha', message: 'We could not confirm you are human. Please complete the check and try again.' },
+      { ok: false, error: 'captcha', message: 'We could not verify that a person sent this. Please wait a moment and send it again, or message us on WhatsApp.' },
       400,
     );
   }
