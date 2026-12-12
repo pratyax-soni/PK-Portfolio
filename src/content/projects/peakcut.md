@@ -13,6 +13,9 @@ stack:
   - FastAPI
   - FFmpeg
   - PostgreSQL
+cover: ../../assets/projects/peakcut-home.webp
+coverAlt: >-
+  The PeakCut dashboard on a fresh install: a box to paste a YouTube, Twitch or Kick link, buttons to upload a video and make clips, and counters for recording, clips and posts.
 featured: true
 order: 2
 publishedAt: 2026-12-12

@@ -1,0 +1,279 @@
+---
+/**
+ * Scroll showpiece. A tall section with a sticky stage: as you scroll through it, scattered tiles gather into
+ * a slowly turning globe of small squares, then a panel with plain facts about the studio rises over it.
+ * The canvas is redrawn only when the scroll position changes (no animation loop) and only while the section
+ * is on screen. With reduced motion, or without JavaScript, the final state is shown and nothing moves.
+ * Facts only: no invented numbers.
+ */
+const facts = [
+  { value: '3', label: 'products we built and run ourselves' },
+  { value: '2', label: 'founders who write the code' },
+  { value: '1', label: 'team from first call to launch' },
+];
+---
+
+<section class="globe" aria-labelledby="globe-title" data-globe>
+  <div class="stage">
+    <canvas class="canvas" aria-hidden="true"></canvas>
+    <div class="container-site panel-wrap">
+      <div class="panel zone-dark">
+        <h2 id="globe-title" class="panel-title">One studio for the whole build</h2>
+        <p class="panel-sub">
+          Planning, design, code, launch and the next version, done by the same two people.
+        </p>
+        <dl class="facts">
+          {facts.map((f) => (
+            <div>
+              <dt class="sr-only">{f.label}</dt>
+              <dd class="fact-value" aria-hidden="true">{f.value}</dd>
+              <dd class="fact-label">{f.label}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type P = { x: number; y: number; z: number; sx: number; sy: number; s0: number; d: number; c: number };
+
+  const section = document.querySelector<HTMLElement>('[data-globe]');
+  const canvas = section?.querySelector('canvas');
+  const ctx = canvas?.getContext('2d');
+  if (section && canvas && ctx) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) section.classList.add('still');
+    section.classList.add('live');
+
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    let pts: P[] = [];
+    let palette: string[] = [];
+    let visible = true;
+    let queued = false;
+
+    // Seeded random, so the layout is the same on every visit.
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+    const readPalette = () => {
+      const cs = getComputedStyle(document.documentElement);
+      const ink = cs.getPropertyValue('--ink').trim() || '#0b0d10';
+      const muted = cs.getPropertyValue('--muted').trim() || '#565b64';
+      const accent = cs.getPropertyValue('--accent').trim() || '#3550cc';
+      // Mostly ink, some grey, a little accent and a few colours taken from our product screenshots.
+      palette = [ink, ink, ink, ink, ink, ink, ink, ink, ink, muted, muted, accent, '#f97316', '#3b82f6', '#8a9a5b', '#9b4a4a'];
+    };
+
+    const build = () => {
+      const r = canvas.getBoundingClientRect();
+      dpr = Math.min(2, devicePixelRatio || 1);
+      W = r.width;
+      H = r.height;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      seed = 7;
+      const n = W < 640 ? 520 : 1100;
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      pts = [];
+      for (let i = 0; i < n; i++) {
+        // Fibonacci sphere: points spread evenly over the surface.
+        const y = 1 - (i / (n - 1)) * 2;
+        const rad = Math.sqrt(1 - y * y);
+        const th = golden * i;
+        const big = rnd() < 0.06;
+        pts.push({
+          x: Math.cos(th) * rad,
+          y,
+          z: Math.sin(th) * rad,
+          sx: rnd() * 1.3 - 0.15, // start, as a share of the stage (some begin just off screen)
+          sy: rnd() * 1.3 - 0.15,
+          s0: big ? 10 + rnd() * 12 : 3 + rnd() * 4,
+          d: rnd() * 0.35, // each tile starts moving a little later than the last
+          c: Math.floor(rnd() * palette.length),
+        });
+      }
+    };
+
+    const ease = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+
+    const progress = () => {
+      if (reduce) return 1;
+      const r = section.getBoundingClientRect();
+      const run = r.height - innerHeight;
+      return run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 1;
+    };
+
+    const draw = () => {
+      queued = false;
+      const p = progress();
+      section.style.setProperty('--p', p.toFixed(3));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      // On phones the panel is tall, so the globe sits higher and a little smaller.
+      const narrow = W < 640;
+      const R = narrow ? Math.min(W * 0.36, H * 0.17) : Math.min(W, H) * 0.36;
+      const cx = W / 2;
+      const cy = narrow ? H * 0.2 : H / 2;
+      const gather = p / 0.55; // tiles gather over the first half of the scroll
+      const turn = 0.6 + p * 1.6; // the globe turns slowly as you scroll
+      const cos = Math.cos(turn);
+      const sin = Math.sin(turn);
+      const tilt = 0.35;
+      const ct = Math.cos(tilt);
+      const st = Math.sin(tilt);
+      const cell = W < 640 ? 4.2 : 5.2;
+      for (const q of pts) {
+        // Rotate about the vertical axis, then tilt.
+        const x1 = q.x * cos - q.z * sin;
+        const z1 = q.x * sin + q.z * cos;
+        const y1 = q.y * ct - z1 * st;
+        const z2 = q.y * st + z1 * ct;
+        const depth = (z2 + 1) / 2; // 0 back, 1 front
+        const tx = cx + x1 * R;
+        const ty = cy + y1 * R;
+        const t = ease((gather - q.d) / (1 - 0.35));
+        const x = q.sx * W + (tx - q.sx * W) * t;
+        const y = q.sy * H + (ty - q.sy * H) * t;
+        const end = cell * (0.55 + 0.45 * depth);
+        const size = q.s0 + (end - q.s0) * t;
+        const alpha = (1 - t) * 0.55 + t * (0.12 + 0.88 * depth);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = palette[q.c];
+        ctx.fillRect(x - size / 2, y - size / 2, size, size);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const queue = () => {
+      if (!queued && visible) {
+        queued = true;
+        requestAnimationFrame(draw);
+      }
+    };
+
+    // Nothing is built until the section is close to the screen, so page load stays light.
+    let ready = false;
+    const init = () => {
+      if (ready) return;
+      ready = true;
+      readPalette();
+      build();
+      if (!reduce) addEventListener('scroll', queue, { passive: true });
+      addEventListener('resize', () => {
+        build();
+        queue();
+      });
+    };
+    new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible) {
+          init();
+          queue();
+        }
+      },
+      { rootMargin: '300px 0px' },
+    ).observe(section);
+    // Theme switch changes the ink colour.
+    new MutationObserver(() => {
+      if (!ready) return;
+      readPalette();
+      queue();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+</script>
+
+<style>
+  .globe {
+    --p: 1;
+    position: relative;
+    height: 260svh;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    display: grid;
+    align-items: end;
+  }
+  .canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .panel-wrap {
+    position: relative;
+    width: 100%;
+    padding-bottom: clamp(1.5rem, 6svh, 4rem);
+  }
+  .panel {
+    border-radius: var(--radius-panel);
+    padding: clamp(1.75rem, 4vw, 3.5rem);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    text-align: center;
+  }
+  .panel-title {
+    font-size: var(--step-5);
+    letter-spacing: -0.03em;
+  }
+  .panel-sub {
+    margin: 0.9rem auto 0;
+    max-width: 48ch;
+    color: var(--muted);
+    font-size: var(--step-1);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 4vw, 3rem);
+    padding-top: clamp(1.25rem, 3vw, 2rem);
+    border-top: 1px solid var(--hairline);
+  }
+  .fact-value {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-5);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .fact-label {
+    margin-top: 0.5rem;
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  @media (max-width: 40rem) {
+    .globe {
+      height: 220svh;
+    }
+    .facts {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .fact-value {
+      font-size: var(--step-4);
+    }
+  }
+
+  /* The panel rises over the globe in the second half of the scroll (JS sets --p). */
+  .globe.live:not(.still) .panel {
+    opacity: clamp(0, calc((var(--p) - 0.5) * 5), 1);
+    transform: translate3d(0, calc(clamp(0, (0.72 - var(--p)) * 4, 1) * 40svh), 0);
+  }
+  /* Without scrolling motion the section is just one screen tall. */
+  .globe.still,
+  :global(html:not(.js)) .globe {
+    height: auto;
+  }
+  .globe.still .stage,
+  :global(html:not(.js)) .stage {
+    position: relative;
+    height: max(100svh, 40rem);
+  }
+</style>

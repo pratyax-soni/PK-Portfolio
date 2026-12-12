@@ -1,6 +1,6 @@
 ---
 /**
- * A page section: generous vertical padding, site container, optional hairline on top (off by default).
+ * A page section: generous vertical padding, site container, optional hairline on top (on by default).
  * Pass `labelledby` with the id of the section's heading for an accessible region name.
  */
 interface Props {
@@ -9,7 +9,7 @@ interface Props {
   rule?: boolean;
   class?: string;
 }
-const { id, labelledby, rule = false, class: className } = Astro.props;
+const { id, labelledby, rule = true, class: className } = Astro.props;
 ---
 
 <section id={id} aria-labelledby={labelledby} class:list={['container-site', className]}>

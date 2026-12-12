@@ -8,6 +8,7 @@ import raw from '../data/studio.json';
 const text = z.string().nullish().transform((v) => v?.trim() ?? '');
 
 const schema = z.object({
+  availability: text,
   contact: z.object({ calLink: text, whatsapp: text, phone: text, email: text }),
   team: z
     .array(

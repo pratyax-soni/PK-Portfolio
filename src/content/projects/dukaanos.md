@@ -13,6 +13,9 @@ stack:
   - PostgreSQL
   - React
   - TypeScript
+cover: ../../assets/projects/dukaanos-billing.webp
+coverAlt: >-
+  The DukaanOS billing screen in a sample shop: a grid of shirts, kurtas and chinos with sizes and stock left, and a bill of three items totalling ₹3,397 on the right.
 featured: true
 order: 1
 publishedAt: 2026-12-12

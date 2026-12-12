@@ -1,0 +1,209 @@
+---
+/**
+ * Problems on the left, what we replace them with on the right, our mark in the middle. On scroll the
+ * rows slide in from their side and the connectors draw towards the mark (transform + opacity only).
+ */
+import { MARK_SIZE, K_PATH, P_PATH, LETTERS_TRANSFORM, CURSOR } from '../../brand/mark';
+
+const problems = ['Spreadsheets nobody trusts', 'The same data typed twice', 'Tools that don’t talk to each other', 'Work that stops when one person is away'];
+const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere', 'Systems connected end to end', 'Processes that run on their own'];
+---
+
+<section aria-labelledby="problem-title" class="container-site py-[calc(var(--section-pad)*0.8)]">
+  <div class="flex flex-wrap items-end justify-between gap-8" data-reveal>
+    <div class="max-w-[40rem]">
+      <h2 id="problem-title" class="text-step-5">Your business isn’t short of software. It’s short of software that fits.</h2>
+      <p class="mt-5 max-w-[52ch] text-step-1 text-muted">
+        Most of the work we take on starts with the same few problems. We replace them with one system built around how
+        you actually work.
+      </p>
+    </div>
+    <a href="#contact" class="btn btn-primary">Start a project <span aria-hidden="true" class="btn-arrow">→</span></a>
+  </div>
+
+  <div class="board mt-14 md:mt-20" data-board>
+    <ul class="side left" role="list" aria-label="Common problems">
+      {problems.map((t, i) => (
+        <li style={`--i:${i}`}>
+          <span class="mark-x" aria-hidden="true">×</span>
+          {t}
+          <span class="wire" aria-hidden="true"></span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="hub" aria-hidden="true">
+      <span class="ring r1"></span>
+      <span class="ring r2"></span>
+      <svg viewBox={`0 0 ${MARK_SIZE} ${MARK_SIZE}`} class="hub-mark">
+        <g transform={LETTERS_TRANSFORM} fill="currentColor">
+          <path d={P_PATH} />
+          <path d={K_PATH} />
+        </g>
+        <rect x={CURSOR.x} y={CURSOR.y} width={CURSOR.width} height={CURSOR.height} fill="var(--accent)" />
+      </svg>
+    </div>
+
+    <ul class="side right" role="list" aria-label="What we replace them with">
+      {outcomes.map((t, i) => (
+        <li style={`--i:${i}`}>
+          <span class="wire" aria-hidden="true"></span>
+          <span class="mark-ok" aria-hidden="true">✓</span>
+          {t}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .board {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 56rem) {
+    .board {
+      grid-template-columns: 1fr minmax(12rem, 16rem) 1fr;
+      gap: 0;
+    }
+  }
+  .side {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .side li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-input);
+    background: var(--surface);
+    font-size: var(--step-0);
+  }
+  .left li {
+    color: var(--muted);
+  }
+  .mark-x {
+    color: #dc2626;
+    font-size: 1.1em;
+    line-height: 1;
+  }
+  :global([data-theme='dark']) .mark-x {
+    color: #f87171;
+  }
+  .mark-ok {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    color: var(--success);
+    border: 1px solid currentColor;
+  }
+  /* Connectors from each row to the hub, wide screens only. */
+  .wire {
+    display: none;
+  }
+  @media (min-width: 56rem) {
+    .wire {
+      display: block;
+      position: absolute;
+      top: 50%;
+      width: 3rem;
+      height: 1px;
+      background: var(--hairline-strong);
+    }
+    .left .wire {
+      left: 100%;
+      transform-origin: left;
+    }
+    .right .wire {
+      right: 100%;
+      transform-origin: right;
+    }
+    .left {
+      padding-right: 3rem;
+    }
+    .right {
+      padding-left: 3rem;
+    }
+  }
+
+  .hub {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    width: min(16rem, 60vw);
+    margin: 0 auto;
+    color: var(--ink);
+  }
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid var(--hairline-strong);
+  }
+  .r1 {
+    inset: 0;
+  }
+  .r2 {
+    inset: 18%;
+    background: var(--surface);
+    border-color: var(--hairline);
+    box-shadow: var(--shadow-lift);
+  }
+  .hub-mark {
+    position: relative;
+    width: 32%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js:not(.reveal-off)) .board:not(.in) li {
+      opacity: 0;
+    }
+    :global(html.js:not(.reveal-off)) .board:not(.in) .left li {
+      transform: translateX(-24px);
+    }
+    :global(html.js:not(.reveal-off)) .board:not(.in) .right li {
+      transform: translateX(24px);
+    }
+    :global(html.js:not(.reveal-off)) .board:not(.in) .wire {
+      transform: scaleX(0);
+    }
+    :global(html.js:not(.reveal-off)) .board:not(.in) .hub {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    .side li,
+    .hub {
+      transition:
+        opacity var(--dur-section) var(--ease),
+        transform var(--dur-section) var(--ease);
+      transition-delay: calc(var(--i, 0) * 80ms);
+    }
+    .wire {
+      transition: transform var(--dur-section) var(--ease);
+      transition-delay: calc(250ms + var(--i, 0) * 80ms);
+    }
+  }
+</style>
+
+<script>
+  // Adds .in when the board scrolls into view, once.
+  const board = document.querySelector('[data-board]');
+  if (board) {
+    new IntersectionObserver(
+      ([e], o) => {
+        if (e.isIntersecting) {
+          board.classList.add('in');
+          o.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    ).observe(board);
+  }
+</script>

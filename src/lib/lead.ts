@@ -94,6 +94,55 @@ export async function sendBrevoEmail(
   }
 }
 
+export interface WhatsAppConfig {
+  token?: string;
+  phoneNumberId?: string;
+  to?: string;
+  template?: string;
+}
+
+/** Meta Graph API version for the WhatsApp Cloud API. Check developers.facebook.com/docs/graph-api/changelog yearly. */
+const GRAPH_VERSION = 'v26.0';
+
+/**
+ * Optional WhatsApp alert to the founders for a new lead (WhatsApp Cloud API, Meta).
+ * Off unless WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID and WHATSAPP_NOTIFY_TO are all set.
+ * A message we start must use a template approved in WhatsApp Manager; ours takes three body
+ * values in this order: name, service, email. Setup: docs/lead-ops.md.
+ */
+export async function sendWhatsAppAlert(cfg: WhatsAppConfig, lead: Lead, serviceLabel: string): Promise<SendResult | null> {
+  if (!cfg.token || !cfg.phoneNumberId || !cfg.to) return null; // not configured: skip quietly
+  const clip = (v: string) => v.replace(/\s+/g, ' ').trim().slice(0, 120) || '-';
+  try {
+    const res = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${encodeURIComponent(cfg.phoneNumberId)}/messages`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${cfg.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        to: cfg.to.replace(/\D/g, ''),
+        type: 'template',
+        template: {
+          name: cfg.template || 'new_lead',
+          language: { code: 'en' },
+          components: [
+            {
+              type: 'body',
+              parameters: [clip(lead.name), clip(serviceLabel), clip(lead.email)].map((text) => ({ type: 'text', text })),
+            },
+          ],
+        },
+      }),
+    });
+    if (res.ok) return { ok: true };
+    const body = await res.text();
+    console.error(`[leads] whatsapp ${res.status}: ${body}`);
+    return { ok: false, error: `WhatsApp ${res.status}: ${body.slice(0, 500)}` };
+  } catch (err) {
+    console.error('[leads] whatsapp request failed', err);
+    return { ok: false, error: `WhatsApp request failed: ${String(err).slice(0, 300)}` };
+  }
+}
+
 /** The email the founders receive. Reply-To is the lead, so "Reply" answers them directly. */
 export function founderEmail(lead: Lead, serviceLabel: string, id: number) {
   const rows: [string, string][] = [

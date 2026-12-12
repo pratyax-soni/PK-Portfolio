@@ -10,6 +10,10 @@ declare namespace Cloudflare {
     LEAD_NOTIFY_EMAIL?: string;
     TURNSTILE_SECRET?: string;
     IP_HASH_SALT?: string;
+    WHATSAPP_TOKEN?: string;
+    WHATSAPP_PHONE_NUMBER_ID?: string;
+    WHATSAPP_NOTIFY_TO?: string;
+    WHATSAPP_TEMPLATE?: string;
   }
 }
 

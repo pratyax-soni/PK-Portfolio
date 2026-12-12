@@ -1,10 +1,8 @@
 ---
 /**
- * Small rounded label above a section heading, with a sparkle.
- * `number` is accepted for older pages and no longer shown (the numbered nav was retired in the rebrand).
+ * Small label above a section heading: a short accent rule and sentence-case text.
+ * `number` is accepted for older pages and no longer shown.
  */
-import Icon from './Icon.astro';
-
 interface Props {
   number?: string;
   class?: string;
@@ -12,7 +10,4 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<p class:list={['badge', className]}>
-  <Icon name="sparkle" size={14} strokeWidth={2} />
-  <span><slot /></span>
-</p>
+<p class:list={['kicker', className]}><slot /></p>

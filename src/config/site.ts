@@ -4,9 +4,9 @@ import { studioData } from './studio-data';
 
 export const site = {
   name: 'PK Solutions',
-  tagline: 'Design, software and AI marketing for growing businesses.',
+  tagline: 'Software engineering studio in India, working worldwide.',
   description:
-    'PK Solutions is a small studio in India. We design, build and market for small businesses and startups in India and worldwide: web and mobile apps, business tools, cards and invitations, and AI-made marketing content.',
+    'PK Solutions is a software engineering studio in India. We design and build digital products, business platforms and automation for businesses in India and around the world.',
   locale: 'en_IN',
 } as const;
 
@@ -15,11 +15,10 @@ export const cleanPath = (pathname: string) => pathname.replace(/\.html$/, '').r
 
 export type NavItem = { label: string; href: string };
 
-// Main navigation, shared by header and footer. Services also opens a menu of the service groups.
+// Main navigation, shared by header and footer. The blog is linked from the footer.
 export const nav: NavItem[] = [
-  { label: 'Services', href: '/services' },
   { label: 'Work', href: '/work' },
-  { label: 'Blog', href: '/blog' },
+  { label: 'Services', href: '/services' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];

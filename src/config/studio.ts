@@ -17,6 +17,9 @@ export type Principle = { title: string; text: string };
 /** The first three appear on the home page; all of them on About. Edited in Keystatic. */
 export const principles: Principle[] = studioData.principles;
 
+/** Short availability line for the home page hero. Empty hides it. */
+export const availability: string = studioData.availability;
+
 export type TeamMember = {
   name: string;
   role: string;

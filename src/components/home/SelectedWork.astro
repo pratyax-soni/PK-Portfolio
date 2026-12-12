@@ -1,0 +1,205 @@
+---
+/**
+ * Selected work as a bento of large cards: each project (from the CMS) with its real screenshot, plus one card
+ * listing the tools we use. Photo Graph has no screenshot on purpose (private photo libraries).
+ */
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import ConceptBadge from '../work/ConceptBadge.astro';
+import { PHOTO_GRAPH_NOTE, SERVICE_LABELS } from '../../lib/content';
+
+const projects = (await getCollection('projects', (p) => p.data.featured))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+const stack = [
+  ['Backend', 'C#, ASP.NET Core, ASP.NET WebForms, Python'],
+  ['Frontend', 'React, TypeScript, JavaScript, Astro'],
+  ['Data', 'PostgreSQL, SQL Server'],
+  ['Infrastructure', 'Docker, Cloudflare'],
+  ['AI', 'Model APIs, local models, speech-to-text'],
+];
+---
+
+<section id="work" aria-labelledby="work-title" class="container-site py-[calc(var(--section-pad)*0.8)]">
+  <div class="flex flex-wrap items-end justify-between gap-6" data-reveal>
+    <div class="max-w-[42rem]">
+      <p class="kicker">Selected work</p>
+      <h2 id="work-title" class="mt-5 text-step-5">Inside the products we’ve built</h2>
+      <p class="mt-5 max-w-[54ch] text-step-1 text-muted">
+        No client case studies yet, so here is our own software: real products, built end to end by the two of us.
+      </p>
+    </div>
+    <a href="/work" class="btn btn-ghost">All work <span aria-hidden="true" class="btn-arrow">→</span></a>
+  </div>
+
+  <ul class="bento mt-12 md:mt-16" role="list" data-reveal-stagger>
+    {projects.map((p, i) => {
+      const d = p.data;
+      return (
+        <li class:list={['tile', i === 0 && 'wide']}>
+          <div class="tile-text">
+            <p class="text-step--1 text-muted">{d.services.map((s) => SERVICE_LABELS[s] ?? s).join(' · ')}</p>
+            <h3 class="mt-2 text-step-3">
+              <a href={`/work/${p.id}`} class="tile-link">{d.title}</a>
+            </h3>
+            <p class="mt-3 max-w-[46ch] text-step--1 text-muted">{d.summary}</p>
+            <p class="mt-3 text-step--1 text-muted"><span class="sr-only">Built with: </span>{d.stack.join(' · ')}</p>
+            {d.concept && <ConceptBadge class="mt-4" />}
+          </div>
+          <div class="tile-media">
+            {d.cover ? (
+              <Image
+                src={d.cover}
+                alt={d.coverAlt ?? ''}
+                widths={[480, 800, 1200, 1600]}
+                sizes={i === 0 ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 40vw, 100vw'}
+                class="shot-img"
+              />
+            ) : (
+              <div class="empty">
+                <p class="text-step--1 text-muted">{PHOTO_GRAPH_NOTE}</p>
+              </div>
+            )}
+          </div>
+          <p class="view" aria-hidden="true">View project <span>→</span></p>
+        </li>
+      );
+    })}
+    <li class="tile stack-tile">
+      <div class="tile-text">
+        <p class="text-step--1 text-muted">Engineering</p>
+        <h3 class="mt-2 text-step-3">The tools we use</h3>
+        <p class="mt-3 text-step--1 text-muted">Well known and well supported, so someone else can take the work over.</p>
+      </div>
+      <dl class="stack">
+        {stack.map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </li>
+  </ul>
+</section>
+
+<style>
+  .bento {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 64rem) {
+    .bento {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .tile {
+      grid-column: span 2;
+    }
+    .tile.wide {
+      grid-column: span 3;
+    }
+    /* Second row: Photo Graph wide, the stack card narrow. */
+    .tile:nth-child(3) {
+      grid-column: span 3;
+    }
+  }
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    transition:
+      transform var(--dur-card) var(--ease),
+      border-color var(--dur-card) var(--ease);
+  }
+  .tile:hover {
+    transform: translateY(-4px);
+    border-color: var(--hairline-strong);
+  }
+  .tile-text {
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+  }
+  .tile-text > p:first-child {
+    padding-right: 7.5rem;
+  }
+  .tile-link {
+    text-decoration: none;
+  }
+  .tile-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .tile-media {
+    margin-top: auto;
+    margin-left: clamp(1.4rem, 2.5vw, 2rem);
+    border-top-left-radius: var(--radius-card);
+    overflow: hidden;
+    border-top: 1px solid var(--hairline-strong);
+    border-left: 1px solid var(--hairline-strong);
+    aspect-ratio: 16 / 9;
+  }
+  .tile-media :global(.shot-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    transition: transform 700ms var(--ease);
+  }
+  .tile:hover :global(.shot-img) {
+    transform: scale(1.03);
+  }
+  .empty {
+    height: 100%;
+    display: grid;
+    align-items: end;
+    padding: 1.5rem;
+    background-image:
+      linear-gradient(to right, var(--hairline) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .empty p {
+    max-width: 44ch;
+  }
+  .view {
+    position: absolute;
+    top: clamp(1.4rem, 2.5vw, 2rem);
+    right: clamp(1.4rem, 2.5vw, 2rem);
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  .view span {
+    display: inline-block;
+    transition: transform var(--dur-card) var(--ease);
+  }
+  .tile:hover .view span {
+    transform: translateX(5px);
+  }
+  @media (max-width: 30rem) {
+    .view {
+      display: none;
+    }
+  }
+  .stack {
+    margin-top: auto;
+    padding: 0 clamp(1.4rem, 2.5vw, 2rem) clamp(1.4rem, 2.5vw, 2rem);
+    display: grid;
+    gap: 0;
+    font-size: var(--step--1);
+  }
+  .stack div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .stack dt {
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,171 @@
+---
+/**
+ * One project as a large editorial row: screenshot on one side, text on the other (sides alternate).
+ * The whole row is one link (the title's link stretches over it), so there is a single tab stop.
+ * Without a cover we show an honest empty frame, never a made-up screenshot.
+ */
+import { Image } from 'astro:assets';
+import ConceptBadge from './ConceptBadge.astro';
+import { SERVICE_LABELS, type Project } from '../../lib/content';
+
+interface Props {
+  project: Project;
+  index: number;
+  headingLevel?: 'h2' | 'h3';
+  /** Text shown in the frame when there is no screenshot. */
+  emptyNote?: string;
+}
+
+const { project, index, headingLevel = 'h3', emptyNote } = Astro.props;
+const { data } = project;
+const Heading = headingLevel;
+const category = data.services.map((s) => SERVICE_LABELS[s] ?? s).join(' · ');
+const flip = index % 2 === 1;
+---
+
+<article class:list={['feature grid items-end gap-8 lg:grid-cols-12 lg:gap-10', flip && 'flip']}>
+  <div class="media lg:col-span-8" data-reveal>
+    <div class="frame" style={data.cover ? `aspect-ratio: ${data.cover.width} / ${data.cover.height}` : undefined}>
+      <div class="frame-inner">
+        {
+          data.cover ? (
+            <Image
+              src={data.cover}
+              alt={data.coverAlt ?? ''}
+              widths={[640, 960, 1400, 1800]}
+              sizes="(min-width: 1024px) 62vw, 100vw"
+              class="cover"
+            />
+          ) : (
+            <div class="empty">
+              <span class="empty-name">{data.title}</span>
+              {emptyNote && <p class="empty-note">{emptyNote}</p>}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="text lg:col-span-4" data-reveal>
+    <p class="flex items-baseline gap-4 text-step--1 text-muted">
+      <span class="num tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+      {category && <span>{category}</span>}
+    </p>
+    <Heading class="mt-4 text-step-4">
+      <a href={`/work/${project.id}`} class="title-link">
+        {data.title}
+      </a>
+    </Heading>
+    <p class="mt-4 max-w-[44ch] text-muted">{data.summary}</p>
+    {data.stack.length > 0 && (
+      <p class="mt-5 text-step--1">
+        <span class="sr-only">Built with: </span>
+        <span class="text-muted">{data.stack.join(' · ')}</span>
+      </p>
+    )}
+    {data.concept && <ConceptBadge class="mt-6" />}
+    <p class="view mt-7 text-step--1 font-medium" aria-hidden="true">
+      View project <span class="arrow">→</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .feature {
+    position: relative;
+  }
+  @media (min-width: 64rem) {
+    .flip .media {
+      order: 2;
+      grid-column: 5 / span 8;
+    }
+    .flip .text {
+      order: 1;
+      grid-column: 1 / span 4;
+      grid-row: 1;
+    }
+  }
+
+  .frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    transition: border-color var(--dur-card) var(--ease);
+  }
+  .frame-inner {
+    position: absolute;
+    inset: 0;
+  }
+  .frame :global(.cover) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    transition: transform 700ms var(--ease);
+  }
+  .feature:hover .frame {
+    border-color: var(--hairline-strong);
+  }
+  .feature:hover .frame :global(.cover) {
+    transform: scale(1.025);
+  }
+
+  /* No screenshot: a quiet frame with a fine grid and an explanation. */
+  .empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: end;
+    gap: 0.75rem;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background-image:
+      linear-gradient(to right, var(--hairline) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .empty-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-5);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .empty-note {
+    max-width: 46ch;
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+
+  .num {
+    color: var(--accent);
+  }
+  .title-link {
+    text-decoration: none;
+    display: inline-block;
+    transition: transform var(--dur-card) var(--ease);
+  }
+  /* Stretch the title's link over the whole row. */
+  .title-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .feature:hover .title-link {
+    transform: translateX(4px);
+  }
+  .view {
+    color: var(--ink);
+  }
+  .arrow {
+    display: inline-block;
+    transition: transform var(--dur-card) var(--ease);
+  }
+  .feature:hover .arrow {
+    transform: translateX(6px);
+  }
+</style>

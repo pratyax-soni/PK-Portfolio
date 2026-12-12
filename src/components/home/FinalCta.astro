@@ -1,55 +1,48 @@
 ---
+/** Closing band for inner pages: one line, the ways to get in touch, and what happens next. */
 import { cleanPath, contact, contactHref, telUrl, whatsappUrl } from '../../config/site';
 import { nextSteps } from '../../config/studio';
 
-const bookHref = contactHref(cleanPath(Astro.url.pathname));
+const startHref = contactHref(cleanPath(Astro.url.pathname));
 const wa = whatsappUrl();
 const tel = telUrl();
 ---
 
-<section aria-labelledby="cta-title" class="container-site pb-[var(--gutter)]">
-  <div class="cta grid gap-16 rounded-[var(--radius-panel)] px-[var(--gutter)] py-[calc(var(--section-pad)*0.75)] lg:grid-cols-12 lg:gap-10 lg:px-16" data-reveal>
-    <div class="lg:col-span-7">
-    <h2 id="cta-title" class="max-w-[18ch] text-step-5">
-      Ready to grow your business? Let's talk.
-    </h2>
-    <p class="cta-muted mt-8 max-w-[46ch] text-step-1">
-      Tell us what you need, big or small. One short call is enough to know whether we can help, and it costs
-      nothing to ask.
-    </p>
-    <ul class="mt-12 flex flex-wrap gap-x-10 gap-y-5 text-step-1" role="list">
-      <li>
-        <a href={bookHref} class="cta-btn">
-          Book a free call <span aria-hidden="true">→</span>
-        </a>
-      </li>
-      {wa && (
+<section aria-labelledby="cta-title" class="container-site py-[calc(var(--section-pad)*0.6)]">
+  <div class="grid gap-14 border-t border-hairline pt-10 lg:grid-cols-12" data-reveal>
+    <div class="lg:col-span-6">
+      <p class="kicker">Contact</p>
+      <h2 id="cta-title" class="mt-6 max-w-[18ch] text-step-5">Have an idea? Let's build something useful.</h2>
+      <ul class="mt-10 flex flex-wrap items-center gap-3" role="list">
         <li>
-          <a href={wa} class="cta-link link-draw" rel="noopener" target="_blank">
-            WhatsApp us <span aria-hidden="true">↗</span>
-            <span class="sr-only">(opens WhatsApp)</span>
+          <a href={startHref} class="btn btn-primary">
+            Start a project <span aria-hidden="true" class="btn-arrow">→</span>
           </a>
         </li>
-      )}
-      {tel && (
-        <li>
-          <a href={tel} class="cta-link link-draw">
-            Call {contact.phone}
-          </a>
-        </li>
-      )}
-    </ul>
+        {wa && (
+          <li>
+            <a href={wa} class="btn btn-ghost" rel="noopener" target="_blank">
+              WhatsApp<span class="sr-only"> (opens WhatsApp)</span>
+            </a>
+          </li>
+        )}
+        {tel && (
+          <li>
+            <a href={tel} class="btn btn-ghost">Call {contact.phone}</a>
+          </li>
+        )}
+      </ul>
     </div>
 
-    <div class="lg:col-span-4 lg:col-start-9 lg:self-end">
-      <h3 class="cta-muted font-sans text-step--1 font-semibold uppercase tracking-[0.08em]">What happens next</h3>
-      <ol class="mt-6 grid gap-6" role="list">
+    <div class="lg:col-span-5 lg:col-start-8 lg:self-end">
+      <h3 class="text-step--1 font-medium text-muted" style="font-family: var(--font-sans); letter-spacing: 0">What happens next</h3>
+      <ol class="mt-4" role="list">
         {nextSteps.map((step, i) => (
-          <li class="cta-rule grid grid-cols-[2.25rem_1fr] border-t pt-4">
-            <span class="cta-muted tabular-nums text-step--1">{String(i + 1).padStart(2, '0')}</span>
+          <li class="grid grid-cols-[2.5rem_1fr] border-t border-hairline py-5">
+            <span class="text-step--1 tabular-nums text-muted">{String(i + 1).padStart(2, '0')}</span>
             <div>
-              <p class="font-semibold">{step.title}</p>
-              <p class="cta-muted mt-1 text-step--1">{step.text}</p>
+              <p class="font-medium">{step.title}</p>
+              <p class="mt-1 text-step--1 text-muted">{step.text}</p>
             </div>
           </li>
         ))}
@@ -57,51 +50,3 @@ const tel = telUrl();
     </div>
   </div>
 </section>
-
-<style>
-  /* Violet gradient band. White text passes AA on both ends (6.6:1 and 4.6:1); dark mode flips to light violet. */
-  .cta {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background: linear-gradient(135deg, var(--primary), var(--primary-2));
-    color: var(--on-primary);
-  }
-  .cta::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(40% 60% at 90% 10%, rgb(255 214 234 / 0.35), transparent 70%),
-      radial-gradient(40% 60% at 0% 100%, rgb(220 235 255 / 0.25), transparent 70%);
-  }
-  .cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    min-height: 2.875rem;
-    padding: 0.7rem 1.35rem;
-    border-radius: 999px;
-    font-weight: 600;
-    text-decoration: none;
-    color: var(--primary);
-    background: var(--on-primary);
-    transition: transform 0.25s ease;
-  }
-  .cta-btn:hover {
-    transform: translateY(-1px);
-  }
-  .cta-muted {
-    opacity: 0.78;
-  }
-  .cta-rule {
-    border-color: color-mix(in srgb, var(--on-primary) 22%, transparent);
-  }
-  .cta-link {
-    color: var(--on-primary);
-  }
-  .cta :global(:focus-visible) {
-    outline-color: var(--on-primary);
-  }
-</style>

@@ -1,126 +1,103 @@
 /*
  * Design tokens. The only place colours, type and spacing are defined.
  * Raw values live on :root / [data-theme]; @theme maps them to Tailwind utilities
- * (bg-bg, bg-tint, text-ink, text-muted, border-hairline, text-accent, font-display, text-step-3, shadow-soft ...).
+ * (bg-bg, bg-surface, text-ink, text-muted, border-hairline, text-accent, font-display, text-step-3 ...).
+ *
+ * Light is the default theme; dark is the visitor's choice (theme switch). Whatever the theme, an element
+ * with .zone-dark uses the dark palette: the home page moves from light into a dark lower half, and the
+ * footer is always dark. The one accent is for links, focus and small signals.
  */
 
-:root {
-  /* Colour — light. Off-white with a faint violet tint; pastels are for surfaces and decoration only. */
-  --bg: #fbfafe;
-  --surface: #ffffff;
-  --tint: #f4f1fe; /* soft lavender panels */
-  --ink: #1b1633;
-  --muted: #5b5670;
-  --hairline: #e7e2f6;
-  --primary: #5b3fd9; /* buttons, links: 6.6:1 with white */
-  --primary-2: #7a5af0; /* gradient end: 4.6:1 with white */
-  --on-primary: #ffffff;
-  --accent: #6e4be8; /* highlighted words, focus ring: 5.3:1 on bg */
-  --success: #15803d;
-  /* Pastel palette (from the brand board). Decorative: never use for text. */
-  --lavender: #9b7cff;
-  --lilac: #c9b8ff;
-  --blush: #ffd6ea;
-  --sky: #dcebff;
-  --mist: #f6f4ff;
-  --shadow-soft: 0 1px 2px rgb(27 22 51 / 0.04), 0 12px 32px -12px rgb(91 63 217 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(27 22 51 / 0.05), 0 24px 48px -16px rgb(91 63 217 / 0.28);
-  --glow: radial-gradient(60% 60% at 70% 30%, rgb(201 184 255 / 0.55), transparent 70%),
-    radial-gradient(50% 50% at 20% 80%, rgb(255 214 234 / 0.45), transparent 70%),
-    radial-gradient(45% 45% at 90% 85%, rgb(220 235 255 / 0.6), transparent 70%);
-  color-scheme: light;
+:root,
+.zone-dark {
+  /* Colour — dark */
+  --bg: #0b0d10;
+  --surface: #14171c;
+  --surface-2: #1a1e24; /* hover rows, insets */
+  --ink: #f4f4f2;
+  --muted: #969ba5; /* 7.0:1 on bg, 6.4:1 on surface */
+  --hairline: #23272e;
+  --hairline-strong: #343a43;
+  --accent: #7895ff; /* 6.9:1 on bg */
+  --on-accent: #0b0d10;
+  --success: #4ade80;
+  /* Primary button: ink on bg, inverted. */
+  --primary: var(--ink);
+  --on-primary: var(--bg);
+  --shadow-soft: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  --shadow-lift: 0 24px 48px -24px rgb(0 0 0 / 0.6);
+  --shot-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.75);
+  color-scheme: dark;
 
-  /* Type — fluid scale, ratio 1.25, from 360px to 1440px viewports */
+  /* Legacy names from earlier designs, mapped onto the neutral palette so older markup still reads. */
+  --tint: var(--surface);
+  --primary-2: var(--primary);
+  --lavender: var(--hairline-strong);
+  --lilac: var(--surface-2);
+  --blush: var(--surface-2);
+  --sky: var(--surface-2);
+  --mist: var(--surface);
+  --glow: none;
+
+  /* Motion: one easing curve, durations by job. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms; /* buttons, links */
+  --dur-card: 300ms; /* cards, rows */
+  --dur-text: 550ms; /* text reveals */
+  --dur-section: 650ms; /* sections */
+
+  /* Type — fluid scale from 360px to 1440px viewports */
   --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
   --step-0: clamp(1rem, 0.96rem + 0.19vw, 1.0625rem);
   --step-1: clamp(1.125rem, 1.08rem + 0.22vw, 1.25rem);
-  --step-2: clamp(1.35rem, 1.27rem + 0.4vw, 1.6rem);
-  --step-3: clamp(1.6rem, 1.45rem + 0.7vw, 2.1rem);
-  --step-4: clamp(1.95rem, 1.7rem + 1.2vw, 2.8rem);
-  --step-5: clamp(2.3rem, 1.9rem + 1.9vw, 3.6rem);
-  --step-6: clamp(2.5rem, 1.95rem + 2.7vw, 4.4rem);
+  --step-2: clamp(1.3rem, 1.22rem + 0.4vw, 1.55rem);
+  --step-3: clamp(1.55rem, 1.4rem + 0.7vw, 2rem);
+  --step-4: clamp(1.9rem, 1.6rem + 1.4vw, 2.75rem);
+  --step-5: clamp(2.25rem, 1.75rem + 2.4vw, 3.75rem);
+  --step-6: clamp(2.6rem, 1.7rem + 4.3vw, 5.5rem);
 
   /* Layout */
-  --section-pad: clamp(3.5rem, 6vw, 6rem);
+  --section-pad: clamp(4.5rem, 9vw, 9rem);
   --gutter: clamp(1.25rem, 4vw, 3rem);
-  --max-width: 1240px;
+  --max-width: 1280px;
   --prose: 66ch;
+  --header-h: 4.25rem;
 }
 
-/* Dark: deep indigo, same pastel family turned down. */
-:root[data-theme='dark'] {
-  --bg: #0f0c1d;
-  --surface: #18142b;
-  --tint: #211b3b;
-  --ink: #f3f0ff;
-  --muted: #ada7c6;
-  --hairline: #2d2650;
-  --primary: #b9a6ff;
-  --primary-2: #9f86ff;
-  --on-primary: #0f0c1d;
-  --accent: #c4b3ff;
-  --success: #4ade80;
-  --lavender: #8a6cf5;
-  --lilac: #4b3c8f;
-  --blush: #5a2f4d;
-  --sky: #233a5c;
-  --mist: #1d1836;
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
-  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 24px 48px -16px rgb(0 0 0 / 0.7);
-  --glow: radial-gradient(60% 60% at 70% 30%, rgb(110 75 232 / 0.28), transparent 70%),
-    radial-gradient(50% 50% at 20% 80%, rgb(194 65 127 / 0.16), transparent 70%),
-    radial-gradient(45% 45% at 90% 85%, rgb(59 110 190 / 0.2), transparent 70%);
-  color-scheme: dark;
-}
-
-/* Dark: no script ran (JS off) and the OS prefers dark. Keep in step with the block above. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --bg: #0f0c1d;
-    --surface: #18142b;
-    --tint: #211b3b;
-    --ink: #f3f0ff;
-    --muted: #ada7c6;
-    --hairline: #2d2650;
-    --primary: #b9a6ff;
-    --primary-2: #9f86ff;
-    --on-primary: #0f0c1d;
-    --accent: #c4b3ff;
-    --success: #4ade80;
-    --lavender: #8a6cf5;
-    --lilac: #4b3c8f;
-    --blush: #5a2f4d;
-    --sky: #233a5c;
-    --mist: #1d1836;
-    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
-    --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 24px 48px -16px rgb(0 0 0 / 0.7);
-    --glow: radial-gradient(60% 60% at 70% 30%, rgb(110 75 232 / 0.28), transparent 70%),
-      radial-gradient(50% 50% at 20% 80%, rgb(194 65 127 / 0.16), transparent 70%),
-      radial-gradient(45% 45% at 90% 85%, rgb(59 110 190 / 0.2), transparent 70%);
-    color-scheme: dark;
-  }
+/* Light: the default. Same structure, accent darkened for contrast on white. */
+:root[data-theme='light'] {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-2: #eeeeea;
+  --ink: #0b0d10;
+  --muted: #565b64; /* 6.8:1 on bg */
+  --hairline: #e1e1dc;
+  --hairline-strong: #c9c9c2;
+  --accent: #3550cc; /* 6.4:1 on bg */
+  --on-accent: #ffffff;
+  --success: #15803d;
+  --shadow-soft: 0 1px 2px rgb(11 13 16 / 0.04);
+  --shadow-lift: 0 24px 48px -28px rgb(11 13 16 / 0.25);
+  --shot-shadow: 0 40px 80px -48px rgb(11 13 16 / 0.35);
+  color-scheme: light;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
   --color-success: var(--success);
   --color-tint: var(--tint);
-  --color-primary-2: var(--primary-2);
-  --color-lavender: var(--lavender);
-  --color-lilac: var(--lilac);
-  --color-blush: var(--blush);
-  --color-sky: var(--sky);
-  --color-mist: var(--mist);
 
-  /* Headings: Poppins. Body: Inter. Each has a size-matched Arial stand-in (global.css) so nothing shifts on load. */
-  --font-display: 'Poppins', 'Poppins Fallback', ui-sans-serif, system-ui, sans-serif;
+  /* Headings: Manrope. Body: Inter. Each has a size-matched Arial stand-in (global.css) so nothing shifts on load. */
+  --font-display: 'Manrope', 'Manrope Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --text-step--1: var(--step--1);
@@ -132,15 +109,24 @@
   --text-step-5: var(--step-5);
   --text-step-6: var(--step-6);
 
-  --radius-input: 12px;
-  --radius-card: 20px;
-  --radius-panel: 28px;
+  --radius-input: 8px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
 
   --shadow-soft: var(--shadow-soft);
   --shadow-lift: var(--shadow-lift);
+
+  --ease-brand: var(--ease);
 
   --container-site: var(--max-width);
   --container-prose: var(--prose);
 }
 
-/* Spacing: Tailwind's default 4px unit; use even steps (2, 4, 6, 8 ...) to stay on the 8px grid. */
+/* Spacing: Tailwind's default 4px unit. Groups sit closer together than sections. */
+
+/* Dark zones paint their own background and text, whatever the page theme. */
+.zone-dark {
+  background-color: var(--bg);
+  color: var(--ink);
+  color-scheme: dark;
+}

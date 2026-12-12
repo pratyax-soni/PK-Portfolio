@@ -30,6 +30,13 @@ export default {
       TURNSTILE_SECRET: { type: 'secret' },
       /** Random string used to hash visitor IPs, so raw IPs are never stored. */
       IP_HASH_SALT: { type: 'secret' },
+      /** Optional WhatsApp lead alert (Meta WhatsApp Cloud API). Leave unset to switch it off. */
+      WHATSAPP_TOKEN: { type: 'secret' },
+      WHATSAPP_PHONE_NUMBER_ID: { type: 'secret' },
+      /** The founders' WhatsApp number, digits only with country code, e.g. 919876543210. */
+      WHATSAPP_NOTIFY_TO: { type: 'secret' },
+      /** Name of the approved message template (default new_lead). */
+      WHATSAPP_TEMPLATE: { type: 'secret' },
     },
   },
 };

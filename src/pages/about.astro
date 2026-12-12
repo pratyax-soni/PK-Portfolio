@@ -21,15 +21,16 @@ const jsonLd = graph(
 
 <BaseLayout
   title="About: a two-person software studio in India"
-  description="PK Solutions is two experienced developers in India building web apps, mobile apps and automation for small businesses and startups, with no account managers in between."
+  description="PK Solutions is a software engineering studio in India run by its two founders, Pratyaksh Soni and Khyati Baheti. We build products, platforms and automation, with no account managers in between."
 >
   <script slot="head" type="application/ld+json" set:html={ldJson(jsonLd)} />
   <header class="container-site pt-[clamp(3rem,8vw,7rem)] pb-[clamp(3rem,6vw,5rem)]">
     <Eyebrow number="03">About</Eyebrow>
-    <h1 class="mt-6 max-w-[14ch] text-step-6">A small studio, on purpose.</h1>
+    <h1 class="mt-6 max-w-[16ch] text-step-6">Two founders. One engineering-driven vision.</h1>
     <p class="mt-8 max-w-[54ch] text-step-1 text-muted">
-      PK Solutions is two developers in India who design and build software for small businesses and startups,
-      here and abroad. We keep the studio small so that the people you hire are the people who do the work.
+      PK Solutions is a software engineering studio in India, founded by Pratyaksh Soni and Khyati Baheti. We
+      design and build software for businesses here and abroad, and we keep the studio small so that the people you
+      hire are the people who do the work.
     </p>
   </header>
 
@@ -136,7 +137,7 @@ const jsonLd = graph(
         </p>
         <ul class="mt-8 flex flex-wrap gap-3" role="list">
           {stack.map((tool) => (
-            <li class="rounded-full border border-hairline px-4 py-1.5">{tool}</li>
+            <li class="rounded-[var(--radius-input)] border border-hairline px-3 py-1 text-step--1">{tool}</li>
           ))}
         </ul>
       </div>

@@ -54,3 +54,7 @@ export const SERVICE_LABELS: Record<string, string> = {
   automation: 'Business automation',
   'freelance-dev': 'Contract development',
 };
+
+/** Shown in place of a screenshot for Photo Graph, which runs on private photo libraries. */
+export const PHOTO_GRAPH_NOTE =
+  'No screenshot here on purpose: Photo Graph works on people’s private photo libraries, so we don’t publish its screens.';

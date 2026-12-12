@@ -1,41 +1,26 @@
 /**
  * The PK mark — single source of truth. Used by the Logo component and scripts/build-brand.mjs.
  *
- * Drawn on a 48-unit grid: a rounded tile with a violet gradient, white "PK" letters leaning slightly
- * forward, an orbit swoosh under the letters and a four-point sparkle top right (the "AI" touch).
- * Letters are solid shapes (the P has no counter) so the mark still reads at 16px.
+ * Drawn on a 48-unit grid: a rounded tile, solid geometric "PK" letters knocked out of it, and a small
+ * accent block after the K, like a text cursor (the studio writes software). Three colours only:
+ * tile, letters, cursor. Letters are solid shapes (the P has no counter) so the mark reads at 16px.
  */
 
 export const MARK_SIZE = 48;
-export const MARK_RADIUS = 13;
+export const MARK_RADIUS = 10;
 
-/** Tile gradient, top-left to bottom-right. Dark enough that the white letters stay crisp. */
-export const GRADIENT = [
-  { offset: 0, colour: '#4B32C8' },
-  { offset: 0.55, colour: '#7656EE' },
-  { offset: 1, colour: '#A98BFF' },
-] as const;
-
-/** Letter shapes, as one path each (drawn upright in a 30 × 24 box, then transformed). */
+/** Letter shapes, drawn upright in the 48 grid (x 9–39, y 12–36), then scaled by LETTERS_TRANSFORM. */
 export const P_PATH = 'M9 12h5a7.5 7.5 0 0 1 0 15v9H9z';
 export const K_PATH = 'M24.5 12H29v12l5-12h5l-5.5 12 5.5 12h-5l-5-12v12h-4.5z';
-/** Scale the letters down to leave room for the swoosh and sparkle, and lean them forward 8°. */
-export const LETTERS_TRANSFORM = 'translate(23.5 22.5) skewX(-8) scale(0.78) translate(-24 -24)';
+/** Letters at 72%, shifted left to leave room for the cursor. Result: x 13.2–34.8, y 15.4–32.6. */
+export const LETTERS_TRANSFORM = 'translate(22 24) scale(0.72) translate(-24 -24)';
 
-/** Orbit swoosh: the near half of a tilted orbit, from lower left up towards the sparkle. Stroke, not fill. */
-export const SWOOSH_PATH = 'M5 30.5A21 8 -27 0 0 41.5 13.5';
-export const SWOOSH_WIDTH = 2.2;
-/** A tile-coloured band under the swoosh, so it cuts a clean gap where it crosses the letters. */
-export const SWOOSH_GAP = 5.2;
+/** The cursor block, sitting on the letters' baseline. */
+export const CURSOR = { x: 36.6, y: 29.4, width: 4.6, height: 3.2 } as const;
 
-/** Four-point sparkle centred at (38.5, 10.5). */
-export const SPARKLE_PATH =
-  'M38.5 4.5c.5 3.4 2.6 5.5 6 6-3.4.5-5.5 2.6-6 6-.5-3.4-2.6-5.5-6-6 3.4-.5 5.5-2.6 6-6z';
-
-/** Rounded tile as a path, for the one-colour knockout. */
+/** Rounded tile as a path, for the one-colour outline version. */
 export const TILE_PATH =
-  'M13 0h22a13 13 0 0 1 13 13v22a13 13 0 0 1-13 13H13A13 13 0 0 1 0 35V13A13 13 0 0 1 13 0z';
+  'M10 0h28a10 10 0 0 1 10 10v28a10 10 0 0 1-10 10H10A10 10 0 0 1 0 38V10A10 10 0 0 1 10 0z';
 
-/** Glyph box inside the 48 grid after LETTERS_TRANSFORM: top and bottom of the letters (for the wordmark). */
-export const GLYPH_TOP = 13.14;
-export const GLYPH_BOTTOM = 31.86;
+/** Fixed colours for exported files (favicon, app icon, OG image). On the site the Logo follows the theme. */
+export const BRAND = { tile: '#0B0D10', letters: '#F4F4F2', cursor: '#7895FF' } as const;

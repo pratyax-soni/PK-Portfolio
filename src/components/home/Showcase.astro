@@ -1,0 +1,70 @@
+---
+/**
+ * First section of the dark half: one product up close. The phone drifts against the scroll on wide screens
+ * (data-parallax, handled by src/scripts/reveal.ts).
+ */
+import { Image } from 'astro:assets';
+import dukaanPhone from '../../assets/projects/dukaanos-phone.webp';
+---
+
+<section aria-labelledby="showcase-title" class="showcase">
+  <div class="container-site grid items-center gap-14 py-[calc(var(--section-pad)*0.8)] lg:grid-cols-12">
+    <div class="lg:col-span-6" data-reveal>
+      <p class="kicker">Built by us</p>
+      <h2 id="showcase-title" class="mt-5 text-step-5">We build what we’d use ourselves</h2>
+      <p class="mt-6 max-w-[48ch] text-step-1 text-muted">
+        DukaanOS is our billing and stock app for small clothing shops. It runs on the phone the owner already has, and
+        billing carries on when the internet drops.
+      </p>
+      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-step--1 text-muted" role="list">
+        <li class="flex items-center gap-2"><span class="tick" aria-hidden="true"></span>Works offline</li>
+        <li class="flex items-center gap-2"><span class="tick" aria-hidden="true"></span>Each shop’s data kept apart</li>
+        <li class="flex items-center gap-2"><span class="tick" aria-hidden="true"></span>Sizes and colours per item</li>
+      </ul>
+      <a href="/work/dukaanos" class="btn btn-primary mt-10">
+        See the project <span aria-hidden="true" class="btn-arrow">→</span>
+      </a>
+    </div>
+
+    <div class="lg:col-span-5 lg:col-start-8">
+      <div class="device" data-parallax="-0.08">
+        <Image
+          src={dukaanPhone}
+          alt="The DukaanOS new-bill screen on a phone: a search box, category filters and a grid of items with prices, in a sample shop."
+          widths={[280, 420, 560]}
+          sizes="(min-width: 1024px) 22vw, 60vw"
+          class="screen"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .showcase {
+    position: relative;
+    overflow: hidden;
+    /* A faint diagonal sheen across the band. */
+    background: linear-gradient(120deg, transparent 30%, rgb(255 255 255 / 0.04) 50%, transparent 70%);
+  }
+  .tick {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .device {
+    width: min(20rem, 70vw);
+    margin: 0 auto;
+    padding: 0.55rem;
+    border-radius: 2.6rem;
+    background: #1d2026;
+    border: 1px solid var(--hairline-strong);
+    box-shadow: var(--shot-shadow);
+  }
+  .device :global(.screen) {
+    width: 100%;
+    height: auto;
+    border-radius: 2.1rem;
+  }
+</style>

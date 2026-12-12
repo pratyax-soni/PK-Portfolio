@@ -31,21 +31,13 @@ Full brief: `docs/BRIEF.md`. Phase prompts: `docs/PHASES.md`. Read both before s
   Workers, not Pages). Site URL comes only from `SITE_URL` (.env locally) / astro.config `site`.
 
 ## Visual direction
-Editorial minimalism (reference: herasymenkox.com) warmed up for SMB buyers. Translate its
-restraint; do not copy its layout. Not a hacker site, not a generic SaaS template.
-Type carries the page. One idea per viewport. Numbered section nav (01 Work · 02 Services · 03 About)
-in header and footer. Hairline rules over card borders. Asymmetric left-aligned grids, never
-centred-everything.
-
-Tokens (light | dark):
-bg #FAF9F6 | #111110 · surface #FFFFFF | #1A1A18 · ink #141413 | #F2F1EC
-muted #6B6B66 | #9C9A93 · hairline #E5E3DD | #2A2A27 · primary #1A1A1A | #F2F1EC
-accent #C2410C | #FB923C · success #15803D
-Radius 8px inputs / 12px cards. 8px spacing scale. Section padding clamp(5rem, 10vw, 10rem).
-Max width 1240px, prose 66ch.
-Fonts: Instrument Serif (headings, leading 1.05–1.1) + Inter (body, 1.6), self-hosted via
-@fontsource. Max 2 families, 4 weights. Fluid clamp() scale, ratio 1.25.
-Theme toggle: light/dark/system, persisted, inline blocking script (no flash).
+Founder-approved (Dec 2026): a ribit.ai-style landing (structure and scroll motion only; never copy its
+wording, logo or assets). Light page top that fades into a dark lower half (`.zone-dark` = dark palette in
+both themes; footer always dark). Rounded cards (16px) and panels (24px), soft shadows, black primary
+buttons. Real product screenshots everywhere; small HTML "interface cards" only for real features.
+Tokens live in `src/styles/tokens.css`: light default (bg #FAFAF9, ink #0B0D10, accent #3550CC), dark
+(bg #0B0D10, surface #14171C, ink #F4F4F2, muted #969BA5, accent #7895FF). Fonts: Manrope 500/600 headings,
+Inter 400/500 body (@fontsource). Theme toggle light/dark/system, light by default, inline script (no flash).
 WCAG 2.2 AA in BOTH themes. Visible focus. Skip link. Semantic landmarks. One H1 per page.
 
 ## Brand
@@ -62,16 +54,16 @@ and logo files (dev tools: opentype.js, sharp). Use `<Logo />` from `src/compone
 (and Keystatic's own routes).
 
 ## Home page order
-Hero (oversized serif, pain-first promise, one sub-line naming India + global + 4 services,
-"Book a call →" and "See work" text links, hairline below) → 01/02/03 index strip → services as
-numbered rows (outcome, not jargon) → how it works (4-step timeline) → featured work (3, asymmetric,
-CMS) → why two people + 3 principles → testimonials (hidden when empty) → latest 3 posts →
-final CTA band (Cal.com, WhatsApp, phone).
+Hero (headline left, product collage right) → Globe (scroll showpiece: tiles gather into a globe, facts panel
+rises; canvas redrawn only on scroll) → problems vs outcomes board → 4 dark capability cards → centred
+5-step timeline → fade to dark → DukaanOS phone band → selected work bento (CMS) → founders → closing CTA
+with drifting screenshots + lead form. Facts only: no invented numbers.
 
 ## Lead capture
 Form: name, email, phone (optional), company, service, budget band, message, honeypot, Turnstile.
 POST `/api/leads`: zod → Turnstile verify → IP rate limit → D1 insert `leads` → Brevo founder
 notification → Brevo auto-acknowledgement. A Brevo failure is logged; the lead stays saved.
+Optional WhatsApp lead alert (Meta Cloud API, off until WHATSAPP_* secrets are set; docs/lead-ops.md).
 Return typed JSON. Sticky mobile actions: WhatsApp (wa.me prefill), tel:, Book a call.
 
 ## Content
@@ -102,7 +94,7 @@ Content server-rendered; clean slugs; descriptive internal links; local-intent p
 ## Motion
 Motion One (`motion` package) for reveal/stagger via IntersectionObserver. Lenis smooth scroll,
 desktop only (not installed yet — ask before adding). View Transitions with graceful degradation.
-ONE hero showpiece only (typographic mask reveal or drifting grain). No WebGL, video or canvas loop.
+ONE scroll showpiece only (the Globe canvas, drawn on scroll, never a loop). No WebGL or video.
 Micro: max 2 magnetic links, underline draw, counters run once.
 Transform + opacity only. Every animation has a `prefers-reduced-motion` static fallback.
 

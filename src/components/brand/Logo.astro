@@ -4,22 +4,9 @@
  *  variant="lockup" (default): mark + "PK Solutions" wordmark
  *  variant="icon": mark only
  *  mono: one colour (currentColor) for print, stamps and single-colour use
- * The mark is the same in both themes (a violet tile reads on light and dark). The wordmark is live
- * Poppins text in the ink colour, so it follows the theme; exported files use outlines.
+ * On the site the mark follows the theme: an ink tile with the letters in the page colour, and the accent cursor.
  */
-import {
-  GRADIENT,
-  K_PATH,
-  LETTERS_TRANSFORM,
-  MARK_RADIUS,
-  MARK_SIZE,
-  P_PATH,
-  SPARKLE_PATH,
-  SWOOSH_PATH,
-  SWOOSH_GAP,
-  SWOOSH_WIDTH,
-  TILE_PATH,
-} from '../../brand/mark';
+import { CURSOR, K_PATH, LETTERS_TRANSFORM, MARK_RADIUS, MARK_SIZE, P_PATH, TILE_PATH } from '../../brand/mark';
 
 interface Props {
   variant?: 'lockup' | 'icon';
@@ -31,10 +18,8 @@ interface Props {
   label?: string;
 }
 
-const { variant = 'lockup', mono = false, size = 32, class: className, label } = Astro.props;
+const { variant = 'lockup', mono = false, size = 28, class: className, label } = Astro.props;
 const iconOnly = variant === 'icon';
-// Each instance needs its own gradient id (the header and footer both show the logo).
-const gid = `pk-g-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
 <span class:list={['pk-logo inline-flex items-center', className]} style={`--pk-mark:${size}px`}>
@@ -56,33 +41,16 @@ const gid = `pk-g-${Math.random().toString(36).slice(2, 8)}`;
             <path d={P_PATH} />
             <path d={K_PATH} />
           </g>
-          <path d={SWOOSH_PATH} fill="none" stroke="currentColor" stroke-width={SWOOSH_WIDTH} stroke-linecap="round" />
-          <path d={SPARKLE_PATH} fill="currentColor" />
+          <rect {...CURSOR} fill="currentColor" />
         </>
       ) : (
         <>
-          <defs>
-            <linearGradient id={gid} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={MARK_SIZE} y2={MARK_SIZE}>
-              {GRADIENT.map((s) => (
-                <stop offset={s.offset} stop-color={s.colour} />
-              ))}
-            </linearGradient>
-          </defs>
-          <rect width={MARK_SIZE} height={MARK_SIZE} rx={MARK_RADIUS} fill={`url(#${gid})`} />
-          <g transform={LETTERS_TRANSFORM} fill="#fff">
+          <rect width={MARK_SIZE} height={MARK_SIZE} rx={MARK_RADIUS} fill="var(--ink)" />
+          <g transform={LETTERS_TRANSFORM} fill="var(--bg)">
             <path d={P_PATH} />
             <path d={K_PATH} />
           </g>
-          <path d={SWOOSH_PATH} fill="none" stroke={`url(#${gid})`} stroke-width={SWOOSH_GAP} stroke-linecap="round" />
-          <path
-            d={SWOOSH_PATH}
-            fill="none"
-            stroke="#fff"
-            stroke-opacity="0.85"
-            stroke-width={SWOOSH_WIDTH}
-            stroke-linecap="round"
-          />
-          <path d={SPARKLE_PATH} fill="#fff" />
+          <rect {...CURSOR} fill="var(--accent)" class="pk-cursor" />
         </>
       )
     }
@@ -92,12 +60,12 @@ const gid = `pk-g-${Math.random().toString(36).slice(2, 8)}`;
 
 <style>
   .pk-logo {
-    gap: calc(var(--pk-mark) * 0.32);
+    gap: calc(var(--pk-mark) * 0.38);
   }
   .pk-wordmark {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: calc(var(--pk-mark) * 0.56);
+    font-size: calc(var(--pk-mark) * 0.6);
     line-height: 1;
     letter-spacing: -0.02em;
     white-space: nowrap;

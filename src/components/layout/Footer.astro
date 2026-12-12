@@ -1,78 +1,83 @@
 ---
 import { contact, nav, site, telUrl, whatsappUrl } from '../../config/site';
-import { offeringGroups } from '../../config/offerings';
 import Logo from '../brand/Logo.astro';
 
 const year = new Date().getFullYear();
 const wa = whatsappUrl();
 const tel = telUrl();
+const studioLinks = [...nav.filter((n) => n.href !== '/contact'), { label: 'Blog', href: '/blog' }];
 ---
 
-<footer class="site-footer mt-auto">
-  <div class="container-site grid gap-10 py-14 md:grid-cols-2 md:py-20 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-    <div class="max-w-[34ch]">
+<footer class="site-footer zone-dark mt-auto border-t border-hairline">
+  <div class="container-site grid gap-12 py-16 md:grid-cols-12 md:py-20" data-reveal>
+    <div class="md:col-span-5">
       <a href="/" class="no-underline" aria-label="PK Solutions, home">
-        <Logo size={40} />
+        <Logo size={28} />
       </a>
-      <p class="mt-5 text-muted">
-        A small studio in India. We design, build and market for growing businesses in India and around the
-        world.
+      <p class="mt-6 max-w-[34ch] text-muted">
+        A software engineering studio in India. We build products, platforms and automation for businesses here and
+        abroad.
       </p>
     </div>
 
-    <div>
-      <h2 class="footer-title">Services</h2>
-      <ul class="mt-4 grid gap-3" role="list">
-        {offeringGroups.map((g) => (
-          <li><a href={`/services#${g.id}`} class="link-draw">{g.title}</a></li>
-        ))}
-      </ul>
-    </div>
-
-    <nav aria-label="Footer">
+    <nav aria-label="Footer" class="md:col-span-3 md:col-start-7">
       <h2 class="footer-title">Studio</h2>
-      <ul class="mt-4 grid gap-3" role="list">
-        {nav.filter((n) => n.href !== '/services' && n.href !== '/contact').map((item) => (
-          <li><a href={item.href} class="link-draw">{item.label}</a></li>
+      <ul class="mt-5 grid gap-3" role="list">
+        {studioLinks.map((item) => (
+          <li><a href={item.href} class="f-link">{item.label}</a></li>
         ))}
-        <li><a href="/rss.xml" class="link-draw">RSS feed</a></li>
+        <li><a href="/rss.xml" class="f-link">RSS feed</a></li>
       </ul>
     </nav>
 
-    <div>
-      <h2 class="footer-title">Get in touch</h2>
-      <ul class="mt-4 grid gap-3" role="list">
-        <li><a href="/contact" class="link-draw">Send a message</a></li>
-        {contact.calLink && <li><a href="/contact#book" class="link-draw">Book a call</a></li>}
-        {contact.email && <li><a href={`mailto:${contact.email}`} class="link-draw break-all">{contact.email}</a></li>}
+    <div class="md:col-span-3">
+      <h2 class="footer-title">Contact</h2>
+      <ul class="mt-5 grid gap-3" role="list">
+        <li><a href="/contact" class="f-link">Start a project</a></li>
+        {contact.calLink && <li><a href="/contact#book" class="f-link">Book a call</a></li>}
+        {contact.email && <li><a href={`mailto:${contact.email}`} class="f-link break-all">{contact.email}</a></li>}
         {wa && (
           <li>
-            <a href={wa} class="link-draw" rel="noopener" target="_blank">
+            <a href={wa} class="f-link" rel="noopener" target="_blank">
               WhatsApp<span class="sr-only"> (opens WhatsApp)</span>
             </a>
           </li>
         )}
-        {tel && <li><a href={tel} class="link-draw">{contact.phone}</a></li>}
+        {tel && <li><a href={tel} class="f-link">{contact.phone}</a></li>}
       </ul>
     </div>
   </div>
 
   <div class="container-site">
-    <p class="border-t border-hairline py-6 text-step--1 text-muted">
-      © {year} {site.name}. Made in India.
-    </p>
+    <div class="flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-hairline py-6 text-step--1 text-muted">
+      <p>© {year} {site.name}</p>
+      <p>Based in India · Working worldwide</p>
+    </div>
   </div>
 </footer>
 
 <style>
-  .site-footer {
-    background: linear-gradient(180deg, transparent, var(--tint) 40%);
-  }
   .footer-title {
     font-family: var(--font-sans);
     font-size: var(--step--1);
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0;
     color: var(--muted);
+  }
+  .f-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition:
+      background-size var(--dur-card) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+  .f-link:hover {
+    background-size: 100% 1px;
   }
 </style>

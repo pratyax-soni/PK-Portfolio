@@ -44,7 +44,7 @@ const options = [
 
   const current = (): Pref => {
     const p = root.dataset.themePref;
-    return p === 'light' || p === 'dark' ? p : 'system';
+    return p === 'dark' || p === 'system' ? p : 'light';
   };
 
   function sync() {

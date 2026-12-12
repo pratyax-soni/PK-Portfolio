@@ -1,6 +1,7 @@
 /**
- * POST /api/leads: contact form → validation → Turnstile → rate limit → D1 → two Brevo emails.
- * The lead is saved before any email is attempted; email failures are logged and stored on the row.
+ * POST /api/leads: contact form → validation → Turnstile → rate limit → D1 → two Brevo emails
+ * (+ an optional WhatsApp alert to the founders). The lead is saved before any message is attempted;
+ * failures are logged and stored on the row (email_error).
  */
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
@@ -11,6 +12,7 @@ import {
   founderEmail,
   leadSchema,
   sendBrevoEmail,
+  sendWhatsAppAlert,
   sha256Hex,
   verifyTurnstile,
   type LeadResponse,
@@ -135,8 +137,15 @@ async function sendLeadEmails(id: number, lead: Parameters<typeof ackEmail>[0], 
   if (ack.ok) await env.DB.prepare(`UPDATE leads SET ack_sent_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`).bind(id).run();
   else errors.push(`ack: ${ack.error}`);
 
+  const wa = await sendWhatsAppAlert(
+    { token: env.WHATSAPP_TOKEN, phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID, to: env.WHATSAPP_NOTIFY_TO, template: env.WHATSAPP_TEMPLATE },
+    lead,
+    serviceLabel,
+  );
+  if (wa && !wa.ok) errors.push(`whatsapp: ${wa.error}`);
+
   if (errors.length) {
-    console.error(`[leads] lead #${id} saved, email problems:`, errors);
+    console.error(`[leads] lead #${id} saved, message problems:`, errors);
     await env.DB.prepare('UPDATE leads SET email_error = ? WHERE id = ?').bind(errors.join(' | ').slice(0, 2000), id).run();
   }
 }

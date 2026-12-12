@@ -119,3 +119,45 @@ The example Turnstile keys are Cloudflare's published test keys, which always pa
 
 Never edit `migrations/0001_leads.sql` once it has been applied. Add `migrations/0002_<what>.sql`, then run
 `pnpm db:migrate:local` and, when deploying, `pnpm db:migrate:remote`.
+
+## WhatsApp
+
+There are two separate WhatsApp features.
+
+### 1. "WhatsApp us" button (free)
+
+Visitors tap it and WhatsApp opens a chat with your number, with a message already written; they press send.
+It appears in the footer, the contact page and the phone action bar once a number is set:
+Keystatic → Studio settings → Contact details → **WhatsApp number** (digits only with country code,
+e.g. `919876543210`). Empty = the button is hidden everywhere.
+
+### 2. WhatsApp alert for each new lead (optional, Meta account needed)
+
+After a lead is saved, the site can also send the founders a WhatsApp message through Meta's WhatsApp
+Cloud API. It is off until the settings below are set. A failure is logged and stored on the lead
+(`email_error`, prefixed `whatsapp:`); the lead itself is never lost.
+
+What you need, all in Meta's WhatsApp Manager (business.facebook.com):
+
+1. A Meta Business account with a WhatsApp Business account, and a **sender phone number** that is not
+   already registered on the WhatsApp app (Meta's free test number works for trying it out).
+2. A message template named `new_lead` (category **Utility**, language **English**) whose body has three
+   values in this order, for example:
+   `New enquiry from {{1}} about {{2}}. Their email: {{3}}. Full details are in your inbox.`
+   Wait until Meta approves it.
+3. A **permanent access token**: Business settings → System users → add one → generate a token with
+   `whatsapp_business_messaging` permission.
+4. The sender's **Phone number ID** (WhatsApp Manager → API setup).
+
+Then set them (locally in `.dev.vars`, in production with `pnpm wrangler secret put NAME`):
+
+| Name | Value |
+| --- | --- |
+| `WHATSAPP_TOKEN` | the permanent token |
+| `WHATSAPP_PHONE_NUMBER_ID` | the sender's phone number ID |
+| `WHATSAPP_NOTIFY_TO` | the number that receives alerts, digits only with country code |
+| `WHATSAPP_TEMPLATE` | optional; template name if not `new_lead` |
+
+Cost: messages the business starts use a template and Meta charges per message for most categories
+(utility messages in India cost a few paise to about a rupee each; check Meta's current pricing page).
+The site works the same without this feature.

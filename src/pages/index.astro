@@ -1,34 +1,45 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/home/Hero.astro';
-import FeatureBar from '../components/home/FeatureBar.astro';
-import Offerings from '../components/home/Offerings.astro';
-import AiBand from '../components/home/AiBand.astro';
-import BusinessTools from '../components/home/BusinessTools.astro';
-import WhyUs from '../components/home/WhyUs.astro';
-import Audiences from '../components/home/Audiences.astro';
-import FeaturedWork from '../components/home/FeaturedWork.astro';
-import Testimonials from '../components/home/Testimonials.astro';
-import BlogTeaser from '../components/home/BlogTeaser.astro';
-import FinalCta from '../components/home/FinalCta.astro';
+import Globe from '../components/home/Globe.astro';
+import Problem from '../components/home/Problem.astro';
+import Capabilities from '../components/home/Capabilities.astro';
+import Process from '../components/home/Process.astro';
+import Showcase from '../components/home/Showcase.astro';
+import SelectedWork from '../components/home/SelectedWork.astro';
+import Founders from '../components/home/Founders.astro';
+import ContactSection from '../components/home/ContactSection.astro';
 import { graph, ldJson, organization, website } from '../lib/schema';
-import { offeringGroups } from '../config/offerings';
 
-const serviceNames = offeringGroups.flatMap((g) => g.items.map((i) => i.title));
-const jsonLd = graph(organization(Astro.site, serviceNames), website(Astro.site));
+const capabilityNames = [
+  'Custom software development',
+  'Business platforms and SaaS',
+  'AI integration and automation',
+  'Web applications',
+];
+const jsonLd = graph(organization(Astro.site, capabilityNames), website(Astro.site));
 ---
 
 <BaseLayout>
   <script slot="head" type="application/ld+json" set:html={ldJson(jsonLd)} />
   <Hero />
-  <FeatureBar />
-  <Offerings />
-  <AiBand />
-  <BusinessTools />
-  <WhyUs />
-  <Audiences />
-  <FeaturedWork />
-  <Testimonials />
-  <BlogTeaser />
-  <FinalCta />
+  <Globe />
+  <Problem />
+  <Capabilities />
+  <Process />
+  <!-- The page fades from the light top into the dark lower half. -->
+  <div class="to-dark" aria-hidden="true"></div>
+  <div class="zone-dark">
+    <Showcase />
+    <SelectedWork />
+    <Founders />
+    <ContactSection />
+  </div>
 </BaseLayout>
+
+<style>
+  .to-dark {
+    height: clamp(8rem, 30vh, 18rem);
+    background: linear-gradient(to bottom, var(--bg), #0b0d10);
+  }
+</style>

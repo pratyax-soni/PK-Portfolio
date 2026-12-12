@@ -1,0 +1,220 @@
+---
+/**
+ * Four capability cards in a row, dark in both themes, each a step lighter than the last. Each card ends in a
+ * small interface sketch of the kind of thing we build there (illustration, not a screenshot).
+ */
+const cards = [
+  { title: 'Custom software development', text: 'Internal tools and back-office systems shaped around how your business already runs.', tech: 'C# · ASP.NET Core · SQL Server' },
+  { title: 'Business platforms & SaaS', text: 'Products many businesses sign up for, each one seeing only its own data.', tech: 'ASP.NET Core · React · PostgreSQL' },
+  { title: 'AI integration & automation', text: 'Repetitive work handed to software, with a person still in charge.', tech: 'Python · AI model APIs · FFmpeg' },
+  { title: 'Web applications', text: 'Fast, accessible web apps and sites that keep working on a weak connection.', tech: 'React · TypeScript · Cloudflare' },
+];
+---
+
+<section id="capabilities" aria-labelledby="cap-title" class="container-site py-[calc(var(--section-pad)*0.8)]">
+  <div class="flex flex-wrap items-end justify-between gap-6" data-reveal>
+    <div class="max-w-[40rem]">
+      <p class="kicker">Capabilities</p>
+      <h2 id="cap-title" class="mt-5 text-step-5">Four kinds of work, one team doing all of it</h2>
+    </div>
+    <a href="/services" class="link-draw">Services in detail →</a>
+  </div>
+
+  <ul class="cards mt-12 md:mt-16" role="list" data-reveal-stagger>
+    {cards.map((c, i) => (
+      <li class="cap zone-dark" style={`--shade:${i}`}>
+        <p class="cap-num tabular-nums">{String(i + 1).padStart(2, '0')}</p>
+        <h3 class="cap-title">{c.title}</h3>
+        <p class="cap-text">{c.text}</p>
+        <p class="cap-tech">{c.tech}</p>
+
+        <div class="sketch" aria-hidden="true">
+          {i === 0 && (
+            <div class="rows">
+              <p class="sk-head">Orders</p>
+              <p><span>Order 218</span><span class="pill wait">To approve</span></p>
+              <p><span>Order 217</span><span class="pill ok">Approved</span></p>
+              <p><span>Order 216</span><span class="pill ok">Approved</span></p>
+            </div>
+          )}
+          {i === 1 && (
+            <div class="rows">
+              <p class="sk-head">Workspaces</p>
+              <p><span>Shop A</span><span class="lock">Own data</span></p>
+              <p><span>Shop B</span><span class="lock">Own data</span></p>
+              <p><span>Shop C</span><span class="lock">Own data</span></p>
+            </div>
+          )}
+          {i === 2 && (
+            <div class="rows">
+              <p class="sk-head">Pipeline</p>
+              <p><span>Video in</span><span class="pill ok">Done</span></p>
+              <p><span>Find the best moments</span><span class="pill ok">Done</span></p>
+              <p><span>Add captions</span><span class="pill wait">Running</span></p>
+              <span class="bar"><span></span></span>
+            </div>
+          )}
+          {i === 3 && (
+            <div class="page">
+              <span class="pg-bar"></span>
+              <span class="pg-line w70"></span>
+              <span class="pg-line w45"></span>
+              <span class="pg-grid"><span></span><span></span><span></span></span>
+              <span class="pill ok pg-badge">Works offline</span>
+            </div>
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .cards {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 40rem) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .cap {
+    /* Each card a step lighter: #0b0d10 → #262a31. */
+    background: color-mix(in srgb, #2a2f37 calc(var(--shade) * 30%), #0b0d10);
+    --muted: #a8adb6;
+    border-radius: var(--radius-card);
+    padding: 1.5rem 1.4rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 26rem;
+    transition: transform var(--dur-card) var(--ease);
+  }
+  .cap:hover {
+    transform: translateY(-6px);
+  }
+  .cap-num {
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+  .cap-title {
+    margin-top: 1.25rem;
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .cap-text {
+    margin-top: 0.75rem;
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .cap-tech {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .sketch {
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+  .rows {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.85rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-input);
+    background: rgb(255 255 255 / 0.03);
+    font-size: 0.72rem;
+  }
+  .rows p {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .rows .sk-head {
+    color: var(--muted);
+    font-size: 0.66rem;
+  }
+  .pill {
+    font-size: 0.64rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill.ok {
+    color: #86efac;
+    background: rgb(74 222 128 / 0.12);
+  }
+  .pill.wait {
+    color: #a5b4fc;
+    background: rgb(120 149 255 / 0.15);
+  }
+  .lock {
+    font-size: 0.64rem;
+    color: var(--muted);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 4px;
+    padding: 0.05rem 0.35rem;
+  }
+  .bar {
+    display: block;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--hairline-strong);
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    width: 70%;
+    height: 100%;
+    background: var(--accent);
+  }
+  .page {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.85rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-input);
+    background: rgb(255 255 255 / 0.03);
+  }
+  .pg-bar {
+    height: 0.5rem;
+    width: 30%;
+    border-radius: 2px;
+    background: var(--hairline-strong);
+  }
+  .pg-line {
+    height: 0.45rem;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.12);
+  }
+  .w70 {
+    width: 70%;
+  }
+  .w45 {
+    width: 45%;
+  }
+  .pg-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+  }
+  .pg-grid span {
+    aspect-ratio: 4 / 3;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.06);
+  }
+  .pg-badge {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+  }
+</style>

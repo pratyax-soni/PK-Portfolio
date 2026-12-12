@@ -166,6 +166,10 @@ export default config({
       path: 'src/data/studio',
       format: { data: 'json' },
       schema: {
+        availability: fields.text({
+          label: 'Availability line (home page)',
+          description: 'Shown next to a green dot at the top of the home page, e.g. "Taking on new projects". Leave empty to hide it.',
+        }),
         contact: fields.object(
           {
             calLink: fields.text({ label: 'Cal.com booking link', description: 'The part after cal.com/, e.g. pk-solutions/intro-call' }),

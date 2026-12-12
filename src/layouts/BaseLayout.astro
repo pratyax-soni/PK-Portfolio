@@ -7,7 +7,7 @@ import SEO, { type SeoProps } from '../components/seo/SEO.astro';
 import { cleanPath, site } from '../config/site';
 
 // Fonts used above the fold: preloaded so they arrive before first paint and don't shift the layout on swap.
-import displayFont from '@fontsource/poppins/files/poppins-latin-600-normal.woff2?url';
+import displayFont from '@fontsource/manrope/files/manrope-latin-600-normal.woff2?url';
 import bodyFont from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 
 type Props = SeoProps;
@@ -28,10 +28,11 @@ const showsMobileBar = cleanPath(Astro.url.pathname) !== '/contact';
         const root = document.documentElement;
         root.classList.add('js');
         const media = matchMedia('(prefers-color-scheme: dark)');
-        let pref = 'system';
+        // Light is the default; the visitor can choose dark or follow the device.
+        let pref = 'light';
         try {
           const stored = localStorage.getItem('theme');
-          if (stored === 'light' || stored === 'dark') pref = stored;
+          if (stored === 'light' || stored === 'dark' || stored === 'system') pref = stored;
         } catch {}
         const apply = () => {
           const p = root.dataset.themePref || pref;
@@ -52,8 +53,7 @@ const showsMobileBar = cleanPath(Astro.url.pathname) !== '/contact';
     <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href={new URL('/rss.xml', Astro.site).href} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FAFAF9" />
     <meta name="generator" content={Astro.generator} />
     <slot name="head" />
   </head>

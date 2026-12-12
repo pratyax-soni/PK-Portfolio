@@ -11,7 +11,7 @@ const onContact = cleanPath(Astro.url.pathname) === '/contact';
 const actions = [
   wa && { href: wa, label: 'WhatsApp', external: true },
   tel && { href: tel, label: 'Call', external: false },
-  { href: contactHref(cleanPath(Astro.url.pathname)), label: 'Book a call', external: false, primary: true },
+  { href: contactHref(cleanPath(Astro.url.pathname)), label: 'Start a project', external: false, primary: true },
 ].filter(Boolean) as { href: string; label: string; external: boolean; primary?: boolean }[];
 ---
 
@@ -55,12 +55,12 @@ const actions = [
     font-size: var(--step-0);
     color: var(--ink);
     border: 1px solid var(--hairline);
-    border-radius: 999px;
+    border-radius: var(--radius-input);
     background: var(--surface);
   }
   .ma-primary {
     color: var(--on-primary);
-    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    background: var(--primary);
     border-color: transparent;
   }
   /* Keep the footer clear of the bar, and keep a focused link from hiding behind it (WCAG 2.4.11). */
