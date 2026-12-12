@@ -4,9 +4,13 @@
  */
 import { z } from 'astro/zod';
 
+/** Single-line fields: no control characters (line breaks, tabs, NUL), so they can't break an email header or log line. */
+const NO_CONTROL = /^[^\u0000-\u001f\u007f]*$/;
+const oneLine = 'Please keep this on one line.';
+
 export const leadSchema = z.object({
   submissionId: z.uuid({ message: 'Please reload the page and try again.' }),
-  name: z.string().trim().min(2, 'Please tell us your name.').max(100, 'Please shorten your name.'),
+  name: z.string().trim().min(2, 'Please tell us your name.').max(100, 'Please shorten your name.').regex(NO_CONTROL, oneLine),
   email: z.string().trim().toLowerCase().pipe(z.email('Please enter a valid email address.').max(200)),
   phone: z
     .string()
@@ -15,8 +19,13 @@ export const leadSchema = z.object({
     .regex(/^[+\d\s().-]*$/, 'Use digits, spaces and + only.')
     .optional()
     .default(''),
-  company: z.string().trim().max(120, 'Please shorten the company name.').optional().default(''),
-  service: z.string().trim().min(1, 'Please choose what you need help with.').max(40),
+  company: z.string().trim().max(120, 'Please shorten the company name.').regex(NO_CONTROL, oneLine).optional().default(''),
+  service: z
+    .string()
+    .trim()
+    .min(1, 'Please choose what you need help with.')
+    .max(40)
+    .regex(/^[a-z0-9-]+$/, 'Please choose what you need help with.'),
   message: z
     .string()
     .trim()
@@ -162,17 +171,20 @@ export function founderEmail(lead: Lead, serviceLabel: string, id: number) {
   return { subject: `New enquiry: ${lead.name} (${serviceLabel})`, text, html };
 }
 
-/** The automatic acknowledgement the person receives. */
+/**
+ * The automatic acknowledgement the person receives. It deliberately does not repeat their message: the
+ * address is whatever was typed into the form, so echoing text back would let anyone use our verified sender
+ * to deliver their own words to a stranger's inbox.
+ */
 export function ackEmail(lead: Lead) {
   const first = lead.name.split(/\s+/)[0];
   const text =
     `Hi ${first},\n\nThanks for getting in touch with PK Solutions. We read every message ourselves, and one of us will reply to you by email shortly.\n\n` +
-    `For your records, here is what you sent:\n\n${lead.message}\n\nPK Solutions`;
+    `If you didn't send a message through our website, you can ignore this email.\n\nPK Solutions`;
   const html =
     `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#141413;max-width:560px">` +
     `<p>Hi ${escapeHtml(first)},</p><p>Thanks for getting in touch with PK Solutions. We read every message ourselves, and one of us will reply to you by email shortly.</p>` +
-    `<p style="color:#6b6b66">For your records, here is what you sent:</p>` +
-    `<p style="white-space:pre-wrap;border-left:3px solid #c2410c;padding-left:12px">${escapeHtml(lead.message)}</p>` +
+    `<p style="color:#6b6b66">If you didn't send a message through our website, you can ignore this email.</p>` +
     `<p>PK Solutions</p></div>`;
   return { subject: 'Thanks, we have your message', text, html };
 }

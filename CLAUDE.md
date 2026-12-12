@@ -168,4 +168,8 @@ TODO.md (founder photos, project screenshots, resume PDF).
   `.../default/assets` (steps in docs/launch-checklist.md). Preview: https://pk-solutions.pk-solutions.workers.dev
 - Headings use 'Instrument Serif Fallback' (Georgia resized to match) while the web font loads; all three
   above-the-fold faces are preloaded. A late font with no matched fallback cost 0.09 CLS on the live site.
-
+- Security headers: `public/_headers` (static files) and `src/middleware.ts` (Worker responses) carry the same set;
+  change both. The CSP is a per-page `<meta>` from `security.csp` in astro.config.mjs (hashes for inline scripts):
+  a new third-party script, font, image host or iframe must be added there or the browser blocks it. `docs/security.md`.
+- Keystatic's routes are only built when `PUBLIC_KEYSTATIC_GITHUB_REPO` is set (or in `pnpm cms`); otherwise
+  `/keystatic` is a 404 in production. The lead acknowledgement email must never echo the visitor's message.

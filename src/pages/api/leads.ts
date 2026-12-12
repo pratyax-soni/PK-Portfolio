@@ -20,17 +20,49 @@ import {
 
 export const prerender = false;
 
-const json = (body: LeadResponse, status: number) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
+const JSON_HEADERS = {
+  'content-type': 'application/json; charset=utf-8',
+  // Never cached anywhere: each answer is about one visitor's submission.
+  'cache-control': 'no-store',
+};
+const json = (body: LeadResponse, status: number, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
 
-export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
-  // 1. Parse
+/** A real enquiry is a few KB at most; anything larger is refused before it is read. */
+const MAX_BODY_BYTES = 16 * 1024;
+const badRequest = () => json({ ok: false, error: 'bad_request', message: 'The form could not be read. Please try again.' }, 400);
+
+/** Any other method on this URL: 405, and say which one is allowed. */
+export const ALL: APIRoute = () =>
+  json({ ok: false, error: 'bad_request', message: 'Method not allowed.' }, 405, { allow: 'POST' });
+
+export const POST: APIRoute = async ({ request, clientAddress, locals, url }) => {
+  // 1. Only our own pages may post here. Browsers always send Origin on a POST from a page; a request from
+  // another site's page is refused. (No CORS headers are ever sent, so other sites can't read answers either.)
+  const origin = request.headers.get('origin');
+  if (origin && origin !== url.origin) {
+    return json({ ok: false, error: 'bad_request', message: 'This form can only be sent from our website.' }, 403);
+  }
+  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
+    return json({ ok: false, error: 'bad_request', message: 'The form could not be read. Please try again.' }, 415);
+  }
+  const declared = Number(request.headers.get('content-length') ?? 0);
+  if (declared > MAX_BODY_BYTES) {
+    return json({ ok: false, error: 'bad_request', message: 'The message is too long. Please shorten it.' }, 413);
+  }
+
+  // 2. Read at most MAX_BODY_BYTES (content-length can be missing or wrong), then parse.
   let raw: unknown;
   try {
-    raw = await request.json();
+    const text = await readLimited(request, MAX_BODY_BYTES);
+    if (text === null) {
+      return json({ ok: false, error: 'bad_request', message: 'The message is too long. Please shorten it.' }, 413);
+    }
+    raw = JSON.parse(text);
   } catch {
-    return json({ ok: false, error: 'bad_request', message: 'The form could not be read. Please try again.' }, 400);
+    return badRequest();
   }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return badRequest();
 
   // 2. Validate (server is the source of truth)
   const parsed = leadSchema.safeParse(raw);
@@ -38,7 +70,9 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
     const fields: Record<string, string> = {};
     for (const issue of parsed.error.issues) {
       const key = String(issue.path[0] ?? 'form');
-      fields[key] ??= issue.message;
+      // Our own messages are written for people; the validator's built-in ones (missing or wrong type)
+      // describe internals, so they get a plain sentence instead.
+      fields[key] ??= issue.code === 'invalid_type' ? 'Please fill this in.' : issue.message;
     }
     return json({ ok: false, error: 'validation', fields }, 400);
   }
@@ -148,4 +182,29 @@ async function sendLeadEmails(id: number, lead: Parameters<typeof ackEmail>[0], 
     console.error(`[leads] lead #${id} saved, message problems:`, errors);
     await env.DB.prepare('UPDATE leads SET email_error = ? WHERE id = ?').bind(errors.join(' | ').slice(0, 2000), id).run();
   }
+}
+
+/** Reads the body as text, giving up (null) once it passes `limit` bytes. */
+async function readLimited(request: Request, limit: number): Promise<string | null> {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    all.set(c, at);
+    at += c.byteLength;
+  }
+  return new TextDecoder('utf-8', { fatal: true }).decode(all);
 }

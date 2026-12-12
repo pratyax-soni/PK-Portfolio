@@ -63,6 +63,8 @@ async function a11y() {
       for (const theme of ['light', 'dark']) {
         for (const view of views) {
           const page = await browser.newPage();
+          // The site's CSP (rightly) blocks injected inline scripts; let the audit inject axe anyway.
+          await page.setBypassCSP(true);
           await page.setViewport({ ...view, deviceScaleFactor: 1 });
           await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
           await page.evaluateOnNewDocument((t) => localStorage.setItem('theme', t), theme);
