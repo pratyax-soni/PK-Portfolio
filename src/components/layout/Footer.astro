@@ -1,12 +1,14 @@
 ---
-import { nav, site } from '../../config/site';
+import { contact, nav, site, telUrl, whatsappUrl } from '../../config/site';
 import Logo from '../brand/Logo.astro';
 
 const year = new Date().getFullYear();
+const wa = whatsappUrl();
+const tel = telUrl();
 ---
 
 <footer class="container-site mt-auto">
-  <div class="grid gap-10 border-t border-hairline py-12 md:grid-cols-[2fr_1fr] md:py-16">
+  <div class="grid gap-10 border-t border-hairline py-12 md:grid-cols-[2fr_1fr_1fr] md:py-16">
     <div class="max-w-[34ch]">
       <a href="/" class="no-underline" aria-label="PK Solutions, home">
         <Logo size={40} />
@@ -30,6 +32,23 @@ const year = new Date().getFullYear();
         ))}
       </ol>
     </nav>
+
+    <div>
+      <h2 class="font-sans text-step--1 font-semibold text-muted">Get in touch</h2>
+      <ul class="mt-4 grid gap-3" role="list">
+        <li><a href="/contact" class="link-draw">Send a message</a></li>
+        {contact.calLink && <li><a href="/contact#book" class="link-draw">Book a call</a></li>}
+        {contact.email && <li><a href={`mailto:${contact.email}`} class="link-draw">{contact.email}</a></li>}
+        {wa && (
+          <li>
+            <a href={wa} class="link-draw" rel="noopener" target="_blank">
+              WhatsApp<span class="sr-only"> (opens WhatsApp)</span>
+            </a>
+          </li>
+        )}
+        {tel && <li><a href={tel} class="link-draw">{contact.phone}</a></li>}
+      </ul>
+    </div>
   </div>
 
   <p class="border-t border-hairline py-6 text-step--1 text-muted">

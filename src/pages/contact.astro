@@ -4,17 +4,13 @@ import Eyebrow from '../components/ui/Eyebrow.astro';
 import LeadForm from '../components/contact/LeadForm.astro';
 import BookCall from '../components/contact/BookCall.astro';
 import { contact, telUrl, whatsappUrl } from '../config/site';
+import { nextSteps } from '../config/studio';
 
 const wa = whatsappUrl();
 const tel = telUrl();
 const email = contact.email;
 const hasDirect = Boolean(wa || tel || email);
 
-const next = [
-  ['We read it', 'One of us reads your message. Not a bot, not a sales team.'],
-  ['We reply', 'By email, with any questions and a few times for a short call.'],
-  ['You get a plan', 'After the call, a written plan and price, so you can decide calmly.'],
-];
 ---
 
 <BaseLayout
@@ -29,7 +25,8 @@ const next = [
     </p>
   </header>
 
-  <div class="container-site grid gap-16 border-t border-hairline pt-[clamp(2.5rem,5vw,4rem)] pb-[var(--section-pad)] lg:grid-cols-12 lg:gap-10">
+  <div class="container-site pb-[var(--section-pad)]">
+  <div class="grid gap-16 border-t border-hairline pt-[clamp(2.5rem,5vw,4rem)] lg:grid-cols-12 lg:gap-10">
     <section aria-labelledby="form-title" class="lg:col-span-7">
       <h2 id="form-title" class="mb-8 text-step-3">Send a message</h2>
       <LeadForm />
@@ -70,7 +67,7 @@ const next = [
         <h2 id="next-title" class="text-step-3">What happens next</h2>
         <ol class="mt-6 grid gap-6" role="list">
           {
-            next.map(([title, text], i) => (
+            nextSteps.map(({ title, text }, i) => (
               <li class="grid grid-cols-[2.5rem_1fr] gap-x-2 border-t border-hairline pt-4">
                 <span class="tabular-nums text-step--1 text-muted">{String(i + 1).padStart(2, '0')}</span>
                 <div>
@@ -83,5 +80,6 @@ const next = [
         </ol>
       </section>
     </aside>
+  </div>
   </div>
 </BaseLayout>

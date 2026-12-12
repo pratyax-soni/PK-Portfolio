@@ -8,6 +8,7 @@ import Section from '../../components/ui/Section.astro';
 import Faq from '../../components/ui/Faq.astro';
 import HowItWorks from '../../components/home/HowItWorks.astro';
 import FinalCta from '../../components/home/FinalCta.astro';
+import { contactHref } from '../../config/site';
 
 export async function getStaticPaths() {
   const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
@@ -41,8 +42,16 @@ const { Content } = await render(service);
           <Eyebrow number={number}>{data.title}</Eyebrow>
           <h1 class="mt-6 max-w-[17ch] text-step-6">{data.headline}</h1>
         </div>
-        <div class="prose-pk text-step-1 text-muted lg:col-span-5 lg:col-start-8">
-          <Content />
+        <div class="lg:col-span-5 lg:col-start-8">
+          <div class="prose-pk text-step-1 text-muted">
+            <Content />
+          </div>
+          <a
+            href={contactHref(Astro.url.pathname)}
+            class="intro-cta mt-8 inline-flex items-baseline gap-2 text-step-1 text-ink"
+          >
+            <span class="intro-u">Talk to us about {data.title.toLowerCase()}</span> <span aria-hidden="true" class="intro-arrow">→</span>
+          </a>
         </div>
       </div>
     </header>
@@ -74,7 +83,7 @@ const { Content } = await render(service);
             {data.included.map((item, i) => (
               <li class="border-t border-hairline pt-5" data-reveal>
                 <span class="text-step--1 text-muted tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                <p class="mt-2">{item}</p>
+                <p class="mt-2 text-step-0">{item}</p>
               </li>
             ))}
           </ol>
@@ -109,3 +118,23 @@ const { Content } = await render(service);
 
   <FinalCta />
 </BaseLayout>
+
+<style>
+  .intro-u {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+  .intro-arrow {
+    color: var(--accent);
+    transition: transform 0.3s ease;
+  }
+  .intro-cta:hover .intro-arrow {
+    transform: translateX(0.25em);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .intro-arrow {
+      transition: none;
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 ---
 /**
- * Sticky contact bar on small screens: WhatsApp, call, book. Links without a real value are left out.
+ * Sticky contact bar on phones and tablets (below 1024px, where the header has no button): WhatsApp, call, book. Links without a real value are left out.
  * Not shown on /contact (the page is already the contact form).
  */
 import { contactHref, telUrl, whatsappUrl } from '../../config/site';
@@ -17,7 +17,7 @@ const actions = [
 
 {
   !onContact && (
-    <nav aria-label="Quick contact" class="mobile-actions md:hidden">
+    <nav aria-label="Quick contact" class="mobile-actions lg:hidden">
       <ul role="list" class="flex gap-2">
         {actions.map((a) => (
           <li class="flex-1">
@@ -64,7 +64,7 @@ const actions = [
     border-color: var(--primary);
   }
   /* Keep the footer clear of the bar. */
-  @media (max-width: 47.99rem) {
+  @media (max-width: 63.99rem) {
     :global(body:has(.mobile-actions)) {
       padding-bottom: calc(4rem + env(safe-area-inset-bottom));
     }

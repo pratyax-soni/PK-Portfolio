@@ -15,6 +15,8 @@
  *
  * Lines are broken by hand for the type; _underscores_ mark the one italic accent word.
  */
+import { contactHref } from '../../config/site';
+
 const HEADLINES = {
   A: ['Software that', 'removes the _boring_', 'part of your business.'],
   B: ['Your business runs on', '_busywork._ We write the', 'software that does it.'],
@@ -29,7 +31,7 @@ const lines = HEADLINES[CHOSEN].map((line) =>
 ---
 
 <section class="hero container-site" aria-labelledby="hero-title">
-  <h1 id="hero-title" class="hero-title text-step-6">
+  <h1 id="hero-title" class="hero-title">
     {lines.map((segments, i) => (
       <span class="hero-line" style={`--i:${i}`}>
         <span>{segments.map((s) => (s.em ? <em>{s.text}</em> : s.text))}</span>
@@ -47,8 +49,8 @@ const lines = HEADLINES[CHOSEN].map((line) =>
       role="list"
     >
       <li>
-        <a href="/contact#book" class="hero-link link-draw text-ink">
-          Book a call{' '}
+        <a href={contactHref("/")} class="hero-link hero-link-primary text-ink">
+          <span class="hero-u">Book a call</span>{' '}
           <span aria-hidden="true" class="hero-arrow">
             →
           </span>
@@ -74,6 +76,8 @@ const lines = HEADLINES[CHOSEN].map((line) =>
   }
 
   .hero-title {
+    /* Oversized: a step above the type scale's top, for the hero only. */
+    font-size: clamp(2.5rem, 1.25rem + 6.9vw, 9rem);
     max-width: 15ch;
     line-height: 1.04;
     letter-spacing: -0.02em;
@@ -115,6 +119,14 @@ const lines = HEADLINES[CHOSEN].map((line) =>
     align-items: baseline;
     gap: 0.4em;
     padding-block: 0.25rem;
+  }
+  .hero-link-primary .hero-u {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+  .hero-link-primary .hero-arrow {
+    color: var(--accent);
   }
   .hero-arrow {
     display: inline-block;

@@ -1,5 +1,5 @@
 ---
-import { nav } from '../../config/site';
+import { contactHref, nav } from '../../config/site';
 import ThemeToggle from '../ThemeToggle.tsx';
 import Logo from '../brand/Logo.astro';
 
@@ -7,7 +7,7 @@ const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
-<header class="container-site grid grid-cols-[1fr_auto] items-center gap-x-8 gap-y-5 pt-6 pb-4 md:grid-cols-[1fr_auto_auto] md:pt-8">
+<header class="container-site grid grid-cols-[1fr_auto] items-center gap-x-8 gap-y-5 pt-6 pb-4 md:grid-cols-[1fr_auto_auto] lg:grid-cols-[1fr_auto_auto_auto] md:pt-8">
   <a href="/" class="justify-self-start no-underline" aria-label="PK Solutions, home">
     <Logo size={30} />
   </a>
@@ -31,10 +31,48 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     </ol>
   </nav>
 
-  <div class="col-start-2 row-start-1 justify-self-end md:col-start-3">
+  <!-- Below 1024px the sticky bar at the bottom carries this action instead. -->
+  <a
+    href={contactHref(path)}
+    class="header-cta hidden lg:col-start-3 lg:row-start-1 lg:inline-flex"
+    aria-current={path.replace(/\/$/, '') === '/contact' ? 'page' : undefined}
+  >
+    Book a call <span aria-hidden="true">→</span>
+  </a>
+
+  <div class="col-start-2 row-start-1 justify-self-end md:col-start-3 lg:col-start-4">
     <ThemeToggle client:idle />
   </div>
 </header>
+
+<style>
+  .header-cta {
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.5rem;
+    padding: 0.4rem 1rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--on-primary);
+    background: var(--primary);
+    border-radius: 999px;
+    transition: opacity 0.2s ease;
+  }
+  .header-cta:hover {
+    opacity: 0.86;
+  }
+  .header-cta span {
+    transition: transform 0.3s ease;
+  }
+  .header-cta:hover span {
+    transform: translateX(0.2em);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .header-cta span {
+      transition: none;
+    }
+  }
+</style>
 
 <style is:global>
   .theme-toggle {

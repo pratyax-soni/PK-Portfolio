@@ -1,5 +1,6 @@
 ---
 import { contact, contactHref, telUrl, whatsappUrl } from '../../config/site';
+import { nextSteps } from '../../config/studio';
 
 const bookHref = contactHref(Astro.url.pathname);
 const wa = whatsappUrl();
@@ -7,7 +8,8 @@ const tel = telUrl();
 ---
 
 <section aria-labelledby="cta-title" class="container-site pb-[var(--gutter)]">
-  <div class="cta rounded-[var(--radius-card)] px-[var(--gutter)] py-[var(--section-pad)]" data-reveal>
+  <div class="cta grid gap-16 rounded-[var(--radius-card)] px-[var(--gutter)] py-[var(--section-pad)] lg:grid-cols-12 lg:gap-10" data-reveal>
+    <div class="lg:col-span-7">
     <h2 id="cta-title" class="max-w-[16ch] text-step-6">
       Tell us what's slowing your business down.
     </h2>
@@ -36,6 +38,22 @@ const tel = telUrl();
         </li>
       )}
     </ul>
+    </div>
+
+    <div class="lg:col-span-4 lg:col-start-9 lg:self-end">
+      <h3 class="cta-muted font-sans text-step--1 font-semibold uppercase tracking-[0.08em]">What happens next</h3>
+      <ol class="mt-6 grid gap-6" role="list">
+        {nextSteps.map((step, i) => (
+          <li class="cta-rule grid grid-cols-[2.25rem_1fr] border-t pt-4">
+            <span class="cta-muted tabular-nums text-step--1">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <p class="font-semibold">{step.title}</p>
+              <p class="cta-muted mt-1 text-step--1">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   </div>
 </section>
 
@@ -47,6 +65,9 @@ const tel = telUrl();
   }
   .cta-muted {
     opacity: 0.78;
+  }
+  .cta-rule {
+    border-color: color-mix(in srgb, var(--on-primary) 22%, transparent);
   }
   .cta-link {
     color: var(--on-primary);

@@ -3,6 +3,13 @@
  * Leave team fields empty until they are real: empty entries are not shown.
  */
 
+/** What happens after someone gets in touch. Used on /contact and in the closing band. */
+export const nextSteps: { title: string; text: string }[] = [
+  { title: 'We read it', text: 'One of us reads your message. Not a bot, not a sales team.' },
+  { title: 'We reply', text: 'By email, with any questions and a few times for a short call.' },
+  { title: 'You get a plan', text: 'After the call, a written plan and price, so you can decide calmly.' },
+];
+
 export type Principle = { title: string; text: string };
 
 /** The first three appear on the home page; all of them on About. */
