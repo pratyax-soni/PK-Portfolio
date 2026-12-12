@@ -23,7 +23,8 @@ const siteKey =
       Fields marked <span aria-hidden="true">*</span><span class="sr-only">required</span> are required.
     </p>
 
-    <div role="alert" class="form-alert" data-form-alert hidden></div>
+    <!-- A lasting copy of the last problem; the top-left notification announces it (role="alert" there). -->
+    <div class="form-alert" data-form-alert hidden></div>
 
     <div class="grid gap-7 sm:grid-cols-2">
       <div class="field">
@@ -77,7 +78,8 @@ const siteKey =
 
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       <button type="submit" class="submit" data-submit>
-        <span data-submit-label>Send message</span> <span aria-hidden="true">→</span>
+        <span class="spinner" aria-hidden="true"></span>
+        <span data-submit-label>Send message</span> <span class="arrow" aria-hidden="true">→</span>
       </button>
       <p class="text-step--1 text-muted">We reply by email, usually within one working day.</p>
     </div>
@@ -186,12 +188,39 @@ const siteKey =
     opacity: 0.88;
   }
   .submit[aria-disabled='true'] {
-    opacity: 0.6;
+    opacity: 0.75;
     cursor: progress;
+  }
+  /* Spinner replaces the arrow while sending. */
+  .spinner {
+    display: none;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 999px;
+  }
+  .submit[aria-disabled='true'] .spinner {
+    display: inline-block;
+  }
+  .submit[aria-disabled='true'] .arrow {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .submit[aria-disabled='true'] .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 </style>
 
 <script>
+  import { showToast } from '../../scripts/toast';
+
   type LeadResponse =
     | { ok: true }
     | { ok: false; error: 'validation'; fields: Record<string, string> }
@@ -281,9 +310,11 @@ const siteKey =
       alertBox.hidden = true;
       alertBox.textContent = '';
     };
+    /** Shows the problem as a top-left notification with a timer, and keeps a copy above the form. */
     const showAlert = (text: string) => {
       alertBox.textContent = text;
       alertBox.hidden = false;
+      showToast(text, { kind: 'error' });
     };
     const setBusy = (on: boolean, label = 'Send message') => {
       busy = on;
@@ -346,6 +377,7 @@ const siteKey =
           form.hidden = true;
           success.hidden = false;
           success.querySelector<HTMLElement>('[data-success-title]')?.focus();
+          showToast('Message sent. We will reply by email, usually within one working day.', { kind: 'success' });
           window.dispatchEvent(new CustomEvent('pk:lead-submitted', { detail: { service: data.service } }));
           return;
         }
