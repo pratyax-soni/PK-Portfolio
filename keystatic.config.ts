@@ -58,6 +58,10 @@ export default config({
         }),
         publishedAt: fields.date({ label: 'Published on', defaultValue: { kind: 'today' }, validation: { isRequired: true } }),
         updatedAt: fields.date({ label: 'Last updated (optional)' }),
+        author: fields.text({
+          label: 'Written by (optional)',
+          description: 'The founder who wrote it, exactly as their name appears in Studio settings → Team. Empty shows "PK Solutions".',
+        }),
         tags: fields.array(fields.text({ label: 'Tag', validation: { isRequired: true } }), {
           label: 'Tags',
           description: 'Short, lowercase, e.g. "automation". Each tag gets its own page.',

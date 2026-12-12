@@ -49,7 +49,7 @@ export const readingMinutes = (markdown = '') =>
 export const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export const SERVICE_LABELS: Record<string, string> = {
-  'web-apps': 'Web apps',
+  'web-apps': 'Custom software',
   'mobile-apps': 'Mobile apps',
   automation: 'Business automation',
   'freelance-dev': 'Contract development',

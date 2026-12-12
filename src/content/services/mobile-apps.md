@@ -1,7 +1,7 @@
 ---
 title: Mobile apps
 seoTitle: Android and iPhone app development in India
-order: 2
+order: 3
 outcome: An app your customers keep on their phone, for ordering, booking or tracking, on Android and iPhone.
 summary: Android and iPhone apps for small businesses and startups, built from one codebase by a two-person studio in India.
 headline: An app your customers actually keep on their phone.

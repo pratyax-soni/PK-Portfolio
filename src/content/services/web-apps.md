@@ -1,5 +1,5 @@
 ---
-title: Web apps
+title: Custom software and web apps
 seoTitle: Custom web app development in India
 order: 1
 outcome: One tool in the browser for your customers and staff, instead of a pile of spreadsheets.

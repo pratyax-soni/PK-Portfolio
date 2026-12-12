@@ -28,7 +28,7 @@ export const GET: APIRoute = async ({ site: base }) => {
     ...posts.map((p) => `- [${p.data.title}](${url(`/blog/${p.id}`)}): ${p.data.description}`),
     '',
     '## Contact',
-    `- [Contact form and booking](${url('/contact')})`,
+    `- [Contact form](${url('/contact')})`,
     ...(contact.email ? [`- Email: ${contact.email}`] : []),
     '',
     '## Optional',

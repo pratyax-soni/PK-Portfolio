@@ -1,7 +1,7 @@
 ---
 title: Business automation
 seoTitle: Business automation for small businesses in India
-order: 3
+order: 2
 outcome: Invoices, follow-ups, reports and data entry done by software, on time, without anyone copying and pasting.
 summary: Business automation for small businesses in India and worldwide. We connect your tools and take repetitive work off your team's hands.
 headline: Let software do the work nobody wants to do.

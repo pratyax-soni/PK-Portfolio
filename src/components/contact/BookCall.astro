@@ -2,15 +2,18 @@
 /**
  * "Book a call". Cal.com loads only when the visitor clicks: no third-party code before interaction.
  * The booking page is shown in an iframe (Cal.com's embed mode), so no Cal.com script runs on our page.
- * With no Cal.com link yet, it says so plainly and points to the form.
+ * With no Cal.com link it becomes "Request a free call": the visitor asks by WhatsApp or through the form,
+ * and we reply with times. It never promises online booking that isn't there.
  */
-import { contact } from '../../config/site';
+import { contact, whatsappUrl } from '../../config/site';
+
+const waCall = whatsappUrl('Hi PK Solutions, I would like a free call about a project.');
 
 const calUrl = contact.calLink ? `https://cal.com/${contact.calLink.replace(/^\/+/, '')}` : '';
 ---
 
 <section id="book" aria-labelledby="book-title" class="scroll-mt-24">
-  <h2 id="book-title" class="text-step-3">Book a call</h2>
+  <h2 id="book-title" class="text-step-3">{calUrl ? 'Book a free call' : 'Request a free call'}</h2>
   {
     calUrl ? (
       <div data-cal data-cal-url={calUrl}>
@@ -30,9 +33,18 @@ const calUrl = contact.calLink ? `https://cal.com/${contact.calLink.replace(/^\/
         <div class="cal-frame mt-6" data-cal-frame hidden />
       </div>
     ) : (
-      <p class="mt-4 max-w-[44ch] text-step-0 text-muted">
-        Online booking opens soon. Until then, send the form and we'll reply with a few times that suit you.
-      </p>
+      <div>
+        <p class="mt-4 max-w-[44ch] text-step-0 text-muted">
+          A free 30-minute call with one of the two people who would build your software. Ask on WhatsApp or send the
+          form, and we'll reply with a few times that suit you.
+        </p>
+        {waCall && (
+          <a href={waCall} class="cal-btn mt-6" rel="noopener" target="_blank">
+            Request a call on WhatsApp <span aria-hidden="true">→</span>
+            <span class="sr-only">(opens WhatsApp)</span>
+          </a>
+        )}
+      </div>
     )
   }
 </section>

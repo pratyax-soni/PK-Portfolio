@@ -5,6 +5,7 @@ import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
 import FinalCta from '../../components/home/FinalCta.astro';
 import { cleanPath, site } from '../../config/site';
 import { ldJson, orgId } from '../../lib/schema';
+import { team } from '../../config/studio';
 import { dateFormat, publishedPosts, readingMinutes, tagSlug, type Post } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -25,6 +26,10 @@ const { data } = post;
 const { Content } = await render(post);
 const url = new URL(cleanPath(Astro.url.pathname), Astro.site).href;
 
+// Byline: a founder only if the post names one who is listed in Studio settings; otherwise the studio.
+const writer = data.author ? team.find((m) => m.name.trim() && m.name.trim() === data.author?.trim()) : undefined;
+const byline = writer?.name ?? site.name;
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -36,7 +41,9 @@ const jsonLd = {
   url,
   inLanguage: 'en-IN',
   keywords: data.tags.join(', '),
-  author: { '@type': 'Organization', '@id': orgId(Astro.site), name: site.name, url: new URL('/', Astro.site).href },
+  author: writer
+    ? { '@type': 'Person', name: writer.name, ...(writer.linkedin ? { sameAs: [writer.linkedin] } : {}) }
+    : { '@type': 'Organization', '@id': orgId(Astro.site), name: site.name, url: new URL('/', Astro.site).href },
   publisher: {
     '@type': 'Organization',
     '@id': orgId(Astro.site),
@@ -63,6 +70,8 @@ const jsonLd = {
       <div class="mt-[clamp(2.5rem,6vw,5rem)] grid lg:grid-cols-12">
         <div class="lg:col-span-8 lg:col-start-3">
           <p class="text-step--1 text-muted">
+            By <span class="text-ink">{byline}</span>
+            <span aria-hidden="true"> · </span>
             <time datetime={data.publishedAt.toISOString()}>{dateFormat.format(data.publishedAt)}</time>
             <span aria-hidden="true"> · </span>
             {readingMinutes(post.body)} min read

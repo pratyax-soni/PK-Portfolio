@@ -56,6 +56,8 @@ const posts = defineCollection({
     description: z.string(),
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().nullish(),
+    /** The founder who wrote it (a name from Studio settings → Team). Empty: the byline is the studio. */
+    author: z.string().nullish(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),
