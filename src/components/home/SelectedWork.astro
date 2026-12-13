@@ -104,8 +104,6 @@ const stack = [
     .tile:nth-child(3) {
       grid-column: span 3;
     }
-    border: 1px solid transparent;
-    box-shadow: var(--glass-shine);
   }
   .tile {
     position: relative;
@@ -113,15 +111,13 @@ const stack = [
     flex-direction: column;
     overflow: hidden;
     border-radius: var(--radius-panel);
-    background: var(--surface);
-    border: 1px solid var(--hairline);
-    transition:
-      transform var(--dur-card) var(--ease),
-      border-color var(--dur-card) var(--ease);
+    border: 1px solid transparent;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shine);
+    transition: box-shadow var(--dur-card) var(--ease);
   }
   .tile:hover {
-    transform: translateY(-4px);
-    border-color: var(--hairline-strong);
+    box-shadow: var(--glass-shine), var(--glass-drop);
   }
   .tile-text {
     padding: clamp(1.4rem, 2.5vw, 2rem);

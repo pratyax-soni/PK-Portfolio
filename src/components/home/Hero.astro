@@ -135,13 +135,20 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
     aspect-ratio: 4 / 3;
     align-self: end;
   }
+  /* The note floats over the screenshots below it and blurs them: the page's clearest piece of liquid glass. */
   .c-note {
     grid-column: 2 / span 2;
     grid-row: 1;
+    z-index: 2;
+    align-self: end;
+    margin-bottom: -4.5rem;
     padding: clamp(0.9rem, 1.6vw, 1.4rem);
     display: grid;
     align-content: start;
     gap: 0.4rem;
+    box-shadow: var(--glass-shine), var(--glass-drop);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
   }
   .c-main {
     grid-column: 1 / span 2;
@@ -215,6 +222,8 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
     .c-note {
       grid-column: 1;
       grid-row: 1;
+      align-self: start;
+      margin: 2.5rem -3.5rem 0 0;
     }
     .c-phone {
       grid-column: 2;

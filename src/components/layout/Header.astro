@@ -110,28 +110,28 @@ const startHref = contactHref(path);
 </script>
 
 <style>
+  /* Liquid glass: the bar is a floating pill that blurs whatever scrolls behind it. The header itself is clear. */
   .site-header {
     position: sticky;
     top: 0;
     z-index: 30;
-    border-bottom: 1px solid transparent;
-    transition:
-      background-color var(--dur-card) var(--ease),
-      border-color var(--dur-card) var(--ease);
-  }
-  .site-header[data-scrolled],
-  .site-header[data-open] {
-    background: var(--glass);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border-bottom-color: var(--glass-rim-bottom);
-    box-shadow: var(--glass-shine);
+    padding-top: 0.6rem;
   }
   .bar {
     display: flex;
     align-items: center;
     gap: 1.25rem;
-    height: var(--header-h);
+    width: calc(100% - 1.5rem);
+    max-width: calc(var(--max-width) - 1rem);
+    height: calc(var(--header-h) - 1rem);
+    margin-inline: auto;
+    padding-inline: 1.1rem 0.45rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shine), var(--glass-drop);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
   }
 
   .nav-link {
@@ -185,10 +185,6 @@ const startHref = contactHref(path);
     .mobile-panel {
       display: none !important;
     }
-    border: 1px solid transparent;
-    box-shadow: var(--glass-shine);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
   }
 
   .menu-btn {
@@ -228,11 +224,16 @@ const startHref = contactHref(path);
 
   .mobile-panel {
     position: absolute;
-    inset: 100% 0 auto 0;
-    height: calc(100dvh - var(--header-h));
+    inset: calc(100% + 0.5rem) 0.75rem auto 0.75rem;
+    max-height: calc(100dvh - var(--header-h) - 1.5rem);
     overflow-y: auto;
-    background: var(--bg);
-    border-top: 1px solid var(--hairline);
+    padding-block: 0.5rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-panel);
+    background: var(--glass-bg-strong);
+    box-shadow: var(--glass-shine), var(--glass-drop);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     opacity: 0;
     visibility: hidden;
     transform: translateY(-0.5rem);

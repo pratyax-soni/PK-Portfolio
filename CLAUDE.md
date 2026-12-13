@@ -40,7 +40,7 @@ Tokens live in `src/styles/tokens.css`: light default (bg #FAFAF9, ink #0B0D10, 
 Inter 400/500 body (@fontsource). Theme toggle light/dark/system, light by default, inline script (no flash).
 Liquid glass (founder-approved, Dec 2026): every card, panel, outline button and frame uses the glass tokens in
 tokens.css (`--glass-bg`, `--glass-bg-strong`, `.glass` / `.glass-strong` / `.glass-float` in global.css) over soft,
-still colour washes (`--washes`). Real `backdrop-filter` blur only on floating parts (header, phone bar, menu, toasts,
+still colour washes (`--washes`). Real `backdrop-filter` blur only on floating parts (header pill, phone pill, menu, toasts, hero note card,
 Globe panel on desktop); never on long lists of cards, never over the Globe canvas on touch screens. Text panels and
 inputs use the strong glass. Check contrast by hand on glass (axe can't see through it): 4.5:1 worst case, washes
 included. `prefers-reduced-transparency` falls back to solid surfaces.

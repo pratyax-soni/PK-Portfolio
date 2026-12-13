@@ -30,15 +30,18 @@
   /* Liquid glass. --glass is the see-through fill; --glass-strong is for panels full of text and for inputs.
      The rim is a 1px gradient border, light at the top like an edge catching light. Real blur
      (--glass-blur) is used only on parts that float over content: header, phone bar, menu, toasts. */
-  --glass: rgb(32 37 46 / 0.55);
+  --glass: rgb(32 37 46 / 0.42);
   --glass-strong: rgb(18 21 26 / 0.9);
-  --glass-rim-top: rgb(255 255 255 / 0.2);
-  --glass-rim-bottom: rgb(255 255 255 / 0.04);
-  --glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.07);
-  --glass-blur: blur(20px) saturate(160%);
+  --glass-rim-top: rgb(255 255 255 / 0.34);
+  --glass-rim-bottom: rgb(255 255 255 / 0.06);
+  /* Specular edge on top, a faint glow pooling at the bottom: what makes glass read as glass. */
+  --glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -18px 28px -22px rgb(120 149 255 / 0.35);
+  --glass-drop: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  --glass-blur: blur(22px) saturate(180%);
   /* Soft, still colour washes behind the page, so the glass has something to show through. */
-  --wash-1: rgb(120 149 255 / 0.16);
-  --wash-2: rgb(249 115 22 / 0.07);
+  --wash-1: rgb(120 149 255 / 0.26);
+  --wash-2: rgb(249 115 22 / 0.12);
+  --wash-3: rgb(45 212 191 / 0.1);
   color-scheme: dark;
 
   /* Legacy names from earlier designs, mapped onto the neutral palette so older markup still reads. */
@@ -91,13 +94,16 @@
   --shadow-soft: 0 1px 2px rgb(11 13 16 / 0.04);
   --shadow-lift: 0 24px 48px -28px rgb(11 13 16 / 0.25);
   --shot-shadow: 0 40px 80px -48px rgb(11 13 16 / 0.35);
-  --glass: rgb(255 255 255 / 0.58);
+  --glass: rgb(255 255 255 / 0.42);
   --glass-strong: rgb(255 255 255 / 0.86);
-  --glass-rim-top: rgb(255 255 255 / 0.95);
-  --glass-rim-bottom: rgb(11 13 16 / 0.11);
-  --glass-shine: inset 0 1px 1px rgb(255 255 255 / 0.85), 0 1px 2px rgb(11 13 16 / 0.04);
-  --wash-1: rgb(53 80 204 / 0.11);
-  --wash-2: rgb(249 115 22 / 0.07);
+  --glass-rim-top: rgb(255 255 255 / 1);
+  --glass-rim-bottom: rgb(11 13 16 / 0.12);
+  --glass-shine: inset 0 1px 1px rgb(255 255 255 / 1), inset 0 -18px 28px -20px rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(11 13 16 / 0.05);
+  --glass-drop: 0 18px 40px -20px rgb(11 13 16 / 0.28);
+  --wash-1: rgb(53 80 204 / 0.19);
+  --wash-2: rgb(249 115 22 / 0.18);
+  --wash-3: rgb(20 184 166 / 0.14);
   color-scheme: light;
 }
 
@@ -109,9 +115,10 @@
     linear-gradient(170deg, var(--glass-rim-top), var(--glass-rim-bottom)) border-box;
   --glass-bg-strong: linear-gradient(var(--glass-strong), var(--glass-strong)) padding-box,
     linear-gradient(170deg, var(--glass-rim-top), var(--glass-rim-bottom)) border-box;
-  --washes: radial-gradient(60rem 40rem at 85% -10%, var(--wash-1), transparent 70%),
-    radial-gradient(50rem 36rem at -10% 45%, var(--wash-2), transparent 70%),
-    radial-gradient(56rem 40rem at 100% 100%, var(--wash-1), transparent 70%);
+  --washes: radial-gradient(48rem 34rem at 88% 4%, var(--wash-1), transparent 70%),
+    radial-gradient(40rem 30rem at 4% 40%, var(--wash-2), transparent 70%),
+    radial-gradient(44rem 32rem at 70% 96%, var(--wash-3), transparent 70%),
+    radial-gradient(36rem 28rem at 8% 100%, var(--wash-1), transparent 70%);
 }
 
 @theme inline {
