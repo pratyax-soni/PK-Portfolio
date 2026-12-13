@@ -226,53 +226,45 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
     }
   }
 
+  /* Entrance: a short slide only. Nothing starts hidden or clipped, so the headline, text and screenshots are on
+     screen from the first frame (an opacity-0 or clipped start pushed LCP back by a second on phones). */
   @media (prefers-reduced-motion: no-preference) {
-    .line > span {
-      animation: rise var(--dur-text) var(--ease) backwards;
-      animation-delay: calc(60ms + var(--i) * 110ms);
-    }
     .meta,
+    .hero-title,
     .sub,
     .ctas {
-      animation: fade var(--dur-text) var(--ease) backwards;
+      animation: nudge var(--dur-text) var(--ease) backwards;
+    }
+    .hero-title {
+      animation-delay: 40ms;
     }
     .sub {
-      animation-delay: 260ms;
+      animation-delay: 90ms;
     }
     .ctas {
-      animation-delay: 340ms;
+      animation-delay: 140ms;
     }
     .card {
-      animation: fade-up var(--dur-section) var(--ease) backwards;
-    }
-    .c-peak {
-      animation-delay: 300ms;
+      animation: nudge-far var(--dur-section) var(--ease) backwards;
     }
     .c-note {
-      animation-delay: 380ms;
+      animation-delay: 60ms;
     }
     .c-main {
-      animation-delay: 460ms;
+      animation-delay: 120ms;
     }
     .c-phone {
-      animation-delay: 540ms;
+      animation-delay: 180ms;
     }
   }
-  @keyframes rise {
+  @keyframes nudge {
     from {
-      transform: translateY(105%);
+      transform: translateY(8px);
     }
   }
-  @keyframes fade {
+  @keyframes nudge-far {
     from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
-  @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(28px) scale(0.98);
+      transform: translateY(16px);
     }
   }
 </style>

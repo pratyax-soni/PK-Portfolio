@@ -42,8 +42,9 @@ Photo Graph reads a folder of photos and builds an index you can search and brow
 **Your photos are only ever read.** Photo Graph never moves, edits or deletes an original. Everything it learns
 is stored separately.
 
-**Private by design.** The app only listens on the computer it runs on, so other devices on the network can't
-open it. Indexing and browsing work offline, with telemetry switched off.
+**Private by design.** The app only listens on the computer it runs on. Viewing your photos from a phone on the
+same Wi-Fi is optional: it stays off until you set a password for it. Indexing and browsing work offline, with
+telemetry switched off.
 
 **Honest about its limits.** Every category and detection is labelled as a guess. The optional AI description
 feature runs a local model only while it's working, then shuts it down so the computer stays usable. We also

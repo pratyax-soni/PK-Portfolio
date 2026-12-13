@@ -5,7 +5,7 @@
 import { getCollection } from 'astro:content';
 import { allProjects, publishedPosts, tagsInUse } from './content';
 
-const STATIC_PAGES = ['/', '/services', '/about', '/contact', '/work', '/blog'];
+const STATIC_PAGES = ['/', '/services', '/about', '/contact', '/work', '/blog', '/privacy', '/terms'];
 
 export async function publicRoutes(): Promise<string[]> {
   const services = await getCollection('services');

@@ -1,0 +1,67 @@
+---
+/**
+ * Terms of use for the website only. Project terms (price, ownership, support) are agreed in writing per project
+ * and are deliberately not set here. Not legal advice; founders confirm it (TODO.md).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import { site } from '../config/site';
+
+const UPDATED = '13 December 2026';
+---
+
+<BaseLayout
+  title="Terms of use"
+  description="The terms for using the PK Solutions website. Work for clients is covered by a separate written agreement."
+>
+  <article class="container-site pt-[clamp(3rem,8vw,7rem)] pb-[var(--section-pad)]" aria-labelledby="terms-title">
+    <Eyebrow>Terms</Eyebrow>
+    <h1 id="terms-title" class="mt-6 max-w-[16ch] text-step-6">Terms of use</h1>
+    <p class="mt-6 text-step--1 text-muted">Last updated {UPDATED}</p>
+
+    <div class="prose-pk mt-12 max-w-[64ch]">
+      <p>These terms cover your use of this website. By using it, you agree to them.</p>
+
+      <h2>This site is information, not an offer</h2>
+      <p>
+        The pages describe the kind of work {site.name} does and how we usually work. They are not a quote or a
+        contract. Price, scope, timeline, ownership and support for a project are agreed with you in writing before
+        any work starts, and that written agreement is what applies to the project.
+      </p>
+
+      <h2>Our products and examples</h2>
+      <p>
+        The projects on this site are software we built ourselves. Where a project is marked “Concept”, it was built
+        by us to show how we work, not for a client. Screenshots use sample data. We don't name clients without
+        their written permission.
+      </p>
+
+      <h2>Articles</h2>
+      <p>
+        Blog posts share general experience. They are not professional, legal or financial advice for your
+        situation. Check before you act on them.
+      </p>
+
+      <h2>Using our content</h2>
+      <p>
+        The text, design, logo and screenshots on this site belong to {site.name}. You may link to any page and
+        quote short parts with a link back. Please ask before copying more.
+      </p>
+
+      <h2>Links to other sites</h2>
+      <p>Links to other sites, such as WhatsApp, are provided for convenience. We don't control those sites.</p>
+
+      <h2>Availability</h2>
+      <p>
+        We work to keep the site accurate and online, but it is provided as it is. We may change or remove pages at
+        any time.
+      </p>
+
+      <h2>Your details</h2>
+      <p>What happens to the details you send us is explained in the <a href="/privacy">privacy notice</a>.</p>
+
+      <h2>Changes</h2>
+      <p>If we change these terms, we will update this page and the date at the top.</p>
+    </div>
+  </article>
+</BaseLayout>

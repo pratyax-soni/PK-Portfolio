@@ -1,0 +1,98 @@
+---
+/**
+ * Privacy notice. Every statement here must match what the code does (src/pages/api/leads.ts, migrations/,
+ * src/middleware.ts). Change the code and this page together. Not legal advice; founders confirm it (TODO.md).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import { contact, site, whatsappUrl } from '../config/site';
+
+const UPDATED = '13 December 2026';
+const wa = whatsappUrl();
+---
+
+<BaseLayout
+  title="Privacy notice"
+  description="What PK Solutions collects when you contact us, why, who processes it and how to ask us to delete it."
+>
+  <article class="container-site pt-[clamp(3rem,8vw,7rem)] pb-[var(--section-pad)]" aria-labelledby="privacy-title">
+    <Eyebrow>Privacy</Eyebrow>
+    <h1 id="privacy-title" class="mt-6 max-w-[16ch] text-step-6">What we keep and why</h1>
+    <p class="mt-6 text-step--1 text-muted">Last updated {UPDATED}</p>
+
+    <div class="prose-pk mt-12 max-w-[64ch]">
+      <p>
+        {site.name} is a two-person software studio based in India. This page explains what happens to your details
+        when you visit this site or send us a message. In short: we collect only what you type into the contact
+        form, we use it only to reply to you, and we don't sell it or use it for advertising.
+      </p>
+
+      <h2>When you send the contact form</h2>
+      <p>We save what you enter:</p>
+      <ul>
+        <li>your name and email address;</li>
+        <li>your phone number and business name, if you give them;</li>
+        <li>the kind of work you chose, and your message.</li>
+      </ul>
+      <p>Along with it we save:</p>
+      <ul>
+        <li>
+          a scrambled code made from your IP address. We can't turn it back into the address; it only lets us limit
+          how many messages one connection can send in an hour, to stop spam;
+        </li>
+        <li>your browser's name and version, to help us fix problems with the form;</li>
+        <li>the time you sent it, and whether our emails to you went out.</li>
+      </ul>
+      <p>
+        We use this to read your message, reply to you and, if we agree to work together, to plan the project. We
+        send you one automatic email to confirm we received your message. It does not repeat what you wrote.
+      </p>
+
+      <h2>Who else handles it</h2>
+      <ul>
+        <li>
+          <strong>Cloudflare</strong> hosts this site and the database your message is saved in. Its Turnstile check
+          runs when you use the form, to tell people from automated spam.
+        </li>
+        <li><strong>Brevo</strong> sends two emails: the alert to us and the confirmation to you.</li>
+      </ul>
+      <p>
+        Both process the data only to provide their service to us. Their own privacy policies explain how they
+        handle it. Your details may be processed on their servers outside India.
+      </p>
+
+      <h2>When you just visit</h2>
+      <p>
+        We don't use advertising or tracking cookies, and we don't run analytics that follow you across sites. If you
+        choose a light or dark theme, your browser remembers that choice on your own device; it is never sent to us.
+        Like any website host, Cloudflare processes your IP address to deliver the pages and protect the site from
+        attacks.
+      </p>
+      {
+        contact.calLink && (
+          <p>
+            If you book a call, the booking calendar is provided by Cal.com, and the details you enter there are
+            handled under Cal.com's privacy policy.
+          </p>
+        )
+      }
+
+      <h2>How long we keep it</h2>
+      <p>
+        We keep your message only as long as we need it to reply to you and, if we work together, for that project.
+        You can ask us to delete it at any time.
+      </p>
+
+      <h2>Your choices</h2>
+      <p>
+        You can ask us what we hold about you, ask us to correct it, or ask us to delete it. Send the request through
+        the <a href="/contact">contact form</a>{wa && <> or on <a href={wa} rel="noopener" target="_blank">WhatsApp</a></>}{
+          contact.email && <> or by email to <a href={`mailto:${contact.email}`}>{contact.email}</a></>
+        }. When we delete a message, we also delete our copy of the alert email.
+      </p>
+
+      <h2>Changes</h2>
+      <p>If we change how we handle your details, we will update this page and the date at the top.</p>
+    </div>
+  </article>
+</BaseLayout>

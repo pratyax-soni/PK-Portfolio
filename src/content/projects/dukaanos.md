@@ -67,9 +67,9 @@ it, not just the app's code.
 not claim to be GST-compliant software.
 
 ## Where it stands
-
-Catalogue, stock, suppliers, purchases, customers, billing, returns and the dashboard are built. Reports
-beyond the dashboard are next.
+Catalogue, stock, suppliers, purchases, customers, billing, returns, expenses and staff salaries are built,
+along with the dashboard and reports: the day's summary, profit (owner only), stock movement and items customers
+asked for that the shop didn't have, with spreadsheet downloads for sales, profit, expenses and dues.
 
 ## What this means for your project
 

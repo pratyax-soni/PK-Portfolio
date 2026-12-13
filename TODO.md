@@ -1,53 +1,51 @@
 # TODO — things only the founders can supply or confirm
 
-Nothing here is invented on the site: until a value is real, the site hides it or says less.
+Nothing on the site is invented: until a value is real, the site hides it or says less.
+Most of these are edited in `src/data/studio.json` (or Keystatic → Studio settings once the CMS is live).
 
-## Contact details (Keystatic → Studio settings, or `src/data/studio.json`)
-- [ ] Cal.com booking link (create a free Cal.com account and a "30-minute intro call" event)
-- [ ] WhatsApp number (international format, digits only)
-- [ ] Phone number
-- [ ] Email address for enquiries (also the Brevo sender; shown on /contact once set)
+## Before launch
+- [ ] **Founder profiles** (`team` in studio.json): a role and a two-line bio for Pratyaksh and Khyati, and a photo
+      each. Until then the home page and About show initials.
+- [ ] **Contact details** (`contact` in studio.json):
+  - [ ] a public enquiry email (shown on /contact, the footer and the privacy notice once set)
+  - [ ] a phone number (optional)
+  - [ ] a Cal.com link for "Book a call" (free account, "30-minute intro call" event). Until then the button goes
+        to /contact.
+- [ ] **Promises on the site — confirm each is true, or tell us the right wording:**
+  - [ ] the first call is free
+  - [ ] the price is agreed in writing before work starts, for every kind of work
+  - [ ] fixes and changes after launch (paid or free? for how long?) — see "Support terms" below
+  - [ ] "you own the code, accounts and data"; "screen designs you approve before we build"; NDA on request
+  - [ ] contract work billed "by the day, week or month"
+  - [ ] "we reply by email, usually within one working day"
+  - [ ] About: "we review each other's work before you see it" and "rates lower than the UK or US"
+- [ ] **Read the three project write-ups** (`/work`). Checked against the code on 13 Dec 2026: DukaanOS's progress
+      note and Photo Graph's phone-access sentence were updated. Confirm you're happy to show all three publicly.
+- [ ] **Read the three blog posts** (`/blog`).
+- [ ] **Privacy notice and terms** (`/privacy`, `/terms`): read both. Not legal advice. Decide how long enquiries
+      that don't become projects are kept (suggestion: 24 months) and we'll add it to the notice.
 
-Until these are filled in, "Book a call" goes to /contact and the WhatsApp and phone links stay hidden.
+## Credibility
+- [ ] **Support terms**: what happens after launch (bug-fix period, monthly maintenance, response times, price).
+      Once decided, we add a section to the service pages.
+- [ ] **Demo videos**: a 30–60 second screen recording of DukaanOS billing (offline then back online) and of
+      PeakCut making a clip. Record with sample data only. Keep them short and under ~5 MB, or host them on
+      YouTube (the site loads a YouTube player only when clicked; the CSP needs the host added).
+- [ ] **Links**: GitHub and LinkedIn for each founder, a LinkedIn company page if you make one, and PeakCut's
+      public repository URL once it's published.
+- [ ] **Resume PDFs** for the About page (optional).
+- [ ] **Real project screenshots** once client work can be shown, with the client's written permission.
 
-## Copy to confirm
-- [ ] **"A free call"** (home page, How it works and closing band): is the first call free?
-- [ ] **"You agree the price before we start"**: true for every type of work, including contract development?
-- [ ] **"Stay around for fixes and changes afterwards"**: is support after launch part of every project? Paid or free?
-- [ ] **Tools we build with** (Keystatic → Studio settings): TypeScript, React, Flutter, .NET, Python, PostgreSQL,
-      Astro, Cloudflare. I took these from your other projects on this computer. Remove anything you would not
-      want a client to hire you for; add anything missing.
+## Later
+- [ ] **Own domain** (the only paid step, ~₹800–1,200/year): then email from your own address with DKIM/DMARC
+      (fixes Brevo's "freemail" warning and spam-folder risk), Cloudflare WAF/Bot Fight Mode, and Cloudflare
+      Web Analytics (cookie-free; needs the beacon token from the dashboard). Steps: `docs/launch-checklist.md`.
+- [ ] **Push the code to GitHub**, then set up Keystatic's GitHub mode so content can be edited in the browser
+      (`docs/cms.md`).
 
-- [ ] **Service pages** (`src/content/services/*.md`): read all four. In particular confirm "you own the code,
-      accounts and data", "screen designs you approve before we build", NDA signing, and contract billing
-      "by the day, week or month".
-- [ ] **About page**: "we review each other's work before you see it" and "rates lower than the UK or US".
-- [ ] **Principles** (Keystatic → Studio settings): "Everything in writing" and "You own what we build".
-
-- [ ] **Contact page**: "we reply by email, usually within one working day" and "a free 30-minute video call"
-      (shown once the Cal.com link is set). Change the wording if either isn't true.
-
-## Lead emails (Phase 5, needed to finish the phase)
-- [ ] Brevo account with a verified sender address, and an API key (steps in `docs/lead-ops.md`)
-- [ ] The inbox that should receive new enquiries
-- [ ] Put both into `.dev.vars` (copy `.dev.vars.example`), send a test enquiry at /contact, and confirm both
-      emails arrived. Never paste the API key into chat or commit it.
-
-## About page (Keystatic → Studio settings → Team)
-Setting a name also adds you to search engines' structured data (schema.org Person) automatically.
-- [ ] Both founders: name, role, two-line bio. The "Who we are" section stays hidden until a name is set.
-
-## Work and blog (Phase 6), please read before launch
-- [ ] **Case studies** (`/work`): DukaanOS, PeakCut and Photo Graph, written from each project's README. Check every
-      sentence is true and that you're happy to show each project publicly. The DukaanOS pilot shop is not named;
-      add it in Keystatic only once the shop agrees in writing.
-- [ ] **PeakCut link**: add the public repository URL in Keystatic once it's published.
-- [ ] **Screenshots**: add a real cover image to each case study in Keystatic (until then a typographic tile shows).
-- [ ] **Blog posts** (`/blog`): read all three. They make no price promises; change anything that doesn't match how
-      you work.
-
-## Assets
-- [ ] Founder photos (About page, Phase 4)
-- [ ] Real project screenshots, once client work can be shown (Work, Phase 6)
-- [ ] Resume PDFs for the About page (Phase 4)
-- [ ] GitHub and LinkedIn profile URLs (About page, Phase 4)
+## Done
+- [x] WhatsApp number (919587012063)
+- [x] Brevo sender verified (yoyogoldy870@gmail.com), API key and Turnstile keys uploaded
+- [x] Live enquiry test on 13 Dec 2026: saved, both emails sent and received
+- [x] Home page capabilities match the four services
+- [x] Privacy notice and terms pages

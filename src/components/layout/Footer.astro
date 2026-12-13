@@ -51,7 +51,11 @@ const studioLinks = [...nav.filter((n) => n.href !== '/contact'), { label: 'Blog
   <div class="container-site">
     <div class="flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-hairline py-6 text-step--1 text-muted">
       <p>© {year} {site.name}</p>
-      <p>Based in India · Working worldwide</p>
+      <p class="flex flex-wrap gap-x-5">
+        <a href="/privacy" class="f-link">Privacy</a>
+        <a href="/terms" class="f-link">Terms</a>
+        <span>Based in India · Working worldwide</span>
+      </p>
     </div>
   </div>
 </footer>
