@@ -78,8 +78,11 @@ export const POST: APIRoute = async ({ request, clientAddress, locals, url }) =>
   }
   const lead = parsed.data;
 
-  // Honeypot filled: pretend success, store nothing.
-  if (lead.website) return json({ ok: true }, 200);
+  // Honeypot filled: pretend success, store nothing (only a count for the dashboard).
+  if (lead.website) {
+    await recordBlocked('honeypot');
+    return json({ ok: true }, 200);
+  }
 
   const services = await getCollection('services');
   const serviceLabel =
@@ -92,6 +95,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals, url }) =>
 
   // 3. Turnstile
   if (!(await verifyTurnstile(lead.turnstileToken, env.TURNSTILE_SECRET, ip))) {
+    await recordBlocked('captcha');
     return json(
       { ok: false, error: 'captcha', message: 'We could not verify that a person sent this. Please wait a moment and send it again, or message us on WhatsApp.' },
       400,
@@ -107,6 +111,7 @@ export const POST: APIRoute = async ({ request, clientAddress, locals, url }) =>
       .bind(ipHash, since)
       .first<{ n: number }>();
     if ((recent?.n ?? 0) >= RATE_LIMIT.max) {
+      await recordBlocked('rate_limit');
       return json(
         { ok: false, error: 'rate_limited', message: 'Too many messages from this connection. Please try again in an hour, or email us.' },
         429,
@@ -181,6 +186,15 @@ async function sendLeadEmails(id: number, lead: Parameters<typeof ackEmail>[0], 
   if (errors.length) {
     console.error(`[leads] lead #${id} saved, message problems:`, errors);
     await env.DB.prepare('UPDATE leads SET email_error = ? WHERE id = ?').bind(errors.join(' | ').slice(0, 2000), id).run();
+  }
+}
+
+/** Counts an enquiry that was stopped (shown on the owner dashboard). Never fails the request. */
+async function recordBlocked(reason: 'captcha' | 'rate_limit' | 'honeypot') {
+  try {
+    await env.DB.prepare('INSERT INTO blocked (reason) VALUES (?)').bind(reason).run();
+  } catch (err) {
+    console.error('[leads] could not record a blocked enquiry', err);
   }
 }
 

@@ -30,6 +30,8 @@ export default {
       TURNSTILE_SECRET: { type: 'secret' },
       /** Random string used to hash visitor IPs, so raw IPs are never stored. */
       IP_HASH_SALT: { type: 'secret' },
+      /** Password for the owner dashboard at /admin (set with `pnpm keys`). Unset = dashboard locked. */
+      ADMIN_PASSWORD: { type: 'secret' },
       /** Optional WhatsApp lead alert (Meta WhatsApp Cloud API). Leave unset to switch it off. */
       WHATSAPP_TOKEN: { type: 'secret' },
       WHATSAPP_PHONE_NUMBER_ID: { type: 'secret' },

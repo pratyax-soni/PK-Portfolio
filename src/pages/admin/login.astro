@@ -1,0 +1,78 @@
+---
+/** Owner sign-in for the dashboard. Rendered on request; never indexed; already signed in → /admin. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Eyebrow from '../../components/ui/Eyebrow.astro';
+import { SESSION_COOKIE, adminConfigured, isSignedIn } from '../../lib/admin';
+
+export const prerender = false;
+
+if (await isSignedIn(Astro.cookies.get(SESSION_COOKIE)?.value)) return Astro.redirect('/admin', 303);
+Astro.response.headers.set('cache-control', 'no-store');
+
+const configured = adminConfigured();
+const error = Astro.url.searchParams.get('e');
+const message = !configured
+  ? 'The dashboard password is not set yet. Add ADMIN_PASSWORD to keys.local.env (at least 10 characters) and run pnpm keys.'
+  : error === 'wait'
+    ? 'Too many wrong passwords from this connection. Wait 15 minutes and try again.'
+    : error === 'setup'
+      ? 'The dashboard password is not set up correctly. Run pnpm keys again.'
+      : error
+        ? 'That password is not right. Please try again.'
+        : '';
+---
+
+<BaseLayout title="Owner sign-in" description="Sign in to the PK Solutions dashboard." noindex admin>
+  <section class="container-site pt-[clamp(3rem,8vw,6rem)] pb-[var(--section-pad)]" aria-labelledby="login-title">
+    <div class="glass-strong mx-auto max-w-md rounded-[var(--radius-panel)] p-[clamp(1.5rem,4vw,2.5rem)]">
+      <Eyebrow>Owners only</Eyebrow>
+      <h1 id="login-title" class="mt-5 text-step-4">Dashboard sign-in</h1>
+      {
+        message && (
+          <p class="login-alert mt-6" role="alert">
+            {message}
+          </p>
+        )
+      }
+      <form method="post" action="/api/admin/login" class="mt-8 grid gap-5">
+        <div class="grid gap-2">
+          <label for="password" class="font-medium">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            maxlength="200"
+            disabled={!configured}
+            class="login-input"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary" disabled={!configured}>Sign in</button>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .login-input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 1rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--glass-strong);
+    border: 1px solid var(--muted);
+    border-radius: var(--radius-input);
+  }
+  .login-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .login-alert {
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-input) var(--radius-input) 0;
+    background: var(--glass-strong);
+  }
+</style>

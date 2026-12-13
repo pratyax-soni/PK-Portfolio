@@ -182,3 +182,8 @@ TODO.md (founder photos, project screenshots, resume PDF).
 - Home capability cards follow the services collection (title, order, link). Card text, tech line and sketch are keyed by
   service slug in `Capabilities.astro`; a new service still shows, with its CMS summary. Only Inter 400/500 and Manrope
   500/600 are loaded: never set 600 on body text (the browser fakes bold). No parallax or drifting elements besides the Globe.
+- Owner dashboard: `/admin` (on-demand, noindex, no-store), password `ADMIN_PASSWORD` set via `pnpm keys`; session is an
+  HMAC-signed cookie (`src/lib/admin.ts`). Visits are counted first-party by `src/scripts/track.ts` → `POST /api/hit` →
+  D1 `page_views` (no IP, no cookie, visitor hash changes daily; skipped for bots, DNT/GPC and owner-marked browsers).
+  Blocked enquiries go to `blocked`. Owner pages use `<BaseLayout admin>` (no tracking, no phone bar). If counting
+  changes, update /privacy too.

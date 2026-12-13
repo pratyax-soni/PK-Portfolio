@@ -1,0 +1,546 @@
+---
+/**
+ * Owner dashboard: visitors (first-party counts from page_views), enquiries and their emails (leads), blocked
+ * spam (blocked) and Brevo's own sending report. Signed-in owners only; rendered on request; never indexed or
+ * cached. All dates are India time.
+ */
+import { env } from 'cloudflare:workers';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Eyebrow from '../../components/ui/Eyebrow.astro';
+import { SESSION_COOKIE, indiaDay, isSignedIn } from '../../lib/admin';
+
+export const prerender = false;
+
+if (!(await isSignedIn(Astro.cookies.get(SESSION_COOKIE)?.value))) return Astro.redirect('/admin/login', 303);
+Astro.response.headers.set('cache-control', 'no-store');
+
+const RANGES = [7, 30, 90] as const;
+const asked = Number(Astro.url.searchParams.get('days'));
+const days = (RANGES as readonly number[]).includes(asked) ? asked : 30;
+
+const DAY_MS = 86_400_000;
+const today = indiaDay();
+const startDay = indiaDay(new Date(Date.now() - (days - 1) * DAY_MS));
+const weekStart = indiaDay(new Date(Date.now() - 6 * DAY_MS));
+/** Start of an India day as a UTC timestamp, to compare with leads.created_at (stored in UTC). */
+const utcStartOf = (day: string) => new Date(`${day}T00:00:00+05:30`).toISOString();
+const rangeStartUtc = utcStartOf(startDay);
+const fiveMinAgo = new Date(Date.now() - 5 * 60_000).toISOString();
+
+type Row = Record<string, string | number | null>;
+const all = async <T = Row>(sql: string, ...args: unknown[]) =>
+  ((await env.DB.prepare(sql).bind(...args).all<T>()).results ?? []) as T[];
+const one = async <T = Row>(sql: string, ...args: unknown[]) => (await env.DB.prepare(sql).bind(...args).first<T>()) as T;
+
+let dbError = '';
+let s = {
+  todayViews: 0, todayVisitors: 0, weekVisitors: 0, rangeViews: 0, rangeVisitors: 0, now: 0,
+  perDay: [] as { day: string; views: number; visitors: number }[],
+  pages: [] as Row[], referrers: [] as Row[], countries: [] as Row[], devices: [] as Row[],
+  leadsRange: 0, leadsTotal: 0, leadsToday: 0, alertsSent: 0, repliesSent: 0, emailProblems: 0,
+  blocked: [] as { reason: string; n: number }[],
+  leads: [] as Row[],
+};
+try {
+  const [t, w, r, n, perDay, pages, referrers, countries, devices, lr, lt, ltoday, em, blocked, leads] = await Promise.all([
+    one<{ v: number; u: number }>('SELECT COUNT(*) AS v, COUNT(DISTINCT visitor) AS u FROM page_views WHERE day = ?', today),
+    one<{ u: number }>("SELECT COUNT(DISTINCT day || visitor) AS u FROM page_views WHERE day >= ?", weekStart),
+    one<{ v: number; u: number }>("SELECT COUNT(*) AS v, COUNT(DISTINCT day || visitor) AS u FROM page_views WHERE day >= ?", startDay),
+    one<{ u: number }>('SELECT COUNT(DISTINCT visitor) AS u FROM page_views WHERE ts > ?', fiveMinAgo),
+    all<{ day: string; views: number; visitors: number }>(
+      'SELECT day, COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM page_views WHERE day >= ? GROUP BY day',
+      startDay,
+    ),
+    all("SELECT path AS k, COUNT(*) AS v, COUNT(DISTINCT day || visitor) AS u FROM page_views WHERE day >= ? GROUP BY path ORDER BY v DESC LIMIT 12", startDay),
+    all("SELECT COALESCE(referrer, '') AS k, COUNT(DISTINCT day || visitor) AS u FROM page_views WHERE day >= ? GROUP BY k ORDER BY u DESC LIMIT 10", startDay),
+    all("SELECT COALESCE(country, '') AS k, COUNT(DISTINCT day || visitor) AS u FROM page_views WHERE day >= ? GROUP BY k ORDER BY u DESC LIMIT 10", startDay),
+    all('SELECT device AS k, COUNT(DISTINCT day || visitor) AS u FROM page_views WHERE day >= ? GROUP BY device ORDER BY u DESC', startDay),
+    one<{ n: number }>('SELECT COUNT(*) AS n FROM leads WHERE created_at >= ?', rangeStartUtc),
+    one<{ n: number }>('SELECT COUNT(*) AS n FROM leads'),
+    one<{ n: number }>('SELECT COUNT(*) AS n FROM leads WHERE created_at >= ?', utcStartOf(today)),
+    one<{ a: number; r: number; p: number }>(
+      'SELECT COUNT(notified_at) AS a, COUNT(ack_sent_at) AS r, COUNT(email_error) AS p FROM leads WHERE created_at >= ?',
+      rangeStartUtc,
+    ),
+    all<{ reason: string; n: number }>('SELECT reason, COUNT(*) AS n FROM blocked WHERE ts >= ? GROUP BY reason', rangeStartUtc),
+    all(
+      `SELECT id, created_at, name, email, phone, company, service, message, notified_at, ack_sent_at, email_error
+       FROM leads ORDER BY id DESC LIMIT 50`,
+    ),
+  ]);
+  s = {
+    todayViews: t?.v ?? 0, todayVisitors: t?.u ?? 0, weekVisitors: w?.u ?? 0, rangeViews: r?.v ?? 0, rangeVisitors: r?.u ?? 0,
+    now: n?.u ?? 0, perDay, pages, referrers, countries, devices,
+    leadsRange: lr?.n ?? 0, leadsTotal: lt?.n ?? 0, leadsToday: ltoday?.n ?? 0,
+    alertsSent: em?.a ?? 0, repliesSent: em?.r ?? 0, emailProblems: em?.p ?? 0, blocked, leads,
+  };
+} catch (err) {
+  console.error('[admin] dashboard query failed', err);
+  dbError = 'The visitor tables are missing. Run pnpm db:migrate:remote (or db:migrate:local) and reload.';
+}
+
+// Every day in the range, including days with no visits.
+const series = Array.from({ length: days }, (_, i) => {
+  const day = indiaDay(new Date(Date.now() - (days - 1 - i) * DAY_MS));
+  const hit = s.perDay.find((d) => d.day === day);
+  return { day, views: hit?.views ?? 0, visitors: hit?.visitors ?? 0 };
+});
+const peak = Math.max(1, ...series.map((d) => d.views));
+
+// Brevo's own report for the same days (delivered, opened, bounced). Optional: any failure just hides it.
+type BrevoReport = { requests?: number; delivered?: number; uniqueOpens?: number; hardBounces?: number; softBounces?: number; blocked?: number; spamReports?: number };
+let brevo: BrevoReport | null = null;
+if (env.BREVO_API_KEY) {
+  try {
+    const res = await fetch(
+      `https://api.brevo.com/v3/smtp/statistics/aggregatedReport?startDate=${startDay}&endDate=${today}`,
+      { headers: { 'api-key': env.BREVO_API_KEY, accept: 'application/json' }, signal: AbortSignal.timeout(4000) },
+    );
+    if (res.ok) brevo = await res.json();
+  } catch {
+    brevo = null;
+  }
+}
+
+const services = await getCollection('services');
+const serviceName = (id: unknown) => (id === 'not-sure' ? 'Not sure yet' : services.find((x) => x.id === id)?.data.title ?? String(id));
+
+let regionName = (code: string) => code;
+try {
+  const names = new Intl.DisplayNames(['en'], { type: 'region' });
+  regionName = (code: string) => names.of(code) ?? code;
+} catch {}
+
+const fmt = new Intl.NumberFormat('en-IN');
+const when = (iso: unknown) =>
+  new Date(String(iso)).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const shortDay = (day: string) =>
+  new Date(`${day}T12:00:00+05:30`).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
+
+/** One word on how a lead's emails went. Emails are sent seconds after saving, so 10 minutes with none = failed. */
+const emailStatus = (l: Row) =>
+  l.email_error
+    ? 'Email problem'
+    : l.notified_at
+      ? 'Emails sent'
+      : Date.now() - Date.parse(String(l.created_at)) < 10 * 60_000
+        ? 'Sending'
+        : 'Not sent';
+
+const BLOCK_LABEL: Record<string, string> = { captcha: 'Failed the spam check', rate_limit: 'Too many from one connection', honeypot: 'Caught by the hidden trap field' };
+const blockedTotal = s.blocked.reduce((a, b) => a + b.n, 0);
+
+const cards = [
+  { label: 'On the site now', value: s.now, note: 'last 5 minutes' },
+  { label: 'Visitors today', value: s.todayVisitors, note: `${fmt.format(s.todayViews)} page views` },
+  { label: 'Visitors, last 7 days', value: s.weekVisitors, note: 'unique per day, added up' },
+  { label: `Visitors, last ${days} days`, value: s.rangeVisitors, note: `${fmt.format(s.rangeViews)} page views` },
+  { label: 'Enquiries today', value: s.leadsToday, note: `${fmt.format(s.leadsRange)} in ${days} days · ${fmt.format(s.leadsTotal)} in total` },
+  { label: 'Spam stopped', value: blockedTotal, note: `in ${days} days` },
+];
+
+const tables = [
+  { title: 'Top pages', head: ['Page', 'Views', 'Visitors'], rows: s.pages.map((r) => [String(r.k), r.v, r.u]) },
+  { title: 'Where visitors came from', head: ['Source', 'Visitors'], rows: s.referrers.map((r) => [r.k ? String(r.k) : 'Direct, bookmark or app', r.u]) },
+  { title: 'Countries', head: ['Country', 'Visitors'], rows: s.countries.map((r) => [r.k ? regionName(String(r.k)) : 'Unknown', r.u]) },
+  { title: 'Devices', head: ['Device', 'Visitors'], rows: s.devices.map((r) => [String(r.k).replace(/^./, (c) => c.toUpperCase()), r.u]) },
+];
+---
+
+<BaseLayout title="Dashboard" description="Visitors and enquiries for PK Solutions." noindex admin>
+  <section class="container-site pt-[clamp(2.5rem,6vw,4.5rem)] pb-[var(--section-pad)]" aria-labelledby="dash-title">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <Eyebrow>Owners only</Eyebrow>
+        <h1 id="dash-title" class="mt-5 text-step-5">Dashboard</h1>
+        <p class="mt-3 text-muted">India time · updated each time you open this page</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <nav aria-label="Time range" class="range glass-strong">
+          {
+            RANGES.map((r) => (
+              <a href={`/admin?days=${r}`} aria-current={r === days ? 'page' : undefined}>
+                {r} days
+              </a>
+            ))
+          }
+        </nav>
+        <form method="post" action="/api/admin/logout">
+          <button type="submit" class="btn btn-ghost btn-sm">Sign out</button>
+        </form>
+      </div>
+    </div>
+
+    {dbError && <p class="alert mt-8" role="alert">{dbError}</p>}
+
+    <ul class="cards mt-10" role="list">
+      {
+        cards.map((c) => (
+          <li class="glass stat">
+            <p class="stat-label">{c.label}</p>
+            <p class="stat-value tabular-nums">{fmt.format(c.value)}</p>
+            <p class="stat-note">{c.note}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="glass panel-box mt-6" aria-labelledby="chart-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="chart-title" class="text-step-2">Visits per day</h2>
+        <p class="legend text-step--1 text-muted">
+          <span class="key views"></span> Page views <span class="key visitors"></span> Visitors
+        </p>
+      </div>
+      <div
+        class="chart mt-6"
+        role="img"
+        aria-label={`Page views per day for the last ${days} days. Busiest day: ${fmt.format(peak)} page views.`}
+      >
+        {
+          series.map((d) => (
+            <div class="col" title={`${shortDay(d.day)}: ${d.views} page views, ${d.visitors} visitors`}>
+              <span class="bar views" style={`--h:${(d.views / peak) * 100}%`} />
+              <span class="bar visitors" style={`--h:${(d.visitors / peak) * 100}%`} />
+            </div>
+          ))
+        }
+      </div>
+      <div class="axis text-step--1 text-muted" aria-hidden="true">
+        <span>{shortDay(series[0].day)}</span>
+        <span>{shortDay(series[series.length - 1].day)}</span>
+      </div>
+      <details class="mt-5">
+        <summary class="text-step--1">Show as a table</summary>
+        <table class="data mt-3">
+          <thead><tr><th scope="col">Day</th><th scope="col">Page views</th><th scope="col">Visitors</th></tr></thead>
+          <tbody>
+            {[...series].reverse().map((d) => (<tr><td>{shortDay(d.day)}</td><td>{d.views}</td><td>{d.visitors}</td></tr>))}
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <div class="grid-2 mt-6">
+      {
+        tables.map((t) => (
+          <section class="glass panel-box" aria-label={t.title}>
+            <h2 class="text-step-2">{t.title}</h2>
+            {t.rows.length ? (
+              <table class="data mt-4">
+                <thead>
+                  <tr>{t.head.map((h) => <th scope="col">{h}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {t.rows.map((row) => (
+                    <tr>{row.map((cell) => <td>{typeof cell === 'number' ? fmt.format(cell) : cell}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p class="mt-4 text-muted">No visits in this period yet.</p>
+            )}
+          </section>
+        ))
+      }
+    </div>
+
+    <div class="grid-2 mt-6">
+      <section class="glass panel-box" aria-labelledby="email-title">
+        <h2 id="email-title" class="text-step-2">Emails, last {days} days</h2>
+        <dl class="facts mt-4">
+          <div><dt>Alerts sent to you</dt><dd>{fmt.format(s.alertsSent)} of {fmt.format(s.leadsRange)}</dd></div>
+          <div><dt>Auto-replies sent to visitors</dt><dd>{fmt.format(s.repliesSent)} of {fmt.format(s.leadsRange)}</dd></div>
+          <div><dt>Enquiries with an email problem</dt><dd>{fmt.format(s.emailProblems)}</dd></div>
+        </dl>
+        <h3 class="mt-6 text-step-1">Brevo's report</h3>
+        {
+          brevo ? (
+            <dl class="facts mt-3">
+              <div><dt>Sent</dt><dd>{fmt.format(brevo.requests ?? 0)}</dd></div>
+              <div><dt>Delivered</dt><dd>{fmt.format(brevo.delivered ?? 0)}</dd></div>
+              <div><dt>Opened (approximate)</dt><dd>{fmt.format(brevo.uniqueOpens ?? 0)}</dd></div>
+              <div><dt>Bounced</dt><dd>{fmt.format((brevo.hardBounces ?? 0) + (brevo.softBounces ?? 0))}</dd></div>
+              <div><dt>Blocked or marked as spam</dt><dd>{fmt.format((brevo.blocked ?? 0) + (brevo.spamReports ?? 0))}</dd></div>
+            </dl>
+          ) : (
+            <p class="mt-3 text-muted">Brevo's report isn't available right now.</p>
+          )
+        }
+      </section>
+
+      <section class="glass panel-box" aria-labelledby="spam-title">
+        <h2 id="spam-title" class="text-step-2">Spam stopped, last {days} days</h2>
+        {
+          s.blocked.length ? (
+            <dl class="facts mt-4">
+              {s.blocked.map((b) => (<div><dt>{BLOCK_LABEL[b.reason] ?? b.reason}</dt><dd>{fmt.format(b.n)}</dd></div>))}
+            </dl>
+          ) : (
+            <p class="mt-4 text-muted">Nothing blocked in this period.</p>
+          )
+        }
+        <h3 class="mt-6 text-step-1">This device</h3>
+        <label class="notrack mt-3">
+          <input type="checkbox" data-notrack checked />
+          <span>Don't count my own visits from this browser</span>
+        </label>
+      </section>
+    </div>
+
+    <section class="glass panel-box mt-6" aria-labelledby="leads-title">
+      <h2 id="leads-title" class="text-step-2">Latest enquiries</h2>
+      {
+        s.leads.length ? (
+          <ul class="leads mt-4" role="list">
+            {s.leads.map((l) => (
+              <li>
+                <details>
+                  <summary>
+                    <span class="lead-name">{l.name}</span>
+                    <span class="text-muted">{serviceName(l.service)}</span>
+                    <span class="text-muted tabular-nums">{when(l.created_at)}</span>
+                    <span class:list={['pill', l.email_error || emailStatus(l) === 'Not sent' ? 'bad' : 'ok']}>
+                      {emailStatus(l)}
+                    </span>
+                  </summary>
+                  <div class="lead-body">
+                    <p>
+                      <a href={`mailto:${l.email}?subject=${encodeURIComponent('Re: your enquiry to PK Solutions')}`}>{l.email}</a>
+                      {l.phone && <> · <a href={`tel:${String(l.phone).replace(/[^\d+]/g, '')}`}>{l.phone}</a></>}
+                      {l.company && <> · {l.company}</>}
+                    </p>
+                    <p class="message">{l.message}</p>
+                    <p class="text-step--1 text-muted">
+                      Alert to you: {l.notified_at ? `sent ${when(l.notified_at)}` : 'not sent'} · Auto-reply:{' '}
+                      {l.ack_sent_at ? `sent ${when(l.ack_sent_at)}` : 'not sent'}
+                    </p>
+                    {l.email_error && <p class="text-step--1 err">Problem: {String(l.email_error).slice(0, 300)}</p>}
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="mt-4 text-muted">No enquiries yet.</p>
+        )
+      }
+    </section>
+  </section>
+</BaseLayout>
+
+<script>
+  // The owner's own visits are not counted on this browser unless they untick the box.
+  const box = document.querySelector<HTMLInputElement>('[data-notrack]');
+  if (box) {
+    try {
+      if (localStorage.getItem('pk-notrack') === null) localStorage.setItem('pk-notrack', '1');
+      box.checked = localStorage.getItem('pk-notrack') === '1';
+      box.addEventListener('change', () => localStorage.setItem('pk-notrack', box.checked ? '1' : '0'));
+    } catch {
+      box.disabled = true;
+    }
+  }
+</script>
+
+<style>
+  .range {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+  }
+  .range a {
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: var(--step--1);
+    text-decoration: none;
+    color: var(--muted);
+  }
+  .range a[aria-current='page'] {
+    color: var(--on-primary);
+    background: var(--primary);
+  }
+  .alert {
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-input) var(--radius-input) 0;
+    background: var(--glass-strong);
+  }
+  .cards {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
+  .stat {
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-card);
+  }
+  .stat-label,
+  .stat-note {
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .stat-value {
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-4);
+    line-height: 1.1;
+  }
+  .stat-note {
+    margin-top: 0.35rem;
+  }
+  .panel-box {
+    padding: clamp(1.1rem, 3vw, 1.75rem);
+    border-radius: var(--radius-panel);
+  }
+  .grid-2 {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 56rem) {
+    .grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .key {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+    margin-left: 0.6rem;
+  }
+  .key.views,
+  .bar.views {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .key.visitors,
+  .bar.visitors {
+    background: var(--accent);
+  }
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12rem;
+    padding-bottom: 1px;
+    border-bottom: 1px solid var(--hairline-strong);
+  }
+  .col {
+    position: relative;
+    flex: 1;
+    height: 100%;
+  }
+  .bar {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: var(--h);
+    min-height: 0;
+    border-radius: 3px 3px 0 0;
+  }
+  .bar.visitors {
+    inset: auto 22% 0 22%;
+  }
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.4rem;
+  }
+  .data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+  .data th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .data th,
+  .data td {
+    padding: 0.5rem 0.25rem;
+    border-bottom: 1px solid var(--hairline);
+    overflow-wrap: anywhere;
+  }
+  .data th:not(:first-child),
+  .data td:not(:first-child) {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .facts > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .facts dt {
+    color: var(--muted);
+  }
+  .facts dd {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  .notrack {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .notrack input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--accent);
+  }
+  .leads li + li {
+    border-top: 1px solid var(--hairline);
+  }
+  .leads summary {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.15rem 1rem;
+    padding: 0.85rem 0;
+    cursor: pointer;
+  }
+  @media (min-width: 48rem) {
+    .leads summary {
+      grid-template-columns: 1.2fr 1.2fr 1fr auto;
+      align-items: center;
+    }
+  }
+  .lead-name {
+    font-weight: 500;
+  }
+  .pill {
+    justify-self: start;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+  }
+  .pill.ok {
+    color: color-mix(in srgb, var(--success) 70%, var(--ink));
+    background: color-mix(in srgb, var(--success) 14%, transparent);
+  }
+  .pill.bad,
+  .err {
+    color: color-mix(in srgb, #dc2626 75%, var(--ink));
+  }
+  .pill.bad {
+    background: color-mix(in srgb, #dc2626 12%, transparent);
+  }
+  .lead-body {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0 0 1rem;
+  }
+  .message {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>

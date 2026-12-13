@@ -14,6 +14,9 @@ TURNSTILE_SECRET=1x0000000000000000000000000000000AA
 # Any long random string. Production: generate a new one.
 IP_HASH_SALT=local-dev-salt-change-me
 
+# Password for the owner dashboard at /admin. Production: set it with `pnpm keys` (keys.local.env).
+ADMIN_PASSWORD=
+
 # Optional WhatsApp alert for each new lead (Meta WhatsApp Cloud API). Leave empty to switch it off.
 # WhatsApp Manager → API setup: permanent access token (system user) and the sender's phone number ID.
 WHATSAPP_TOKEN=

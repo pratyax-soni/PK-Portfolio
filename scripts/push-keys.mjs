@@ -7,6 +7,7 @@
  *   pnpm keys --dry-run   → checks the file and says what it would do. Uploads nothing.
  *
  * Values are never printed. Empty lines in the file are skipped, so you can update one key at a time.
+ * ADMIN_PASSWORD is the password for the owner dashboard at /admin (at least 10 characters).
  * The Turnstile SITE key is public: it lives in .env and is built into the page, so changing it needs a
  * rebuild + deploy (the script tells you). The two secrets take effect at once, with no deploy.
  */
@@ -19,6 +20,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KEYS_FILE = path.join(root, 'keys.local.env');
 const ENV_FILE = path.join(root, '.env');
 const dryRun = process.argv.includes('--dry-run');
+
+const ADMIN_BLOCK = `
+# Password for your dashboard at /admin. At least 10 characters; a long phrase is best.
+# Choose a new one: never reuse a password from another account.
+ADMIN_PASSWORD=
+`;
 
 const TEMPLATE = `# Paste your keys after the = signs, save this file, then run:  pnpm keys
 # This file is git-ignored and is never uploaded anywhere except Cloudflare.
@@ -33,12 +40,18 @@ TURNSTILE_SECRET=
 
 # Cloudflare → Turnstile → your widget → Site Key (public; built into the page)
 PUBLIC_TURNSTILE_SITE_KEY=
-`;
+${ADMIN_BLOCK}`;
 
 if (!existsSync(KEYS_FILE)) {
   writeFileSync(KEYS_FILE, TEMPLATE);
   console.log(`Created keys.local.env. Paste your keys into it, save, then run: pnpm keys`);
   process.exit(0);
+}
+
+// Files made before the dashboard existed get the new line added, so it's there to fill in.
+if (!/^\s*ADMIN_PASSWORD\s*=/m.test(readFileSync(KEYS_FILE, 'utf8'))) {
+  writeFileSync(KEYS_FILE, readFileSync(KEYS_FILE, 'utf8').trimEnd() + '\n' + ADMIN_BLOCK);
+  console.log('Added an ADMIN_PASSWORD line to keys.local.env for the dashboard.');
 }
 
 /** KEY=value lines, ignoring comments, a byte-order mark, spaces and surrounding quotes. */
@@ -56,6 +69,7 @@ const keys = parse(readFileSync(KEYS_FILE, 'utf8'));
 const brevo = keys.BREVO_API_KEY ?? '';
 const tsSecret = keys.TURNSTILE_SECRET ?? '';
 const siteKey = keys.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const adminPassword = keys.ADMIN_PASSWORD ?? '';
 
 // Catch the usual mix-ups before anything is uploaded.
 const problems = [];
@@ -65,6 +79,8 @@ if (tsSecret && !tsSecret.startsWith('0x')) problems.push('TURNSTILE_SECRET shou
 if (siteKey && !siteKey.startsWith('0x')) problems.push('PUBLIC_TURNSTILE_SITE_KEY should start with 0x.');
 if (tsSecret && siteKey && tsSecret === siteKey) problems.push('TURNSTILE_SECRET and the site key are the same: the secret is the longer one.');
 if (tsSecret && siteKey && tsSecret.length <= siteKey.length) problems.push('TURNSTILE_SECRET looks shorter than the site key. They may be swapped.');
+if (adminPassword && adminPassword.length < 10) problems.push('ADMIN_PASSWORD must be at least 10 characters.');
+if (adminPassword && [brevo, tsSecret].includes(adminPassword)) problems.push('ADMIN_PASSWORD must not be the same as another key.');
 if (problems.length) {
   console.error('Nothing uploaded. Please fix keys.local.env:\n  - ' + problems.join('\n  - '));
   process.exit(1);
@@ -73,6 +89,7 @@ if (problems.length) {
 const secrets = {};
 if (brevo) secrets.BREVO_API_KEY = brevo;
 if (tsSecret) secrets.TURNSTILE_SECRET = tsSecret;
+if (adminPassword) secrets.ADMIN_PASSWORD = adminPassword;
 
 const envText = existsSync(ENV_FILE) ? readFileSync(ENV_FILE, 'utf8').replace(/^﻿/, '') : '';
 const currentSiteKey = parse(envText).PUBLIC_TURNSTILE_SITE_KEY ?? '';
@@ -119,6 +136,7 @@ if (siteKeyChanges) {
 // 3. Erase the secrets from the file, keeping its comments (the site key is public, so it stays).
 writeFileSync(
   KEYS_FILE,
-  readFileSync(KEYS_FILE, 'utf8').replace(/^(\s*(?:BREVO_API_KEY|TURNSTILE_SECRET)\s*=).*$/gm, '$1'),
+  readFileSync(KEYS_FILE, 'utf8').replace(/^(\s*(?:BREVO_API_KEY|TURNSTILE_SECRET|ADMIN_PASSWORD)\s*=).*$/gm, '$1'),
 );
 console.log('  ✓ secret values erased from keys.local.env');
+if (secrets.ADMIN_PASSWORD) console.log('  Dashboard: open /admin on the live site and sign in with that password.');

@@ -10,10 +10,14 @@ import { cleanPath, site } from '../config/site';
 import displayFont from '@fontsource/manrope/files/manrope-latin-600-normal.woff2?url';
 import bodyFont from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 
-type Props = SeoProps;
+type Props = SeoProps & {
+  /** Owner pages (/admin): no phone action bar and no page-view counting. */
+  admin?: boolean;
+};
+const { admin = false, ...seo } = Astro.props;
 
-/** Same rule as MobileActions: the sticky phone bar is on every page except /contact. */
-const showsMobileBar = cleanPath(Astro.url.pathname) !== '/contact';
+/** Same rule as MobileActions: the sticky phone bar is on every page except /contact (and owner pages). */
+const showsMobileBar = !admin && cleanPath(Astro.url.pathname) !== '/contact';
 ---
 
 <!doctype html>
@@ -47,7 +51,7 @@ const showsMobileBar = cleanPath(Astro.url.pathname) !== '/contact';
       })();
     </script>
 
-    <SEO {...Astro.props} />
+    <SEO {...seo} />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href={new URL('/rss.xml', Astro.site).href} />
@@ -66,10 +70,17 @@ const showsMobileBar = cleanPath(Astro.url.pathname) !== '/contact';
       <slot />
     </main>
     <Footer />
-    <MobileActions />
+    {!admin && <MobileActions />}
     <script>
       import '../scripts/reveal';
       import '../scripts/nav-progress';
     </script>
+    {
+      !admin && (
+        <script>
+          import '../scripts/track';
+        </script>
+      )
+    }
   </body>
 </html>

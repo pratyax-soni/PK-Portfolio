@@ -161,3 +161,15 @@ Then set them (locally in `.dev.vars`, in production with `pnpm wrangler secret 
 Cost: messages the business starts use a template and Meta charges per message for most categories
 (utility messages in India cost a few paise to about a rupee each; check Meta's current pricing page).
 The site works the same without this feature.
+
+## Dashboard (/admin)
+
+Open `/admin` on the live site and sign in with the dashboard password. It shows visitors (today, 7/30/90 days, per
+page, source, country, device), every enquiry with its email status, Brevo's sending report and the spam that was
+stopped. Dates are India time.
+
+- Set or change the password: put `ADMIN_PASSWORD=` (10+ characters) in `keys.local.env`, then `pnpm keys`.
+  Changing it signs out every browser. Five wrong tries lock that connection for 15 minutes.
+- Your own visits: the dashboard marks your browser as "don't count me" (a checkbox on the page). Do this once on
+  each browser you use.
+- Visits are counted without cookies or IP addresses (see the privacy page). Free D1 tier: 100,000 writes a day.
