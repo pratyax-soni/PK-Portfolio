@@ -11,8 +11,12 @@ const repo = import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO as `${string}/${string
 
 const SERVICE_OPTIONS = [
   { label: 'Web apps', value: 'web-apps' },
-  { label: 'Mobile apps', value: 'mobile-apps' },
+  { label: 'Business software and SaaS', value: 'business-software' },
+  { label: 'APIs and integrations', value: 'api-integration' },
   { label: 'Business automation', value: 'automation' },
+  { label: 'AI integration', value: 'ai-integration' },
+  { label: 'Maintenance and modernization', value: 'modernization' },
+  { label: 'Mobile apps', value: 'mobile-apps' },
   { label: 'Contract development', value: 'freelance-dev' },
 ];
 
@@ -152,6 +156,11 @@ export default config({
         headline: fields.text({ label: 'Page headline', validation: { isRequired: true } }),
         forWho: fields.array(fields.text({ label: 'Situation', multiline: true }), { label: "Who it's for", itemLabel: (p) => p.value }),
         included: fields.array(fields.text({ label: 'Item' }), { label: "What's included", itemLabel: (p) => p.value }),
+        stack: fields.array(fields.text({ label: 'Technology' }), {
+          label: 'Technologies',
+          description: 'Only list what you have really shipped with. The first four also show on the home page card.',
+          itemLabel: (p) => p.value,
+        }),
         faqs: fields.array(
           fields.object({
             question: fields.text({ label: 'Question', validation: { isRequired: true } }),

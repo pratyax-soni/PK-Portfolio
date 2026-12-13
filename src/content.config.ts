@@ -24,6 +24,8 @@ const services = defineCollection({
     /** Situations where this service helps. Written as the client would describe them. */
     forWho: z.array(z.string()).default([]),
     included: z.array(z.string()).default([]),
+    /** Technologies used for this service. Shown on the service page and (first four) on the home card. */
+    stack: z.array(z.string()).nullish().transform((v) => v ?? []),
     faqs: z.array(z.object({ question: z.string(), answer: z.string() })).default([]),
   }),
 });

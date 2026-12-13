@@ -1,10 +1,21 @@
 ---
 title: Contract development
-seoTitle: Hire React and full-stack developers in India
-order: 4
+seoTitle: Hire React, .NET and PHP developers in India
+order: 8
 outcome: Two experienced developers on your team for a project or a season, without the cost of a full-time hire.
-summary: Hire experienced React and full-stack developers in India on a contract basis, for startups and teams that need extra hands.
+summary: Hire experienced full-stack developers in India on a contract basis, in React and Vue, C# and ASP.NET, or PHP and Laravel, for startups and teams that need extra hands.
 headline: Two experienced developers, on your team when you need them.
+stack:
+  - React
+  - Vue.js
+  - TypeScript
+  - C# and ASP.NET Core
+  - PHP (Laravel, CodeIgniter, Zend)
+  - SQL Server
+  - PostgreSQL
+  - MySQL
+  - MongoDB
+  - Git, Jira and Trello
 forWho:
   - Your roadmap is bigger than your team, and hiring full-time would take months.
   - You run an agency and need reliable developers for overflow work.
@@ -12,7 +23,8 @@ forWho:
   - You have a deadline and need people who can be useful in the first week.
 included:
   - Work inside your code, tools and process (GitHub, your project board, your chat)
-  - Front-end and full-stack work, with tests and code reviews
+  - Front-end, back-end and full-stack work in React, Vue, .NET or PHP, with tests and code reviews
+  - REST APIs, database work, third-party integrations and production releases
   - Short written updates, so you always know what was done and what is next
   - Part-time or full-time, for a single project or an ongoing arrangement
   - A clean handover when the engagement ends

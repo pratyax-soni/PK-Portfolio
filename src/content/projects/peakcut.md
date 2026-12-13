@@ -6,6 +6,7 @@ summary: >-
   on your own computer.
 status: Open source (MIT licence)
 services:
+  - ai-integration
   - automation
   - web-apps
 stack:

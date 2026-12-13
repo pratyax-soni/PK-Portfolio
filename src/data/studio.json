@@ -49,13 +49,25 @@
     }
   ],
   "stack": [
-    "TypeScript",
+    "C#",
+    "ASP.NET Core",
+    "ASP.NET WebForms and MVC",
+    "PHP",
+    "Laravel",
+    "CodeIgniter",
+    "Zend",
     "React",
+    "Vue.js",
+    "TypeScript",
+    "JavaScript",
     "Flutter",
-    ".NET",
     "Python",
+    "SQL Server",
     "PostgreSQL",
-    "Astro",
-    "Cloudflare"
+    "MySQL",
+    "MongoDB",
+    "Docker",
+    "Cloudflare",
+    "Git"
   ]
 }

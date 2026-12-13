@@ -3,17 +3,29 @@ title: Custom software and web apps
 seoTitle: Custom web app development in India
 order: 1
 outcome: One tool in the browser for your customers and staff, instead of a pile of spreadsheets.
-summary: Custom web apps for small businesses and startups, such as booking systems, customer portals and internal dashboards, built by a two-person studio in India.
+summary: Custom web applications for small businesses and startups, such as admin panels and dashboards, employee and HR systems, customer portals and booking tools, built by a two-person studio in India.
 headline: A web app that fits the way your business already works.
+stack:
+  - React
+  - Vue.js
+  - TypeScript
+  - ASP.NET Core
+  - Laravel
+  - PostgreSQL
+  - SQL Server
+  - MySQL
 forWho:
   - You run the business on spreadsheets, WhatsApp groups and paper, and things slip through the gaps.
   - You pay for several tools that don't talk to each other, and someone copies data between them by hand.
   - Ready-made software almost fits, but the part it gets wrong is the part that matters most to you.
   - You have an idea for an online product and need a first version real people can use.
+  - Leave, attendance and staff records are kept in spreadsheets that only one person understands.
 included:
   - A working session to map how your business runs today, before we design anything
   - Screen designs you can click through and approve before we write code
   - The app itself, with logins, permissions, a proper database and an admin area
+  - Dashboards that show the numbers you check every day, on one screen
+  - Approval steps, such as leave requests, quotes or purchase orders, where your process needs them
   - Layouts that work on phones, tablets and laptops
   - Hosting and accounts set up in your name
   - A handover session for your team and written notes on how it all fits together

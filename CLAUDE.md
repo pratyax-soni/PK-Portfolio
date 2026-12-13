@@ -7,7 +7,10 @@ The partner editing content is non-technical: anything they might change lives i
 Full brief: `docs/BRIEF.md`. Phase prompts: `docs/PHASES.md`. Read both before starting a phase.
 
 ## Business
-- Services: web apps, mobile apps, business automation, contract/freelance dev.
+- Services (founder-approved, Dec 2026): custom web apps, business software/SaaS, APIs and integrations, business
+  automation, AI integration (existing AI APIs only, no model training), maintenance and modernization, mobile apps,
+  contract dev. Advertised stack: .NET (C#, ASP.NET Core/WebForms/MVC) and PHP (Laravel, CodeIgniter, Zend), React/Vue,
+  SQL Server/PostgreSQL/MySQL/MongoDB. Each service lists its own `stack` in the CMS.
 - Buyers: non-technical Indian SMB owners and startup founders, plus international clients hiring offshore.
 - Positioning: "A senior two-person studio. Design-quality software, shipped fast, at
   freelance-adjacent prices." Trust over hype. No logo, colours, case studies or testimonials exist yet.
@@ -54,14 +57,15 @@ The mark is defined once in `src/brand/mark.ts`; `pnpm brand` regenerates favico
 and logo files (dev tools: opentype.js, sharp). Use `<Logo />` from `src/components/brand/` on the site.
 
 ## Site map
-/ · /services + /services/[slug] (web-apps, mobile-apps, automation, freelance-dev) ·
+/ · /services + /services/[slug] (web-apps, business-software, api-integration, automation, ai-integration,
+modernization, mobile-apps, freelance-dev) ·
 /work + /work/[slug] · /about · /blog + /blog/[slug] (tags, RSS) · /contact ·
 /404 · /500 · /sitemap.xml · /robots.txt · /rss.xml · /llms.txt. Everything static except the lead endpoint
 (and Keystatic's own routes).
 
 ## Home page order
 Hero (headline left, product collage right) → Globe (scroll showpiece: tiles gather into a globe, facts panel
-rises; canvas redrawn only on scroll) → problems vs outcomes board → 4 dark capability cards → centred
+rises; canvas redrawn only on scroll) → problems vs outcomes board → dark capability cards (one per service) → centred
 5-step timeline → fade to dark → DukaanOS phone band → selected work bento (CMS) → founders → closing CTA
 with drifting screenshots + lead form. Facts only: no invented numbers.
 

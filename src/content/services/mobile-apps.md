@@ -1,10 +1,16 @@
 ---
 title: Mobile apps
 seoTitle: Android and iPhone app development in India
-order: 3
+order: 7
 outcome: An app your customers keep on their phone, for ordering, booking or tracking, on Android and iPhone.
 summary: Android and iPhone apps for small businesses and startups, built from one codebase by a two-person studio in India.
 headline: An app your customers actually keep on their phone.
+stack:
+  - Flutter
+  - React
+  - ASP.NET Core APIs
+  - Laravel APIs
+  - PostgreSQL
 forWho:
   - Your customers order, book or reorder often, and a phone call or WhatsApp message is slowing everyone down.
   - Your staff work on the move, taking orders, visiting sites or making deliveries, and need an app instead of paper.

@@ -102,6 +102,26 @@ const jsonLd = graph(
       </Section>
     )}
 
+    {data.stack.length > 0 && (
+      <Section labelledby="stack-title">
+        <div class="grid gap-10 lg:grid-cols-12">
+          <h2 id="stack-title" class="text-step-4 lg:col-span-4" data-reveal>
+            Technologies we use
+          </h2>
+          <div class="lg:col-span-8" data-reveal>
+            <ul class="tech-list" role="list">
+              {data.stack.map((t) => (
+                <li class="glass tech">{t}</li>
+              ))}
+            </ul>
+            <p class="mt-6 max-w-[40rem] text-muted">
+              We pick from these to suit your project and your team. If you already use something else, we can usually work with it.
+            </p>
+          </div>
+        </div>
+      </Section>
+    )}
+
     <HowItWorks />
 
     {data.faqs.length > 0 && (
@@ -131,6 +151,15 @@ const jsonLd = graph(
 </BaseLayout>
 
 <style>
+  .tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .tech {
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+  }
   .intro-u {
     text-decoration: underline;
     text-decoration-thickness: 1px;

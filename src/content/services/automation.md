@@ -1,10 +1,17 @@
 ---
 title: Business automation
 seoTitle: Business automation for small businesses in India
-order: 2
+order: 4
 outcome: Invoices, follow-ups, reports and data entry done by software, on time, without anyone copying and pasting.
 summary: Business automation for small businesses in India and worldwide. We connect your tools and take repetitive work off your team's hands.
 headline: Let software do the work nobody wants to do.
+stack:
+  - Python
+  - ASP.NET Core
+  - Laravel
+  - Google Sheets
+  - Email and WhatsApp Business
+  - Scheduled jobs
 forWho:
   - Someone spends hours every week copying data from one tool or sheet into another.
   - Invoices, payment reminders and follow-ups go out late because a person has to remember to send them.
@@ -13,7 +20,10 @@ forWho:
 included:
   - A walk-through of your week to find the tasks worth automating first, with an estimate of the time each one takes today
   - Connections between the tools you already use, so you don't have to switch software
-  - Automatic reminders, follow-ups, reports and alerts
+  - Automatic reminders, follow-ups, reports and alerts, by email or WhatsApp
+  - Approval steps that send each request to the right person and record the answer
+  - Invoices, quotes and reports created as documents, ready to send
+  - Data kept in step between your tools, so each one shows the same numbers
   - A notification to a person whenever something needs a human decision
   - A plain-English list of what runs, when, and how to switch it off
 faqs:

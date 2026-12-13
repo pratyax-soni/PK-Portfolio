@@ -6,6 +6,7 @@ summary: >-
   photo, and a map of people and events. Nothing is uploaded.
 status: Working prototype
 services:
+  - ai-integration
   - automation
 stack:
   - Python

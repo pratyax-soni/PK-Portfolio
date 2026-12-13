@@ -1,35 +1,47 @@
 ---
 /**
- * Four capability cards in a row, dark in both themes, each a step lighter than the last. One card per service
- * in the CMS (titles, order and links come from the services collection, so the home page and /services always
- * match). Each card ends in a small interface sketch of the kind of thing we build there (illustration, not a
+ * Capability cards, four to a row, dark in both themes, each a step lighter than the last within its row. One card
+ * per service in the CMS (titles, order, links and the technology line come from the services collection, so the
+ * home page and /services always match). Each card ends in a small interface sketch of the kind of thing we build there (illustration, not a
  * screenshot). A service without an entry in CARD below still shows, with its CMS summary and no sketch.
  */
 import { getCollection } from 'astro:content';
 
-const CARD: Record<string, { text: string; tech: string; sketch: 'orders' | 'automation' | 'mobile' | 'contract' }> = {
-  'web-apps': { text: 'Booking systems, customer portals and internal dashboards, shaped around how your business runs.', tech: 'React · TypeScript · ASP.NET Core · PostgreSQL', sketch: 'orders' },
-  automation: { text: 'Invoices, reminders, reports and data entry done by software, with a person still in charge.', tech: 'Python · Google Sheets · WhatsApp · AI model APIs', sketch: 'automation' },
-  'mobile-apps': { text: 'An app your customers keep on their phone, for ordering, booking or tracking.', tech: 'One codebase for Android and iPhone', sketch: 'mobile' },
-  'freelance-dev': { text: 'Experienced React and full-stack developers who work inside your code and process.', tech: 'React · TypeScript · GitHub', sketch: 'contract' },
+type Sketch = 'orders' | 'stock' | 'api' | 'automation' | 'ai' | 'modern' | 'mobile' | 'contract';
+const CARD: Record<string, { text: string; sketch: Sketch }> = {
+  'web-apps': { text: 'Admin panels, dashboards, staff systems and customer portals, shaped around how your business runs.', sketch: 'orders' },
+  'business-software': { text: 'Billing, stock, customers and expenses in one system, for one shop or several branches.', sketch: 'stock' },
+  'api-integration': { text: 'REST APIs, payment gateways and third-party services, so your tools share the same data.', sketch: 'api' },
+  automation: { text: 'Reminders, approvals, reports and data entry done by software, with a person still in charge.', sketch: 'automation' },
+  'ai-integration': { text: 'Chatbots, document reading and search built on established AI services, checked by a person.', sketch: 'ai' },
+  modernization: { text: 'Old ASP.NET, .NET Framework and PHP apps fixed, sped up and moved to current versions.', sketch: 'modern' },
+  'mobile-apps': { text: 'An app your customers keep on their phone, for ordering, booking or tracking.', sketch: 'mobile' },
+  'freelance-dev': { text: 'Experienced React, .NET and PHP developers who work inside your code and process.', sketch: 'contract' },
 };
 
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
-const cards = services.map((s) => ({ slug: s.id, title: s.data.title, text: CARD[s.id]?.text ?? s.data.summary, tech: CARD[s.id]?.tech ?? '', sketch: CARD[s.id]?.sketch }));
+const cards = services.map((s) => ({
+  slug: s.id,
+  title: s.data.title,
+  text: CARD[s.id]?.text ?? s.data.summary,
+  tech: s.data.stack.slice(0, 4).join(' · '),
+  sketch: CARD[s.id]?.sketch,
+}));
+const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 ---
 
 <section id="capabilities" aria-labelledby="cap-title" class="container-site py-[calc(var(--section-pad)*0.8)]">
   <div class="flex flex-wrap items-end justify-between gap-6" data-reveal>
     <div class="max-w-[40rem]">
       <p class="kicker">Capabilities</p>
-      <h2 id="cap-title" class="mt-5 text-step-5">Four kinds of work, one team doing all of it</h2>
+      <h2 id="cap-title" class="mt-5 text-step-5">{COUNT[cards.length] ?? cards.length} kinds of work, one team doing all of it</h2>
     </div>
     <a href="/services" class="link-draw">Services in detail →</a>
   </div>
 
   <ul class="cards mt-12 md:mt-16" role="list" data-reveal-stagger>
     {cards.map((c, i) => (
-      <li class="cap zone-dark" style={`--shade:${i}`}>
+      <li class="cap zone-dark" style={`--shade:${i % 4}`}>
         <p class="cap-num tabular-nums">{String(i + 1).padStart(2, '0')}</p>
         <h3 class="cap-title"><a href={`/services/${c.slug}`} class="cap-link">{c.title}</a></h3>
         <p class="cap-text">{c.text}</p>
@@ -43,6 +55,38 @@ const cards = services.map((s) => ({ slug: s.id, title: s.data.title, text: CARD
                 <p><span>Order 218</span><span class="pill wait">To approve</span></p>
                 <p><span>Order 217</span><span class="pill ok">Approved</span></p>
                 <p><span>Order 216</span><span class="pill ok">Approved</span></p>
+              </div>
+            )}
+            {c.sketch === 'stock' && (
+              <div class="rows">
+                <p class="sk-head">Stock, all branches</p>
+                <p><span>Rice 5 kg</span><span class="pill wait">Low: 4 left</span></p>
+                <p><span>Sugar 1 kg</span><span class="pill ok">In stock</span></p>
+                <p><span>Bill 1042</span><span class="lock">Paid by UPI</span></p>
+              </div>
+            )}
+            {c.sketch === 'api' && (
+              <div class="rows">
+                <p class="sk-head">Connections</p>
+                <p><span>Payment gateway</span><span class="pill ok">Synced</span></p>
+                <p><span>Website orders</span><span class="pill ok">Synced</span></p>
+                <p><span>Accounting</span><span class="pill wait">Retrying</span></p>
+              </div>
+            )}
+            {c.sketch === 'ai' && (
+              <div class="rows">
+                <p class="sk-head">Invoices read today</p>
+                <p><span>Supplier invoice 1</span><span class="pill ok">Saved</span></p>
+                <p><span>Supplier invoice 2</span><span class="pill ok">Saved</span></p>
+                <p><span>Supplier invoice 3</span><span class="pill wait">Check total</span></p>
+              </div>
+            )}
+            {c.sketch === 'modern' && (
+              <div class="rows">
+                <p class="sk-head">Move to modern .NET</p>
+                <p><span>Login and users</span><span class="pill ok">Moved</span></p>
+                <p><span>Orders screens</span><span class="pill wait">In progress</span></p>
+                <span class="bar"><span></span></span>
               </div>
             )}
             {c.sketch === 'automation' && (
