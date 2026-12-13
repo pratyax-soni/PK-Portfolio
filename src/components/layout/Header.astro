@@ -121,9 +121,11 @@ const startHref = contactHref(path);
   }
   .site-header[data-scrolled],
   .site-header[data-open] {
-    background: color-mix(in srgb, var(--bg) 84%, transparent);
-    backdrop-filter: blur(12px);
-    border-bottom-color: var(--hairline);
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-bottom-color: var(--glass-rim-bottom);
+    box-shadow: var(--glass-shine);
   }
   .bar {
     display: flex;
@@ -183,6 +185,10 @@ const startHref = contactHref(path);
     .mobile-panel {
       display: none !important;
     }
+    border: 1px solid transparent;
+    box-shadow: var(--glass-shine);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
   }
 
   .menu-btn {

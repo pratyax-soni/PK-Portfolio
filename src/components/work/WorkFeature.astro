@@ -92,10 +92,11 @@ const flip = index % 2 === 1;
     position: relative;
     overflow: hidden;
     aspect-ratio: 16 / 10;
-    border: 1px solid var(--hairline);
+    border: 1px solid transparent;
     border-radius: var(--radius-card);
-    background: var(--surface);
+    background: var(--glass-bg);
     transition: border-color var(--dur-card) var(--ease);
+    box-shadow: var(--glass-shine);
   }
   .frame-inner {
     position: absolute;

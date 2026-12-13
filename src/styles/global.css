@@ -46,6 +46,36 @@
   }
 }
 
+/* The still colour washes behind the light part of every page (dark zones paint their own, tokens.css). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--washes);
+}
+
+/* In the dark half each section carries its own washes, so every part of it has colour behind the glass. */
+.zone-dark > section {
+  background-image: var(--washes);
+}
+
+/* Less see-through for people who ask for it, and where blur isn't supported. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  .zone-dark {
+    --glass: var(--surface);
+    --glass-strong: var(--surface);
+    --glass-blur: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-float {
+    background: var(--glass-bg-strong);
+  }
+}
+
 @layer base {
   html {
     background: var(--bg);
@@ -265,12 +295,12 @@
   /* Secondary: hairline outline. */
   .btn-ghost {
     color: var(--ink);
-    background: transparent;
-    border-color: var(--hairline-strong);
+    background: var(--glass-bg);
+    border-color: transparent;
+    box-shadow: var(--glass-shine);
   }
   .btn-ghost:hover {
-    border-color: var(--muted);
-    background: var(--surface);
+    background: var(--glass-bg-strong);
   }
   .btn-sm {
     min-height: 2.5rem;
@@ -279,21 +309,43 @@
   }
 
   /* ---- Surfaces ---- */
+  /* Liquid glass (tokens.css). .glass: see-through fill, light rim, soft inner highlight; no blur, so it is cheap
+     on long pages. .glass-float adds real background blur, for the few parts that float over content. */
+  .glass {
+    border: 1px solid transparent;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shine), var(--shadow-lift);
+  }
+  .glass-strong {
+    border: 1px solid transparent;
+    background: var(--glass-bg-strong);
+    box-shadow: var(--glass-shine);
+  }
+  .glass-float {
+    border: 1px solid transparent;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shine), var(--shadow-lift);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+
   .card {
-    background: var(--surface);
-    border: 1px solid var(--hairline);
+    background: var(--glass-bg);
+    border: 1px solid transparent;
     border-radius: var(--radius-card);
+    box-shadow: var(--glass-shine);
   }
   .card-hover {
     transition: border-color var(--dur-card) var(--ease), background-color var(--dur-card) var(--ease);
   }
   .card-hover:hover {
-    border-color: var(--hairline-strong);
+    box-shadow: var(--glass-shine), var(--shadow-lift);
   }
   .panel {
-    background: var(--surface);
-    border: 1px solid var(--hairline);
+    background: var(--glass-bg);
+    border: 1px solid transparent;
     border-radius: var(--radius-panel);
+    box-shadow: var(--glass-shine);
   }
 
   /* Text link with an underline that draws in on hover. */
@@ -314,10 +366,10 @@
   .shot {
     position: relative;
     overflow: hidden;
-    border: 1px solid var(--hairline-strong);
+    border: 1px solid transparent;
     border-radius: var(--radius-card);
-    background: var(--surface);
-    box-shadow: var(--shot-shadow);
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shine), var(--shot-shadow);
   }
   .shot img {
     display: block;
@@ -347,9 +399,12 @@
   overflow: hidden;
   font-size: 0.95rem;
   line-height: 1.45;
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-shine), 0 12px 32px rgb(0 0 0 / 0.28);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   pointer-events: auto;
   --tone: var(--accent);
 }

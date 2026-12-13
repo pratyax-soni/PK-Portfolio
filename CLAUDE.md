@@ -38,6 +38,12 @@ buttons. Real product screenshots everywhere; small HTML "interface cards" only 
 Tokens live in `src/styles/tokens.css`: light default (bg #FAFAF9, ink #0B0D10, accent #3550CC), dark
 (bg #0B0D10, surface #14171C, ink #F4F4F2, muted #969BA5, accent #7895FF). Fonts: Manrope 500/600 headings,
 Inter 400/500 body (@fontsource). Theme toggle light/dark/system, light by default, inline script (no flash).
+Liquid glass (founder-approved, Dec 2026): every card, panel, outline button and frame uses the glass tokens in
+tokens.css (`--glass-bg`, `--glass-bg-strong`, `.glass` / `.glass-strong` / `.glass-float` in global.css) over soft,
+still colour washes (`--washes`). Real `backdrop-filter` blur only on floating parts (header, phone bar, menu, toasts,
+Globe panel on desktop); never on long lists of cards, never over the Globe canvas on touch screens. Text panels and
+inputs use the strong glass. Check contrast by hand on glass (axe can't see through it): 4.5:1 worst case, washes
+included. `prefers-reduced-transparency` falls back to solid surfaces.
 WCAG 2.2 AA in BOTH themes. Visible focus. Skip link. Semantic landmarks. One H1 per page.
 
 ## Brand

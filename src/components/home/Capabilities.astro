@@ -93,8 +93,14 @@ const cards = services.map((s) => ({ slug: s.id, title: s.data.title, text: CARD
     }
   }
   .cap {
-    /* Each card a step lighter: #0b0d10 → #262a31. */
-    background: color-mix(in srgb, #2a2f37 calc(var(--shade) * 30%), #0b0d10);
+    /* Smoked glass, each card a step lighter (#0b0d10 → #1c1f25), 94% opaque: over the light page the blue
+       numbers must keep 4.5:1, which a lighter or clearer card loses. */
+    --smoke: color-mix(in srgb, color-mix(in srgb, #2a2f37 calc(var(--shade) * 20%), #0b0d10), transparent 6%);
+    background:
+      linear-gradient(var(--smoke), var(--smoke)) padding-box,
+      linear-gradient(170deg, var(--glass-rim-top), var(--glass-rim-bottom)) border-box;
+    border: 1px solid transparent;
+    box-shadow: var(--glass-shine), var(--shadow-lift);
     --muted: #a8adb6;
     border-radius: var(--radius-card);
     padding: 1.5rem 1.4rem 1.4rem;
@@ -151,9 +157,10 @@ const cards = services.map((s) => ({ slug: s.id, title: s.data.title, text: CARD
     display: grid;
     gap: 0.4rem;
     padding: 0.85rem;
-    border: 1px solid var(--hairline-strong);
+    border: 1px solid transparent;
     border-radius: var(--radius-input);
-    background: rgb(255 255 255 / 0.03);
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shine);
     font-size: 0.72rem;
   }
   .rows p {

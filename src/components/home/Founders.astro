@@ -80,12 +80,13 @@ const shownPrinciples = principles.slice(0, 3);
 <style>
   .portrait {
     aspect-ratio: 4 / 5;
-    border: 1px solid var(--hairline);
+    border: 1px solid transparent;
     border-radius: var(--radius-card);
     overflow: hidden;
-    background: var(--surface);
+    background: var(--glass-bg);
     display: grid;
     place-items: center;
+    box-shadow: var(--glass-shine);
   }
   .portrait img {
     width: 100%;

@@ -27,6 +27,18 @@
   --shadow-soft: 0 1px 0 rgb(255 255 255 / 0.03) inset;
   --shadow-lift: 0 24px 48px -24px rgb(0 0 0 / 0.6);
   --shot-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.75);
+  /* Liquid glass. --glass is the see-through fill; --glass-strong is for panels full of text and for inputs.
+     The rim is a 1px gradient border, light at the top like an edge catching light. Real blur
+     (--glass-blur) is used only on parts that float over content: header, phone bar, menu, toasts. */
+  --glass: rgb(32 37 46 / 0.55);
+  --glass-strong: rgb(18 21 26 / 0.9);
+  --glass-rim-top: rgb(255 255 255 / 0.2);
+  --glass-rim-bottom: rgb(255 255 255 / 0.04);
+  --glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --glass-blur: blur(20px) saturate(160%);
+  /* Soft, still colour washes behind the page, so the glass has something to show through. */
+  --wash-1: rgb(120 149 255 / 0.16);
+  --wash-2: rgb(249 115 22 / 0.07);
   color-scheme: dark;
 
   /* Legacy names from earlier designs, mapped onto the neutral palette so older markup still reads. */
@@ -79,7 +91,27 @@
   --shadow-soft: 0 1px 2px rgb(11 13 16 / 0.04);
   --shadow-lift: 0 24px 48px -28px rgb(11 13 16 / 0.25);
   --shot-shadow: 0 40px 80px -48px rgb(11 13 16 / 0.35);
+  --glass: rgb(255 255 255 / 0.58);
+  --glass-strong: rgb(255 255 255 / 0.86);
+  --glass-rim-top: rgb(255 255 255 / 0.95);
+  --glass-rim-bottom: rgb(11 13 16 / 0.11);
+  --glass-shine: inset 0 1px 1px rgb(255 255 255 / 0.85), 0 1px 2px rgb(11 13 16 / 0.04);
+  --wash-1: rgb(53 80 204 / 0.11);
+  --wash-2: rgb(249 115 22 / 0.07);
   color-scheme: light;
+}
+
+/* Glass backgrounds as one value each: fill inside the border, rim gradient on the border. Use with a 1px
+   transparent border (see .glass in global.css). */
+:root,
+.zone-dark {
+  --glass-bg: linear-gradient(var(--glass), var(--glass)) padding-box,
+    linear-gradient(170deg, var(--glass-rim-top), var(--glass-rim-bottom)) border-box;
+  --glass-bg-strong: linear-gradient(var(--glass-strong), var(--glass-strong)) padding-box,
+    linear-gradient(170deg, var(--glass-rim-top), var(--glass-rim-bottom)) border-box;
+  --washes: radial-gradient(60rem 40rem at 85% -10%, var(--wash-1), transparent 70%),
+    radial-gradient(50rem 36rem at -10% 45%, var(--wash-2), transparent 70%),
+    radial-gradient(56rem 40rem at 100% 100%, var(--wash-1), transparent 70%);
 }
 
 @theme inline {
@@ -127,6 +159,7 @@
 /* Dark zones paint their own background and text, whatever the page theme. */
 .zone-dark {
   background-color: var(--bg);
+  background-image: var(--washes);
   color: var(--ink);
   color-scheme: dark;
 }

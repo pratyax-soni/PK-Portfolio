@@ -116,9 +116,9 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
     position: relative;
     overflow: hidden;
     border-radius: var(--radius-card);
-    background: var(--surface);
-    border: 1px solid var(--hairline);
-    box-shadow: var(--shadow-lift);
+    background: var(--glass-bg);
+    border: 1px solid transparent;
+    box-shadow: var(--glass-shine), var(--shadow-lift);
   }
   .fill {
     width: 100%;
@@ -182,9 +182,10 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
     align-items: center;
     gap: 0.6rem;
     padding: 0.45rem 0.6rem;
-    border: 1px solid var(--hairline);
+    border: 1px solid transparent;
     border-radius: var(--radius-input);
-    background: var(--bg);
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shine);
   }
   .chip {
     font-size: 0.68rem;

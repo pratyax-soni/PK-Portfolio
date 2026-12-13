@@ -215,8 +215,20 @@ const facts = [
   .panel {
     border-radius: var(--radius-panel);
     padding: clamp(1.75rem, 4vw, 3.5rem);
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    background: var(--glass-bg-strong);
     text-align: center;
+    border: 1px solid transparent;
+    box-shadow: var(--glass-shine);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  /* The canvas behind redraws on scroll; blurring it every frame is too slow on phones. */
+  @media (pointer: coarse) {
+    .panel {
+      background: var(--glass-bg-strong);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
   .panel-title {
     font-size: var(--step-5);
