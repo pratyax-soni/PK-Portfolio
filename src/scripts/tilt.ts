@@ -1,5 +1,5 @@
 /**
- * Pointer tilt: an element marked [data-tilt] leans a few degrees toward the mouse, like a card held in the hand.
+ * Pointer effects. Tilt: an element marked [data-tilt] leans a few degrees toward the mouse, like a card held in the hand.
  * [data-tilt="6"] sets the most it leans, in degrees (default 5). Each child [data-spot] light follows the pointer.
  *
  * Uses the CSS `rotate` property (axis + angle), not `transform`, so it adds to whatever the reveal or entrance
@@ -51,9 +51,49 @@ function bind(el: HTMLElement) {
   });
 }
 
+/**
+ * Magnetic buttons ([data-magnetic], two on the site at most): when the mouse comes near, the button leans toward it
+ * (up to 10px) and springs back when it leaves. Uses the CSS `translate` property, so hover and press styles still work.
+ */
+const magnets = new Set<HTMLElement>();
+let mFrame = 0;
+let mx = 0;
+let my = 0;
+
+function pull() {
+  mFrame = 0;
+  for (const el of magnets) {
+    const r = el.getBoundingClientRect();
+    const dx = mx - (r.left + r.width / 2);
+    const dy = my - (r.top + r.height / 2);
+    const reach = Math.max(r.width, r.height) / 2 + 60;
+    const d = Math.hypot(dx, dy);
+    if (off() || d > reach) {
+      if (el.style.translate) el.style.translate = '';
+      el.classList.remove('is-pulled');
+      continue;
+    }
+    const k = (1 - d / reach) * 0.35;
+    const tx = Math.max(-10, Math.min(10, dx * k));
+    const ty = Math.max(-8, Math.min(8, dy * k));
+    el.classList.add('is-pulled');
+    el.style.translate = `${tx.toFixed(1)}px ${ty.toFixed(1)}px`;
+  }
+}
+
+function onMove(e: PointerEvent) {
+  if (e.pointerType !== 'mouse') return;
+  mx = e.clientX;
+  my = e.clientY;
+  if (!mFrame) mFrame = requestAnimationFrame(pull);
+}
+
 function init() {
   document.querySelectorAll<HTMLElement>('[data-tilt]').forEach(bind);
+  magnets.clear();
+  document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => magnets.add(el));
 }
+addEventListener('pointermove', onMove, { passive: true });
 
 init();
 document.addEventListener('astro:page-load', init);

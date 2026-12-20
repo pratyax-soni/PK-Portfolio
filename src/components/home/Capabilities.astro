@@ -43,6 +43,7 @@ const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight
     {cards.map((c, i) => (
       <li class="cap zone-dark" style={`--shade:${i % 4}`} data-tilt="4">
         <span class="spot" aria-hidden="true"><span class="light" data-spot></span></span>
+        <span class="holo" aria-hidden="true"><span class="foil" data-spot></span></span>
         <span class="spot-rim" aria-hidden="true"><span class="light" data-spot></span></span>
         <p class="cap-num tabular-nums">{String(i + 1).padStart(2, '0')}</p>
         <h3 class="cap-title"><a href={`/services/${c.slug}`} class="cap-link">{c.title}</a></h3>
@@ -180,8 +181,41 @@ const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight
     opacity: 0;
     transition: opacity var(--dur-card) var(--ease);
   }
-  .spot {
+  .spot,
+  .holo {
     z-index: -1;
+  }
+  /* Holographic foil: rainbow bands centred on the mouse, so they slide across the card as it tilts. Screen-blended
+     at low strength under the text (CSS only; the site uses no WebGL). */
+  .holo {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: screen;
+    transition: opacity var(--dur-card) var(--ease);
+  }
+  .foil {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 60rem;
+    height: 60rem;
+    margin: -30rem 0 0 -30rem;
+    background: repeating-linear-gradient(
+        115deg,
+        #ff7ad9 0%,
+        #ffd27a 6%,
+        #7affc4 12%,
+        #7ad7ff 18%,
+        #a98bff 24%,
+        #ff7ad9 30%
+      );
+    -webkit-mask: radial-gradient(closest-side, #000 15%, transparent 75%);
+    mask: radial-gradient(closest-side, #000 15%, transparent 75%);
+    opacity: 0.16;
   }
   .spot-rim {
     inset: -1px;
@@ -208,11 +242,15 @@ const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight
     width: 14rem;
     height: 14rem;
     margin: -7rem 0 0 -7rem;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 85%, white), transparent);
+    /* Holographic rim: a rainbow ring of light that follows the mouse along the card edge. */
+    background: conic-gradient(from 0deg, #ff7ad9, #ffd27a, #7affc4, #7ad7ff, #a98bff, #ff7ad9);
+    -webkit-mask: radial-gradient(closest-side, #000 25%, transparent);
+    mask: radial-gradient(closest-side, #000 25%, transparent);
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .cap:global(.is-tilting) .spot,
-    .cap:global(.is-tilting) .spot-rim {
+    .cap:global(.is-tilting) .spot-rim,
+    .cap:global(.is-tilting) .holo {
       opacity: 1;
     }
   }

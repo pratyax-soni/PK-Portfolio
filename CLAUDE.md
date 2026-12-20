@@ -215,3 +215,7 @@ TODO.md (founder photos, project screenshots, resume PDF).
 - Pointer tilt (`scripts/tilt.ts`, `data-tilt`): hero collage and capability cards lean toward the mouse via the CSS `rotate`
   property (adds to reveal transforms), with `[data-spot]` lights moved by transform. Mouse only; off with reduced motion or the
   Motion switch. It is interaction, not drift: keep it to these two places.
+- Founder-requested (Dec 2026): a curl-noise flow field behind the hero (`scripts/curl.ts`, 2D canvas, loaded after page load +
+  idle, runs only on screen, 30 fps and fewer lines on phones, still picture with reduced motion / Motion off). It is the one
+  drifting element besides the Globe. Holographic foil on the capability cards is CSS only (no WebGL). The two magnetic buttons
+  (`data-magnetic`) are the hero's "Explore our work" and the contact section's "Start a project": the limit is used.

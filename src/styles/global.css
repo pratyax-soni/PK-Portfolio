@@ -329,6 +329,20 @@ body::before {
   .btn-ghost:hover {
     background: var(--glass-bg-strong);
   }
+  /* Magnetic buttons (scripts/tilt.ts): follow the mouse quickly, then spring back with a small overshoot. */
+  .btn[data-magnetic] {
+    transition:
+      translate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+      transform var(--dur-fast) var(--ease),
+      background-color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+  .btn[data-magnetic].is-pulled {
+    transition-property: translate, transform, background-color, border-color, color;
+    transition-duration: 0.18s, var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-fast);
+    transition-timing-function: var(--ease);
+  }
   .btn-sm {
     min-height: 2.5rem;
     padding: 0.45rem 0.9rem;
