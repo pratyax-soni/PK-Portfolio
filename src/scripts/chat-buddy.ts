@@ -61,3 +61,5 @@ if (toggle && buddy) {
   });
   window.setTimeout(act, 12000);
 }
+
+export {};
