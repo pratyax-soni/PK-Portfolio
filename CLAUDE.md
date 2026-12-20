@@ -223,5 +223,10 @@ TODO.md (founder photos, project screenshots, resume PDF).
   the Globe. The problems board story repeats while on screen (founder-requested), paused by the Motion switch.
 - Ask us buddy (founder-requested, Dec 2026, `scripts/chat-buddy.ts`): every 14–26 s (max 10 a page) the chat button hops,
   wiggles, looks around or spins, or a small face peeks in from the top or right edge with a short line; a click opens the
-  chat. Only while the chat is closed and the tab visible; none with reduced motion or Motion off. Holographic foil on the capability cards is CSS only (no WebGL). The two magnetic buttons
+  chat. Only while the chat is closed and the tab visible; none with reduced motion or Motion off.
+  PK Buddy (founder-requested, Dec 2026): the mascot (navy PK hoodie, glasses) drawn in `public/pk-buddy.svg`, fetched by
+  chat-buddy.ts when idle and inlined so CSS can move his parts. States on `.pkb[data-state]`: away, peek, greeting, wave,
+  idle, interacting, chat-open (beside the chat window, or over its top on phones). Tucks out while scrolling; aria-hidden
+  (the Ask us button is the real control); static with reduced motion / Motion off. If the SVG fails, the small face peeks
+  instead. No Rive or React for him (dependency / 68 KB). The chat code (chat.ts, /api/chat) knows nothing about him. Holographic foil on the capability cards is CSS only (no WebGL). The two magnetic buttons
   (`data-magnetic`) are the hero's "Explore our work" and the contact section's "Start a project": the limit is used.

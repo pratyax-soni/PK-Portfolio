@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 160" width="140" height="160" aria-hidden="true" focusable="false">
+  <!-- PK Buddy, the PK Solutions mascot. Drawn by hand; parts with a class are moved by ChatWidget.astro's CSS. -->
+  <defs>
+    <linearGradient id="pkb-hood" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#2B3A7A"/>
+      <stop offset="0.55" stop-color="#1A2350"/>
+      <stop offset="1" stop-color="#10152F"/>
+    </linearGradient>
+    <radialGradient id="pkb-skin" cx="0.4" cy="0.36" r="0.75">
+      <stop offset="0" stop-color="#F1C6A1"/>
+      <stop offset="0.55" stop-color="#D9A07A"/>
+      <stop offset="1" stop-color="#B27150"/>
+    </radialGradient>
+    <radialGradient id="pkb-hand" cx="0.4" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#EDBE97"/>
+      <stop offset="1" stop-color="#C98B63"/>
+    </radialGradient>
+    <radialGradient id="pkb-hair" cx="0.38" cy="0.2" r="0.85">
+      <stop offset="0" stop-color="#3B404C"/>
+      <stop offset="1" stop-color="#14161B"/>
+    </radialGradient>
+    <linearGradient id="pkb-lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7895FF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Waving arm: behind the body, hidden until a wave. -->
+  <g class="pkb-arm">
+    <path d="M32 152C23 134 18 118 20 102" fill="none" stroke="#1E2A5E" stroke-width="15" stroke-linecap="round"/>
+    <path d="M20 106L20.4 100" fill="none" stroke="#10152F" stroke-width="15.5" stroke-linecap="round"/>
+    <rect x="12.6" y="76" width="4" height="12" rx="2" fill="url(#pkb-hand)"/>
+    <rect x="16.8" y="73.2" width="4" height="13" rx="2" fill="url(#pkb-hand)"/>
+    <rect x="21" y="73.8" width="4" height="13" rx="2" fill="url(#pkb-hand)"/>
+    <rect x="25.1" y="76.8" width="3.7" height="11" rx="1.85" fill="url(#pkb-hand)"/>
+    <ellipse cx="29" cy="91" rx="2.7" ry="5.2" transform="rotate(32 29 91)" fill="url(#pkb-hand)"/>
+    <ellipse cx="20.6" cy="91" rx="8.6" ry="8.4" fill="url(#pkb-hand)"/>
+  </g>
+
+  <!-- Hood behind the neck, neck, hoodie. -->
+  <path d="M36 122C34 101 50 92 70 92C90 92 106 101 104 122Z" fill="#10152F"/>
+  <path d="M60 86H80V110Q70 116 60 110Z" fill="#B87A55"/>
+  <path d="M12 160C14 133 30 117 54 112Q70 121 86 112C110 117 126 133 128 160Z" fill="url(#pkb-hood)"/>
+  <path d="M50 112C56 125 84 125 90 112" fill="none" stroke="#0C1028" stroke-width="5" stroke-linecap="round"/>
+  <path d="M62 121L60.5 142M78 121L79.5 142" stroke="#C9D2F5" stroke-width="2" stroke-linecap="round"/>
+  <path d="M60.5 141V145M79.5 141V145" stroke="#7895FF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 146C34 138 38 134 42 132M110 146C106 138 102 134 98 132" fill="none" stroke="#0C1028" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- The PK mark on the chest. -->
+  <g transform="translate(90 127) scale(0.3)">
+    <rect width="48" height="48" rx="10" fill="#0B0D10" stroke="#7895FF" stroke-opacity="0.7" stroke-width="3"/>
+    <g transform="translate(22 24) scale(0.72) translate(-24 -24)" fill="#F4F4F2">
+      <path d="M9 12h5a7.5 7.5 0 0 1 0 15v9H9z"/>
+      <path d="M24.5 12H29v12l5-12h5l-5.5 12 5.5 12h-5l-5-12v12h-4.5z"/>
+    </g>
+    <rect x="36.6" y="29.4" width="4.6" height="3.2" fill="#7895FF"/>
+  </g>
+
+  <!-- Head (moved down a little to sit on the neck). -->
+  <g transform="translate(0 5)">
+  <ellipse cx="41" cy="63" rx="5.6" ry="8.2" fill="#C88B64"/>
+  <ellipse cx="99" cy="63" rx="5.6" ry="8.2" fill="#B87A55"/>
+  <path d="M40 58C40 36 54 26 70 26C86 26 100 36 100 58C100 80 88 96 70 96C52 96 40 80 40 58Z" fill="url(#pkb-skin)"/>
+  <path d="M38 62C33 36 48 17 71 17C94 17 108 34 102 62C101 52 97 45 90 40C84 46 70 47 58 43C52 47 46 51 42 58Z" fill="url(#pkb-hair)"/>
+  <path d="M58 43C63 34 76 30 89 34C80 37 69 40 58 43Z" fill="#23262E"/>
+  <path d="M50 28C58 22 73 20 84 23" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="3" stroke-linecap="round"/>
+
+  <g class="pkb-brows" fill="none" stroke="#1B1D22" stroke-width="2.6" stroke-linecap="round">
+    <path d="M50 50Q57 46 64 49"/>
+    <path d="M76 49Q83 46 90 50"/>
+  </g>
+
+  <g class="pkb-eye">
+    <ellipse cx="57" cy="62" rx="4.5" ry="4.9" fill="#FFFFFF"/>
+    <g class="pkb-pupil">
+      <circle cx="57" cy="62.4" r="3.1" fill="#4A2E1E"/>
+      <circle cx="57" cy="62.4" r="1.6" fill="#0B0D10"/>
+      <circle cx="58.1" cy="61.1" r="0.95" fill="#FFFFFF"/>
+    </g>
+  </g>
+  <g class="pkb-eye">
+    <ellipse cx="83" cy="62" rx="4.5" ry="4.9" fill="#FFFFFF"/>
+    <g class="pkb-pupil">
+      <circle cx="83" cy="62.4" r="3.1" fill="#4A2E1E"/>
+      <circle cx="83" cy="62.4" r="1.6" fill="#0B0D10"/>
+      <circle cx="84.1" cy="61.1" r="0.95" fill="#FFFFFF"/>
+    </g>
+  </g>
+
+  <!-- Glasses. -->
+  <g fill="url(#pkb-lens)" stroke="#15171C" stroke-width="2.2">
+    <rect x="47" y="54" width="20" height="15" rx="5.5"/>
+    <rect x="73" y="54" width="20" height="15" rx="5.5"/>
+  </g>
+  <path d="M67 60Q70 57.5 73 60M47 59L41.5 58M93 59L98.5 58" fill="none" stroke="#15171C" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M50.5 57.6L54.5 56.5M76.5 57.6L80.5 56.5" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.2" stroke-linecap="round"/>
+
+  <!-- Nose, cheeks, smile. -->
+  <path d="M70.5 66C68.8 71 68.3 74 71.2 75" fill="none" stroke="#A8694A" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="51.5" cy="75.5" rx="5" ry="3" fill="#E07F6E" fill-opacity="0.24"/>
+  <ellipse cx="88.5" cy="75.5" rx="5" ry="3" fill="#E07F6E" fill-opacity="0.24"/>
+  <path class="pkb-mouth" d="M60 80Q70 91 80 80Q70 84.5 60 80Z" fill="#7A3328"/>
+  <path d="M62.4 81.1Q70 84.2 77.6 81.1Q70 83.4 62.4 81.1Z" fill="#FFFFFF" fill-opacity="0.92"/>
+
+  <!-- Blue rim light from the dark site behind him. -->
+  <g fill="none" stroke="#7895FF" stroke-linecap="round">
+    <path d="M40.5 56C36 42 43 25 60 19" stroke-width="2" stroke-opacity="0.8"/>
+    <path d="M42 70C44 79 47 85 52 90" stroke-width="1.8" stroke-opacity="0.7"/>
+    <path d="M101.5 46C104.5 56 103 64 100.5 70" stroke-width="1.6" stroke-opacity="0.45"/>
+  </g>
+  </g>
+  <g fill="none" stroke="#7895FF" stroke-linecap="round">
+    <path d="M14 158C16 138 28 121 48 114" stroke-width="2.2" stroke-opacity="0.8"/>
+    <path d="M93 115C112 121 124 137 126 158" stroke-width="1.8" stroke-opacity="0.45"/>
+  </g>
+
+  <!-- What the mouse can click: head and body only. -->
+  <path class="pkb-hit" d="M38 50C38 22 102 22 102 50C102 76 96 100 128 160H12C44 100 38 76 38 50Z" fill="transparent"/>
+</svg>
