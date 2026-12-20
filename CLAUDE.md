@@ -220,5 +220,8 @@ TODO.md (founder photos, project screenshots, resume PDF).
   one fixed in BaseLayout, plus a sticky one in each dark zone that paints its own background — home lower half, footer;
   not on owner pages). Loaded after page load + idle, each runs only on screen, 30 fps and fewer lines on phones, still
   picture with reduced motion / Motion off. Keep its lines faint (text contrast). It is the one drifting element besides
-  the Globe. The problems board story repeats while on screen (founder-requested), paused by the Motion switch. Holographic foil on the capability cards is CSS only (no WebGL). The two magnetic buttons
+  the Globe. The problems board story repeats while on screen (founder-requested), paused by the Motion switch.
+- Ask us buddy (founder-requested, Dec 2026, `scripts/chat-buddy.ts`): every 14–26 s (max 10 a page) the chat button hops,
+  wiggles, looks around or spins, or a small face peeks in from the top or right edge with a short line; a click opens the
+  chat. Only while the chat is closed and the tab visible; none with reduced motion or Motion off. Holographic foil on the capability cards is CSS only (no WebGL). The two magnetic buttons
   (`data-magnetic`) are the hero's "Explore our work" and the contact section's "Start a project": the limit is used.
