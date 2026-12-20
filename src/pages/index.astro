@@ -5,6 +5,8 @@ import Globe from '../components/home/Globe.astro';
 import Problem from '../components/home/Problem.astro';
 import Capabilities from '../components/home/Capabilities.astro';
 import Process from '../components/home/Process.astro';
+import AiShowcase from '../components/ai/AiShowcase.astro';
+import Section from '../components/ui/Section.astro';
 import Showcase from '../components/home/Showcase.astro';
 import SelectedWork from '../components/home/SelectedWork.astro';
 import Founders from '../components/home/Founders.astro';
@@ -26,6 +28,9 @@ const jsonLd = graph(organization(Astro.site, capabilityNames), website(Astro.si
   <Globe />
   <Problem />
   <Capabilities />
+  <Section labelledby="ai-show-title" rule={false}>
+    <AiShowcase />
+  </Section>
   <Process />
   <!-- The page fades from the light top into the dark lower half. -->
   <div class="to-dark" aria-hidden="true"></div>

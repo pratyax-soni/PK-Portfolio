@@ -46,6 +46,10 @@ const showsMobileBar = !admin && cleanPath(Astro.url.pathname) !== '/contact';
         };
         root.dataset.themePref = pref;
         apply();
+        // Animations the visitor paused stay paused (MotionToggle).
+        try {
+          if (localStorage.getItem('pk-motion') === 'off') root.dataset.motion = 'off';
+        } catch {}
         media.addEventListener('change', apply);
         // Scroll-reveal safety net: if the reveal script hasn't started in 2.5s, show everything.
         setTimeout(() => root.classList.contains('reveal-ready') || root.classList.add('reveal-off'), 2500);

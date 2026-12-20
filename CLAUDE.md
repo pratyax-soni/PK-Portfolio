@@ -104,7 +104,11 @@ Content server-rendered; clean slugs; descriptive internal links; local-intent p
 ## Motion
 Motion One (`motion` package) for reveal/stagger via IntersectionObserver. Lenis smooth scroll,
 desktop only (not installed yet — ask before adding). View Transitions with graceful degradation.
-ONE scroll showpiece only (the Globe canvas, drawn on scroll, never a loop). No WebGL or video.
+ONE scroll showpiece (the Globe canvas, drawn on scroll, never a loop), plus the founder-approved AI showcase (Dec 2026,
+`components/ai/AiShowcase.astro`, home + /services/ai-integration): a hand-projected 3D core on a 2D canvas
+(`scripts/core3d.ts`, ~2.5 KB, loaded near the screen, loops only while visible) and a CSS pipeline that animates only
+while on screen. Still no WebGL, Three.js or video. Looping animations obey the header Motion switch
+(`MotionToggle.astro` → html[data-motion="off"], stored as `pk-motion`) and prefers-reduced-motion.
 Micro: max 2 magnetic links, underline draw, counters run once.
 Transform + opacity only. Every animation has a `prefers-reduced-motion` static fallback.
 

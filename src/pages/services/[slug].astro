@@ -9,6 +9,7 @@ import Faq from '../../components/ui/Faq.astro';
 import HowItWorks from '../../components/home/HowItWorks.astro';
 import FinalCta from '../../components/home/FinalCta.astro';
 import Pricing from '../../components/services/Pricing.astro';
+import AiShowcase from '../../components/ai/AiShowcase.astro';
 import { cleanPath, contactHref } from '../../config/site';
 import { graph, ldJson, organization, service as serviceLd } from '../../lib/schema';
 
@@ -67,6 +68,15 @@ const jsonLd = graph(
         </div>
       </div>
     </header>
+
+    {service.id === 'ai-integration' && (
+      <Section labelledby="ai-show-title">
+        <AiShowcase
+          heading="What an AI integration looks like"
+          intro="Turn the core, then pick an example below. Every project follows the same safe pattern: your data in, grounded AI with a spending cap, a person checking what matters, a useful result out."
+        />
+      </Section>
+    )}
 
     {data.forWho.length > 0 && (
       <Section labelledby="for-title">

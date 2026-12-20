@@ -1,0 +1,534 @@
+---
+/**
+ * "How AI fits into your business": a 3D AI core (canvas, src/scripts/core3d.ts, loaded when near the screen) and an
+ * animated 2D pipeline (Input → Grounded AI + spending cap → person takes over → result) with three example tabs.
+ * Founder-approved second showpiece (Dec 2026), used on the home page and /services/ai-integration.
+ *
+ * Motion: CSS only for the pipeline (transform + opacity). Paused by html[data-motion="off"] (MotionToggle) and
+ * off entirely under prefers-reduced-motion. Running costs match Studio settings → Starting prices.
+ */
+interface Props {
+  /** Heading level and wording differ a little between the home page and the AI service page. */
+  heading?: string;
+  intro?: string;
+}
+const {
+  heading = 'How AI fits into your business, safely',
+  intro = 'We connect proven AI services to your own data and tools. Answers come only from your documents, a person takes over when the AI is unsure, and a monthly cap keeps the bill fixed.',
+} = Astro.props;
+
+const flows = {
+  whatsapp: {
+    tab: 'WhatsApp support bot',
+    nodes: [
+      { step: 'Input', title: 'WhatsApp or website', sub: "A customer's question", meta: 'Webhook + sign-in check' },
+      { step: 'AI', title: 'Grounded AI', sub: 'Answers only from your documents', meta: 'Python or .NET · your choice of AI', cap: 'Monthly spending cap' },
+      { step: 'Check', title: 'Person takes over', sub: 'Unsure answers go to your staff', meta: 'Every answer is logged' },
+      { step: 'Result', title: 'Instant reply', sub: 'Saved to your records' },
+    ],
+    desc: 'Answers the same customer questions all day from your catalogue and FAQs, and hands real orders and complaints to your staff.',
+    cost: '₹1,500–4,500 a month ($20–55)',
+    time: '2–3 weeks, scope fixed in writing',
+  },
+  invoice: {
+    tab: 'Invoice reading',
+    nodes: [
+      { step: 'Input', title: 'PDF or photo of a bill', sub: 'Sent on WhatsApp or email', meta: 'Text read from the image' },
+      { step: 'AI', title: 'Structured AI', sub: 'Pulls out items, totals and GST', meta: 'ASP.NET or Python · vision AI', cap: 'Monthly spending cap' },
+      { step: 'Check', title: 'Review screen', sub: "Flags totals it isn't sure of", meta: 'Approve or fix in one click' },
+      { step: 'Result', title: 'Clean entries', sub: 'In your sheet or accounts' },
+    ],
+    desc: 'Turns supplier bills and receipts into checked spreadsheet or accounting entries, with a quick sign-off screen for your team.',
+    cost: '₹800–2,500 a month ($10–30)',
+    time: 'About 2 weeks, scope fixed in writing',
+  },
+  local: {
+    tab: 'Private local AI search',
+    nodes: [
+      { step: 'Input', title: 'Your own files', sub: 'PDFs, SOPs, contracts', meta: 'Synced from an office folder' },
+      { step: 'AI', title: 'Local AI model', sub: 'Runs on your own server', meta: 'Python · local search index', cap: 'No per-question AI fees' },
+      { step: 'Check', title: 'Access by role', sub: 'Private network only', meta: 'Files stay in your office' },
+      { step: 'Result', title: 'Answer with source', sub: 'Shows the page it came from' },
+    ],
+    desc: 'Search and short summaries across your private company documents with a model on your own hardware. Nothing is uploaded to an outside AI service.',
+    cost: 'No AI fees: it runs on your hardware',
+    time: '3–4 weeks, scope fixed in writing',
+  },
+};
+const first = flows.whatsapp;
+---
+
+<div class="ai-show" data-ai-show data-flows={JSON.stringify(flows)}>
+  <div class="grid items-center gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-5" data-reveal>
+      <h2 id="ai-show-title" class="text-step-5">{heading}</h2>
+      <p class="mt-5 text-step-1 text-muted">{intro}</p>
+      <ul class="facts mt-8" role="list">
+        <li>Works with OpenAI, Anthropic, Google or a private local model</li>
+        <li>Answers grounded in your own documents</li>
+        <li>A person takes over when the AI is unsure</li>
+        <li>A monthly cap on AI spending</li>
+      </ul>
+    </div>
+
+    <div class="lg:col-span-7" data-reveal>
+      <div class="core glass" data-core>
+        <canvas class="core-canvas" data-core-canvas aria-hidden="true"></canvas>
+        <p class="chip chip-a glass-strong"><span><span class="dot" aria-hidden="true"></span>Grounded answers</span><small>Your documents only</small></p>
+        <p class="chip chip-b glass-strong">Person takes over + spending cap<small>A hard monthly limit</small></p>
+        <div class="core-bar">
+          <div class="modes glass-strong" role="group" aria-label="3D view">
+            <button type="button" data-core-mode="neural" aria-pressed="true">AI core</button>
+            <button type="button" data-core-mode="data" aria-pressed="false">Data</button>
+            <button type="button" data-core-mode="local" aria-pressed="false">Private</button>
+          </div>
+          <span class="hint glass-strong">Move or drag to turn it</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-wrap glass mt-12" data-reveal>
+    <div class="flex flex-wrap items-end justify-between gap-5">
+      <div>
+        <h3 class="text-step-3">See it work</h3>
+        <p class="mt-2 text-muted">Pick an example to see where the data goes.</p>
+      </div>
+      <div class="tabs" role="group" aria-label="Example">
+        {
+          Object.entries(flows).map(([key, f], i) => (
+            <button type="button" data-flow={key} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {f.tab}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <ol class="pipe mt-8" role="list">
+      {
+        first.nodes.map((n, i) => (
+          <>
+            <li class:list={['node', i === 1 && 'node-ai', i === 3 && 'node-out']} data-node={i}>
+              <span class="step">
+                {i + 1}. {n.step}
+              </span>
+              <span class="n-title" data-f="title">{n.title}</span>
+              <span class="n-sub" data-f="sub">{n.sub}</span>
+              {'meta' in n && n.meta && <span class="n-meta" data-f="meta">{n.meta}</span>}
+              {i === 1 && 'cap' in n && <span class="n-cap" data-f="cap">✓ {n.cap}</span>}
+            </li>
+            {i < 3 && (
+              <li class="link" aria-hidden="true">
+                <span class="run" style={`--d:${i * 0.55}s`}>
+                  <span class="packet" />
+                </span>
+              </li>
+            )}
+          </>
+        ))
+      }
+    </ol>
+
+    <dl class="details mt-8" aria-live="polite">
+      <div>
+        <dt>What it solves</dt>
+        <dd data-f="desc">{first.desc}</dd>
+      </div>
+      <div>
+        <dt>AI running cost</dt>
+        <dd data-f="cost" class="strong">{first.cost}</dd>
+      </div>
+      <div>
+        <dt>Typical delivery</dt>
+        <dd data-f="time" class="strong">{first.time}</dd>
+      </div>
+    </dl>
+  </div>
+</div>
+
+<script>
+  type Node = { title: string; sub: string; meta?: string; cap?: string };
+  type Flow = { nodes: Node[]; desc: string; cost: string; time: string };
+  const box = document.querySelector<HTMLElement>('[data-ai-show]');
+  if (box) {
+    const flows = JSON.parse(box.dataset.flows ?? '{}') as Record<string, Flow>;
+    const set = (el: Element | null, text?: string) => el && text !== undefined && (el.textContent = text);
+    box.querySelectorAll<HTMLButtonElement>('[data-flow]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const f = flows[b.dataset.flow ?? ''];
+        if (!f) return;
+        box.querySelectorAll('[data-flow]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        f.nodes.forEach((n, i) => {
+          const el = box.querySelector(`[data-node="${i}"]`);
+          if (!el) return;
+          set(el.querySelector('[data-f="title"]'), n.title);
+          set(el.querySelector('[data-f="sub"]'), n.sub);
+          set(el.querySelector('[data-f="meta"]'), n.meta);
+          set(el.querySelector('[data-f="cap"]'), n.cap && `✓ ${n.cap}`);
+        });
+        set(box.querySelector('[data-f="desc"]'), f.desc);
+        set(box.querySelector('[data-f="cost"]'), f.cost);
+        set(box.querySelector('[data-f="time"]'), f.time);
+      }),
+    );
+
+    // The pipeline animates only while it is on screen (off-screen CSS animations still cost time on phones).
+    const pipe = box.querySelector<HTMLElement>('.pipe');
+    if (pipe) new IntersectionObserver(([e]) => pipe.toggleAttribute('data-live', e.isIntersecting)).observe(pipe);
+
+    // The 3D core's script is fetched only when the panel is about to be seen.
+    const core = box.querySelector('[data-core]');
+    if (core) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            import('../../scripts/core3d');
+          }
+        },
+        { rootMargin: '300px' },
+      );
+      io.observe(core);
+    }
+  }
+</script>
+
+<style>
+  .facts {
+    display: grid;
+    gap: 0.7rem;
+  }
+  .facts li {
+    position: relative;
+    padding-left: 1.6rem;
+  }
+  .facts li::before {
+    content: '';
+    position: absolute;
+    left: 0.2rem;
+    top: 0.45em;
+    width: 0.7rem;
+    height: 0.38rem;
+    border-left: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    transform: rotate(-45deg);
+  }
+
+  /* ── 3D panel ── */
+  .core {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    border-radius: var(--radius-panel);
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  .core-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  .core-canvas:active {
+    cursor: grabbing;
+  }
+  .chip {
+    position: absolute;
+    display: grid;
+    gap: 0.1rem;
+    max-width: 16rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: var(--radius-card);
+    font-size: var(--step--1);
+    font-weight: 500;
+    line-height: 1.35;
+    pointer-events: none;
+  }
+  .chip small {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .chip-a {
+    top: 1rem;
+    left: 1rem;
+  }
+  .chip-b {
+    right: 1rem;
+    bottom: 4.25rem;
+  }
+  .dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.45rem;
+    border-radius: 50%;
+    background: #10b981;
+  }
+  .core-bar {
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .modes,
+  .tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+  }
+  .modes button,
+  .tabs button {
+    min-height: 2.25rem;
+    padding: 0 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: var(--step--1);
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  .modes button[aria-pressed='true'],
+  .tabs button[aria-pressed='true'] {
+    color: var(--on-primary);
+    background: var(--primary);
+  }
+  .modes button:focus-visible,
+  .tabs button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .tabs {
+    border: 1px solid var(--hairline);
+    background: var(--glass-bg-strong);
+  }
+  .hint {
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  /* Phones: a square panel so the core is bigger; the second label is dropped (the list beside it says the same). */
+  @media (max-width: 40rem) {
+    .core {
+      aspect-ratio: 1;
+    }
+    .hint,
+    .chip small,
+    .chip-b {
+      display: none;
+    }
+    .tabs {
+      display: grid;
+      width: 100%;
+      border-radius: var(--radius-card);
+    }
+    .tabs button {
+      border-radius: 0.75rem;
+      text-align: left;
+    }
+  }
+
+  /* ── 2D pipeline ── */
+  .pipe-wrap {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--radius-panel);
+  }
+  .pipe {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .node {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-card);
+    background: var(--glass-bg-strong);
+  }
+  .node-ai {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent) inset;
+  }
+  .node-out {
+    color: var(--on-primary);
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .node-out .step,
+  .node-out .n-sub {
+    color: inherit;
+    opacity: 0.8;
+  }
+  .step {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .n-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+  .n-sub {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .n-meta {
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .n-cap {
+    font-size: var(--step--1);
+    color: #0f8a63;
+  }
+  :global([data-theme='dark']) .n-cap,
+  :global(.zone-dark) .n-cap {
+    color: #34d399;
+  }
+
+  /* Links between nodes: a dashed line that flows and a dot that travels along it. Column on phones, row on wide screens. */
+  .link {
+    position: relative;
+    height: 2.5rem;
+    width: 3px;
+    margin-inline: auto;
+    overflow: hidden;
+    opacity: 0.85;
+  }
+  .link::before {
+    content: '';
+    position: absolute;
+    inset: -12px 0 0;
+    background: repeating-linear-gradient(to bottom, var(--accent) 0 6px, transparent 6px 12px);
+  }
+  .run {
+    position: absolute;
+    inset: 0;
+    transform: translateY(-100%);
+  }
+  .packet {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 9px;
+    height: 9px;
+    margin-left: -4.5px;
+    border-radius: 50%;
+    background: #f97316;
+    box-shadow: 0 0 10px 2px rgb(249 115 22 / 0.7);
+  }
+  @media (min-width: 60rem) {
+    .pipe {
+      grid-template-columns: 1fr 3.5rem 1.15fr 3.5rem 1fr 3.5rem 0.85fr;
+      align-items: center;
+    }
+    .link {
+      height: 3px;
+      width: 100%;
+    }
+    .link::before {
+      inset: 0 0 0 -12px;
+      background: repeating-linear-gradient(to right, var(--accent) 0 6px, transparent 6px 12px);
+    }
+    .run {
+      transform: translateX(-100%);
+    }
+    .packet {
+      left: auto;
+      right: 0;
+      top: 50%;
+      bottom: auto;
+      margin: -4.5px 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pipe[data-live] .run {
+      animation: run-down 1.8s linear var(--d, 0s) infinite;
+    }
+    .pipe[data-live] .link::before {
+      animation: dash-down 0.6s linear infinite;
+    }
+    @media (min-width: 60rem) {
+      .run {
+        animation-name: run-across;
+      }
+      .link::before {
+        animation-name: dash-across;
+      }
+    }
+    :global(html[data-motion='off']) .run,
+    :global(html[data-motion='off']) .link::before {
+      animation-play-state: paused;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .packet {
+      display: none;
+    }
+  }
+  @keyframes run-down {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes dash-down {
+    to {
+      transform: translateY(12px);
+    }
+  }
+  @keyframes dash-across {
+    to {
+      transform: translateX(12px);
+    }
+  }
+  @keyframes run-across {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  .details {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+  }
+  @media (min-width: 48rem) {
+    .details {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+  .details dt {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .details dd {
+    margin-top: 0.35rem;
+  }
+  .details .strong {
+    font-weight: 500;
+  }
+</style>

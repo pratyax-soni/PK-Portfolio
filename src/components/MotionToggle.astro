@@ -1,0 +1,43 @@
+---
+/**
+ * Pauses or plays the looping animations (3D AI core, AI pipeline). The choice is kept in localStorage ('pk-motion')
+ * and applied before paint by BaseLayout's inline script as html[data-motion="off"]. Animations also stay still for
+ * visitors whose device asks for reduced motion, whatever this says. Styles live with .theme-toggle in Header.astro.
+ */
+---
+
+<div class="theme-toggle motion-toggle">
+  <button type="button" data-motion-btn aria-pressed="false" title="Pause animations">
+    <svg class="i-pause" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor">
+      <rect x="5" y="4" width="3.2" height="12" rx="1"></rect>
+      <rect x="11.8" y="4" width="3.2" height="12" rx="1"></rect>
+    </svg>
+    <svg class="i-play" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor">
+      <path d="M6 4.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L7.2 3.5A.8.8 0 0 0 6 4.2Z"></path>
+    </svg>
+    <span class="sr-only">Pause animations</span>
+  </button>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const sync = () => {
+    const off = root.dataset.motion === 'off';
+    document.querySelectorAll<HTMLButtonElement>('[data-motion-btn]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(off));
+      b.title = off ? 'Animations paused: play them' : 'Pause animations';
+    });
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-motion-btn]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const off = root.dataset.motion !== 'off';
+      if (off) root.dataset.motion = 'off';
+      else delete root.dataset.motion;
+      try {
+        localStorage.setItem('pk-motion', off ? 'off' : 'on');
+      } catch {}
+      sync();
+    }),
+  );
+  sync();
+</script>

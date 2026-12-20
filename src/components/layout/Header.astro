@@ -7,6 +7,7 @@
  */
 import { cleanPath, contactHref, nav } from '../../config/site';
 import ThemeToggle from '../ThemeToggle.astro';
+import MotionToggle from '../MotionToggle.astro';
 import Logo from '../brand/Logo.astro';
 
 const path = cleanPath(Astro.url.pathname);
@@ -33,7 +34,10 @@ const startHref = contactHref(path);
     </nav>
 
     <div class="desk-only">
-      <ThemeToggle />
+      <div class="toggles">
+        <MotionToggle />
+        <ThemeToggle />
+      </div>
     </div>
 
     <a href={startHref} class="btn btn-primary btn-sm desk-only">
@@ -61,7 +65,10 @@ const startHref = contactHref(path);
         </ul>
       </nav>
       <div class="flex flex-wrap items-center justify-between gap-4 py-6">
-        <ThemeToggle />
+        <div class="toggles">
+          <MotionToggle />
+          <ThemeToggle />
+        </div>
         <a href={startHref} class="btn btn-primary">
           Start a project <span aria-hidden="true" class="btn-arrow">→</span>
         </a>
@@ -324,6 +331,22 @@ const startHref = contactHref(path);
       background-color var(--dur-fast) var(--ease);
   }
   .theme-toggle button:hover {
+    color: var(--ink);
+  }
+  .toggles {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .motion-toggle .i-play,
+  .motion-toggle [aria-pressed='true'] .i-pause {
+    display: none;
+  }
+  .motion-toggle [aria-pressed='true'] .i-play {
+    display: block;
+  }
+  .motion-toggle [aria-pressed='true'] {
+    background: var(--surface-2);
     color: var(--ink);
   }
   /* Pressed state from the attribute the inline script sets, so it is right before any script runs. */
