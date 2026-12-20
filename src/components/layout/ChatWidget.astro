@@ -2,11 +2,14 @@
 /**
  * Website chatbot: a floating button (bottom right, above the phone action bar) and a chat window. The button and
  * window are plain HTML; the chat logic (src/scripts/chat.ts) is fetched on the first click only. Answers come
- * from POST /api/chat. Not shown on owner pages.
+ * from POST /api/chat. Not shown on owner pages. A new conversation passes the same Turnstile check as the contact
+ * form (invisible unless Cloudflare needs the visitor to click).
  */
+// Cloudflare's published test key (always passes) in dev, as in LeadForm.
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? '1x00000000000000000000AA' : '');
 ---
 
-<div class="chat" data-chat>
+<div class="chat" data-chat data-site-key={siteKey}>
   <section id="chat-panel" class="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
     <div class="chat-head">
       <div>
@@ -23,6 +26,7 @@
         form and a person will reply.
       </p>
     </div>
+    <div class="chat-check" data-chat-turnstile></div>
     <form class="chat-form" data-chat-form>
       <label for="chat-input" class="sr-only">Your message</label>
       <textarea id="chat-input" rows="1" maxlength="600" placeholder="Type your question" data-chat-input required></textarea>
@@ -207,6 +211,9 @@
     color: var(--muted);
   }
 
+  .chat-check:not(:empty) {
+    padding: 0 0.75rem;
+  }
   .chat-form {
     display: flex;
     align-items: flex-end;

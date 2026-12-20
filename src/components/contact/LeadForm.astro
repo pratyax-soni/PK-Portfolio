@@ -222,16 +222,13 @@ const siteKey =
 
 <script>
   import { showToast } from '../../scripts/toast';
+  import { loadTurnstileApi, type Turnstile } from '../../scripts/turnstile';
 
   type LeadResponse =
     | { ok: true }
     | { ok: false; error: 'validation'; fields: Record<string, string> }
     | { ok: false; error: string; message: string };
 
-  type Turnstile = {
-    render(el: HTMLElement, opts: Record<string, unknown>): string;
-    reset(id?: string): void;
-  };
   const w = window as unknown as { turnstile?: Turnstile };
 
   const root = document.querySelector<HTMLElement>('[data-lead-root]');
@@ -268,12 +265,8 @@ const siteKey =
     let tsLoading: Promise<void> | undefined;
     const loadTurnstile = () => {
       if (!siteKey) return Promise.resolve();
-      tsLoading ??= new Promise<void>((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-        s.async = true;
-        s.onload = () => {
-          widgetId = w.turnstile!.render(tsBox, {
+      tsLoading ??= loadTurnstileApi().then((ts) => {
+          widgetId = ts.render(tsBox, {
             sitekey: siteKey,
             appearance: 'interaction-only',
             theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
@@ -287,11 +280,7 @@ const siteKey =
               return false;
             },
           });
-          resolve();
-        };
-        s.onerror = () => reject(new Error('turnstile'));
-        document.head.appendChild(s);
-      });
+        });
       return tsLoading;
     };
 

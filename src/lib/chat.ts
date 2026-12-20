@@ -12,8 +12,9 @@ import { studioData } from '../config/studio-data';
 export type ChatTurn = { role: 'user' | 'bot'; text: string };
 
 export const CHAT_LIMITS = {
-  /** Visitor messages per visitor per hour. */
-  perHour: 20,
+  /** Questions per connection (IP, whatever the browser claims to be) per hour and per day. */
+  perHour: 30,
+  perConnectionDay: 60,
   /** Visitor messages per day for the whole site, kept under the providers' free quotas. */
   perDay: 400,
   /** Characters in one visitor message. */

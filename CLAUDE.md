@@ -195,6 +195,8 @@ TODO.md (founder photos, project screenshots, resume PDF).
   `POST /api/chat` (`src/lib/chat.ts`). Gemini first, Groq as backup (free keys `GEMINI_API_KEY` / `GROQ_API_KEY` via
   `pnpm keys`; optional `GEMINI_MODEL` / `GROQ_MODEL` when a model is retired). Its knowledge is built from the CMS (services,
   projects, studio settings), so content edits update the bot. History is read from D1 by conversation ID, never taken
-  from the browser. Limits: 20 questions/visitor/hour, 400/day site-wide, then it hands over to WhatsApp. Chats saved in
+  from the browser. A new conversation needs a Turnstile token (shared loader `src/scripts/turnstile.ts`, also used by
+  LeadForm). Limits by IP only (not user agent): 30/hour and 60/day per connection, 400/day site-wide; nothing is written
+  to D1 once a limit is hit (a flood must not use up the free writes the contact form needs). Chats saved in
   `chat_messages` (no IP/name), deleted after 90 days, shown in /admin. Bot replies are inserted as text; only our own
   and WhatsApp links become clickable. The chat window is a floating part (real blur allowed). Privacy page covers it.

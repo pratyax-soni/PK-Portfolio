@@ -2,7 +2,10 @@
  * Chat window behaviour, loaded on the first click of the chat button (see ChatWidget.astro).
  * The conversation is kept in sessionStorage so it survives moving between pages, and is gone when the tab closes.
  * Messages are always inserted as text; only links to this site and to WhatsApp become clickable.
+ * The first message of a conversation carries a Turnstile token (the server refuses a new conversation without one).
  */
+import { loadTurnstileApi, type Turnstile } from './turnstile';
+
 type Msg = { role: 'user' | 'bot'; text: string; error?: boolean };
 
 const KEY = 'pk-chat';
@@ -16,8 +19,11 @@ const log = root.querySelector<HTMLElement>('[data-chat-log]')!;
 const form = root.querySelector<HTMLFormElement>('[data-chat-form]')!;
 const input = root.querySelector<HTMLTextAreaElement>('[data-chat-input]')!;
 const send = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+const tsBox = root.querySelector<HTMLElement>('[data-chat-turnstile]')!;
+const siteKey = root.dataset.siteKey ?? '';
 
-type State = { convo: string; messages: Msg[] };
+/** verified: the server has accepted this conversation, so no more Turnstile checks are needed. */
+type State = { convo: string; messages: Msg[]; verified?: boolean };
 const load = (): State => {
   try {
     const s = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as State | null;
@@ -28,7 +34,7 @@ const load = (): State => {
 const state = load();
 const persist = () => {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ convo: state.convo, messages: state.messages.slice(-30) }));
+    sessionStorage.setItem(KEY, JSON.stringify({ convo: state.convo, messages: state.messages.slice(-30), verified: state.verified }));
   } catch {}
 };
 
@@ -109,6 +115,49 @@ input.addEventListener('keydown', (e) => {
   }
 });
 
+// ── Turnstile: prepared as soon as the chat opens, so the token is usually ready by the time someone types. ──
+let tsApi: Turnstile | undefined;
+let widgetId: string | undefined;
+let token = '';
+let waiters: ((t: string) => void)[] = [];
+const gotToken = (t: string) => {
+  token = t;
+  waiters.forEach((fn) => fn(t));
+  waiters = [];
+};
+const prepareCheck = () => {
+  if (state.verified || !siteKey || widgetId !== undefined) return;
+  loadTurnstileApi()
+    .then((ts) => {
+      tsApi = ts;
+      widgetId ??= ts.render(tsBox, {
+        sitekey: siteKey,
+        appearance: 'interaction-only',
+        theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+        callback: gotToken,
+        'expired-callback': () => (token = ''),
+        'error-callback': () => {
+          gotToken('');
+          return false;
+        },
+      });
+    })
+    .catch(() => gotToken(''));
+};
+const waitForToken = (ms: number) =>
+  token
+    ? Promise.resolve(token)
+    : new Promise<string>((resolve) => {
+        waiters.push(resolve);
+        setTimeout(() => resolve(token), ms);
+      });
+const finishCheck = () => {
+  state.verified = true;
+  if (widgetId !== undefined) tsApi?.remove(widgetId);
+  widgetId = undefined;
+};
+prepareCheck();
+
 let busy = false;
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -130,16 +179,33 @@ form.addEventListener('submit', async (e) => {
 
   let reply: Msg;
   try {
+    let check = '';
+    if (!state.verified && siteKey) {
+      prepareCheck();
+      check = await waitForToken(15_000);
+    }
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ convo: state.convo, text }),
+      body: JSON.stringify({ convo: state.convo, text, token: check || undefined }),
       credentials: 'same-origin',
     });
     const data = (await res.json().catch(() => ({}))) as { ok?: boolean; reply?: string; error?: string };
-    reply = data.ok && data.reply
-      ? { role: 'bot', text: data.reply }
-      : { role: 'bot', text: data.error ?? 'Something went wrong. Please try again, or message us on WhatsApp.', error: true };
+    if (data.ok && data.reply) {
+      finishCheck();
+      reply = { role: 'bot', text: data.reply };
+    } else if (data.error === 'captcha') {
+      // Tokens are single use: get a fresh one for the next try.
+      token = '';
+      if (widgetId !== undefined) tsApi?.reset(widgetId);
+      reply = {
+        role: 'bot',
+        text: "We couldn't confirm you're a person. If a check box appears above, tick it and send again, or message us on WhatsApp.",
+        error: true,
+      };
+    } else {
+      reply = { role: 'bot', text: data.error ?? 'Something went wrong. Please try again, or message us on WhatsApp.', error: true };
+    }
   } catch {
     reply = { role: 'bot', text: "We couldn't reach the assistant. Check your connection and try again.", error: true };
   }
