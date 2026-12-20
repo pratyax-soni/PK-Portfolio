@@ -6,9 +6,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Eyebrow from '../components/ui/Eyebrow.astro';
 import { contact, site, whatsappUrl } from '../config/site';
+import { team } from '../config/studio';
 
-const UPDATED = '13 December 2026';
+const UPDATED = '20 December 2026';
 const wa = whatsappUrl();
+// Who answers privacy questions: the founders, by name, from Studio settings.
+const founders = team.map((m) => m.name.trim()).filter(Boolean);
+const answeredBy = founders.length > 1 ? `${founders.slice(0, -1).join(', ')} and ${founders.at(-1)}` : founders[0];
 ---
 
 <BaseLayout
@@ -67,16 +71,31 @@ const wa = whatsappUrl();
         site that linked you here (its name only, such as google.com), your country and whether you use a phone,
         tablet or computer. To count unique visitors we also save a scrambled code made from your IP address and
         browser together with the date. It changes every day, so it can't be used to follow you from one day to the
-        next, and the IP address itself is never stored.
+        next, and the IP address itself is never stored. Visit records are deleted automatically after 13 months.
       </p>
       <p>
-        There are no cookies, no advertising or tracking services, and nothing is shared with anyone else. If your
-        browser sends a "Do Not Track" or "Global Privacy Control" signal, we don't count your visit at all.
+        There are no advertising or tracking services, and nothing is shared with anyone else. If your browser sends a
+        "Do Not Track" or "Global Privacy Control" signal, we don't count your visit at all. Like any website host,
+        Cloudflare processes your IP address to deliver the pages and protect the site from attacks.
+      </p>
+
+      <h2 id="cookies">Cookies and what your browser remembers</h2>
+      <p>
+        This site sets no cookies for visitors, so there is no cookie banner. The only cookie we use is the sign-in for
+        our own admin pages, which visitors never reach.
       </p>
       <p>
-        If you choose a light or dark theme, your browser remembers that choice on your own device; it is never sent
-        to us. Like any website host, Cloudflare processes your IP address to deliver the pages and protect the site
-        from attacks.
+        A few of your choices are remembered by your browser, on your own device. They are never sent to us, and you can
+        clear them at any time by clearing this site's data in your browser:
+      </p>
+      <ul>
+        <li>your light, dark or system theme;</li>
+        <li>whether animations are paused (the Motion switch);</li>
+        <li>whether prices are shown in rupees or dollars.</li>
+      </ul>
+      <p>
+        Cloudflare's Turnstile check, which runs when you use the form or start a chat, is covered by Cloudflare's own
+        privacy policy.
       </p>
       {
         contact.calLink && (
@@ -96,15 +115,16 @@ const wa = whatsappUrl();
       </p>
       <p>
         We save each chat (your messages and the answers, with the date) so we can see what visitors ask and improve
-        the site. We don't save your name or IP address with it; the same daily-changing code used to count visits
-        limits how many messages one connection can send. Chats are deleted after 90 days. Your browser keeps the
+        the site. We don't save your name or IP address with it; a scrambled code made from your IP address and the
+        date, which changes every day, limits how many messages one connection can send. Chats are deleted after 90 days. Your browser keeps the
         current chat until you close the tab.
       </p>
 
       <h2>How long we keep it</h2>
       <p>
         We keep your message only as long as we need it to reply to you and, if we work together, for that project.
-        Chats with the assistant are deleted after 90 days. You can ask us to delete either at any time.
+        Chats with the assistant are deleted after 90 days, and visit records after 13 months. You can ask us to
+        delete your message or a chat at any time.
       </p>
 
       <h2>Your choices</h2>
@@ -113,6 +133,18 @@ const wa = whatsappUrl();
         the <a href="/contact">contact form</a>{wa && <> or on <a href={wa} rel="noopener" target="_blank">WhatsApp</a></>}{
           contact.email && <> or by email to <a href={`mailto:${contact.email}`}>{contact.email}</a></>
         }. When we delete a message, we also delete our copy of the alert email.
+      </p>
+      {
+        answeredBy && (
+          <p>
+            Privacy questions and requests are answered by the founders, {answeredBy}, personally.
+          </p>
+        )
+      }
+      <p>
+        You can also tell us if you think we have handled your details wrongly. If you are not satisfied with our
+        answer, you can complain to the data protection authority where you live (in India, the Data Protection Board
+        of India).
       </p>
 
       <h2>Changes</h2>

@@ -1,13 +1,33 @@
 /**
- * Hero flow field: fine lines carried by curl noise (the curl of a smooth noise field, so the flow swirls and never
- * bunches up), curling around the mouse. Plain 2D canvas, no WebGL.
+ * Site-wide flow field: fine lines carried by curl noise (the curl of a smooth noise field, so the flow swirls and
+ * never bunches up), curling around the mouse. Plain 2D canvas, no WebGL.
  *
- * Loaded after the page has finished loading (Hero.astro), so it never delays the first screen. Runs only while the
- * hero is on screen and the tab is visible, at 30 fps on phones with fewer lines. With reduced motion or the header
- * Motion switch off it draws one still picture of the flow instead. Colours follow the theme.
+ * Every canvas[data-flowfield] gets its own field: one fixed behind the whole page (BaseLayout), and one in each dark zone
+ * that paints its own background (home lower half, footer). Loaded after the page has finished loading, when the
+ * browser is idle, so it never delays the first screen. Each runs only while on screen and the tab is visible, at
+ * 30 fps on phones with fewer lines. With reduced motion or the header Motion switch off it draws one still picture
+ * of the flow instead. Colours follow the theme of the zone the canvas is in.
  */
-const canvas = document.querySelector<HTMLCanvasElement>('[data-flow]');
-if (canvas) start(canvas);
+const pointer = { x: -1e4, y: -1e4 };
+addEventListener(
+  'pointermove',
+  (e) => {
+    if (e.pointerType !== 'mouse') return;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+  },
+  { passive: true },
+);
+document.documentElement.addEventListener('pointerleave', () => {
+  pointer.x = pointer.y = -1e4;
+});
+
+document.querySelectorAll<HTMLCanvasElement>('canvas[data-flowfield]').forEach((c) => {
+  if (!c.dataset.flowOn) {
+    c.dataset.flowOn = '1';
+    start(c);
+  }
+});
 
 function start(canvas: HTMLCanvasElement) {
   const root = document.documentElement;
@@ -15,7 +35,7 @@ function start(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const small = matchMedia('(max-width: 40rem)').matches;
-  const N = small ? 260 : 720;
+  const N = small ? 220 : 620;
   const STEP_MS = small ? 1000 / 30 : 0;
 
   const px = new Float32Array(N);
@@ -24,7 +44,6 @@ function start(canvas: HTMLCanvasElement) {
   const max = new Float32Array(N);
   let w = 0, h = 0, dpr = 1, t = Math.random() * 100;
   let visible = false, raf = 0, last = 0;
-  let mx = -1e4, my = -1e4; // mouse, canvas pixels
   let accent = '53,80,204', ink = '11,13,16';
 
   const still = () => reduce.matches || root.dataset.motion === 'off';
@@ -78,12 +97,16 @@ function start(canvas: HTMLCanvasElement) {
     c.fillRect(0, 0, w, h);
     c.globalCompositeOperation = 'source-over';
     c.lineWidth = 1;
+    const box = canvas.getBoundingClientRect();
+    const mx = pointer.x - box.left;
+    const my = pointer.y - box.top;
 
     const e = 1.5;
     const speed = 1.6;
     for (let pass = 0; pass < 2; pass++) {
       c.beginPath();
-      c.strokeStyle = pass ? `rgba(${ink},0.16)` : `rgba(${accent},0.38)`;
+      // Faint enough that text on top keeps its contrast (4.5:1 worst case, checked by hand).
+      c.strokeStyle = pass ? `rgba(${ink},0.1)` : `rgba(${accent},0.22)`;
       for (let i = pass; i < N; i += 2) {
         const x = px[i], y = py[i];
         let vx = (psi(x, y + e) - psi(x, y - e)) / (2 * e);
@@ -147,17 +170,6 @@ function start(canvas: HTMLCanvasElement) {
     if (still()) picture();
     else run();
   }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] });
-
-  const area = canvas.parentElement!;
-  area.addEventListener('pointermove', (ev) => {
-    if (ev.pointerType !== 'mouse') return;
-    const r = canvas.getBoundingClientRect();
-    mx = ev.clientX - r.left;
-    my = ev.clientY - r.top;
-  });
-  area.addEventListener('pointerleave', () => {
-    mx = my = -1e4;
-  });
   canvas.classList.add('on');
 }
 

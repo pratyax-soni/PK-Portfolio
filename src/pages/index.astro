@@ -34,7 +34,8 @@ const jsonLd = graph(organization(Astro.site, capabilityNames), website(Astro.si
   <Process />
   <!-- The page fades from the light top into the dark lower half. -->
   <div class="to-dark" aria-hidden="true"></div>
-  <div class="zone-dark">
+  <div class="zone-dark flow-zone">
+    <canvas class="flow flow-sticky" data-flowfield aria-hidden="true"></canvas>
     <Showcase />
     <SelectedWork />
     <Founders />

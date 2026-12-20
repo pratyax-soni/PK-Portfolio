@@ -56,6 +56,43 @@ body::before {
   background: var(--washes);
 }
 
+/* Curl-noise flow field (scripts/curl.ts). One canvas fixed behind the whole page, above the washes; dark zones paint
+   their own background, so each has a viewport-tall canvas that sticks while the zone scrolls past, under its content. */
+.flow {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.flow.on {
+  opacity: 1;
+}
+.flow-page {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.flow-zone {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* a short zone (the footer) must not let its canvas hang below the page; clip keeps sticky working */
+}
+.flow-sticky {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  margin-bottom: -100vh;
+  z-index: -1;
+}
+@media print {
+  .flow {
+    display: none;
+  }
+}
+
 /* In the dark half each section carries its own washes, so every part of it has colour behind the glass. */
 .zone-dark > section {
   background-image: var(--washes);

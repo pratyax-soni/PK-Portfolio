@@ -67,6 +67,7 @@ const showsMobileBar = !admin && cleanPath(Astro.url.pathname) !== '/contact';
     <slot name="head" />
   </head>
   <body>
+    {!admin && <canvas class="flow flow-page" data-flowfield aria-hidden="true"></canvas>}
     <a href="#main" class="skip-link">
       Skip to content
     </a>
@@ -86,6 +87,13 @@ const showsMobileBar = !admin && cleanPath(Astro.url.pathname) !== '/contact';
       !admin && (
         <script>
           import '../scripts/track';
+          // The flow field (scripts/curl.ts) loads after everything else, when the browser is idle.
+          const go = () => {
+            const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 300));
+            idle(() => import('../scripts/curl'));
+          };
+          if (document.readyState === 'complete') go();
+          else addEventListener('load', go, { once: true });
         </script>
       )
     }

@@ -235,6 +235,65 @@ const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere
       animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) calc(1300ms + var(--i, 0) * 80ms) both;
     }
   }
+  /* After the first run, the story keeps repeating (4.5 s cycle) while the board is on screen: signals in, the hub
+     ripples, signals out, each tick pulses. Paused by the Motion switch; none with reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js:not(.reveal-off)) .board:global(.loop.live) .left .wire::after {
+      animation: signal-loop 4.5s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--i, 0) * 120ms) infinite both;
+    }
+    :global(html.js:not(.reveal-off)) .board:global(.loop.live) .right .wire::after {
+      animation: signal-loop 4.5s cubic-bezier(0.45, 0, 0.55, 1) calc(1500ms + var(--i, 0) * 120ms) infinite both;
+    }
+    :global(html.js:not(.reveal-off)) .board:global(.loop.live) .pulse {
+      animation: ripple-loop 4.5s var(--ease) 0.9s infinite both;
+    }
+    :global(html.js:not(.reveal-off)) .board:global(.loop.live) .mark-ok {
+      animation: tick-loop 4.5s var(--ease) calc(2300ms + var(--i, 0) * 120ms) infinite both;
+    }
+    :global(html[data-motion='off']) .board .wire::after,
+    :global(html[data-motion='off']) .board .pulse,
+    :global(html[data-motion='off']) .board .mark-ok {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes signal-loop {
+    0% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    3%,
+    13% {
+      opacity: 1;
+    }
+    16%,
+    100% {
+      opacity: 0;
+      transform: translateX(3rem);
+    }
+  }
+  @keyframes ripple-loop {
+    0% {
+      opacity: 0.7;
+      transform: scale(1);
+    }
+    28%,
+    100% {
+      opacity: 0;
+      transform: scale(1.9);
+    }
+  }
+  @keyframes tick-loop {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    4% {
+      transform: scale(1.3);
+    }
+    10% {
+      transform: scale(1);
+    }
+  }
   @keyframes signal {
     0% {
       opacity: 0;
@@ -267,14 +326,16 @@ const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere
 </style>
 
 <script>
-  // Adds .in when the board scrolls into view, once.
+  // Adds .in when the board scrolls into view (the first run), then .loop once that has played. .live is on while
+  // the board is on screen, so the repeating story only runs where someone can see it.
   const board = document.querySelector('[data-board]');
   if (board) {
     new IntersectionObserver(
-      ([e], o) => {
-        if (e.isIntersecting) {
+      ([e]) => {
+        board.classList.toggle('live', e.isIntersecting);
+        if (e.isIntersecting && !board.classList.contains('in')) {
           board.classList.add('in');
-          o.disconnect();
+          setTimeout(() => board.classList.add('loop'), 2000);
         }
       },
       { threshold: 0.25 },
