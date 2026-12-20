@@ -34,6 +34,7 @@ const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere
 
     <div class="hub" aria-hidden="true">
       <span class="ring r1"></span>
+      <span class="ring pulse"></span>
       <span class="ring r2"></span>
       <svg viewBox={`0 0 ${MARK_SIZE} ${MARK_SIZE}`} class="hub-mark">
         <g transform={LETTERS_TRANSFORM} fill="currentColor">
@@ -124,7 +125,20 @@ const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere
     }
     .right .wire {
       right: 100%;
-      transform-origin: right;
+      transform-origin: left; /* grows out of the hub */
+    }
+    /* A signal dot runs along each wire once: problems into the hub, answers out of it. */
+    .wire::after {
+      content: '';
+      position: absolute;
+      left: -3px;
+      top: -2.5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+      opacity: 0;
     }
     .left {
       padding-right: 3rem;
@@ -150,6 +164,11 @@ const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere
   }
   .r1 {
     inset: 0;
+  }
+  .pulse {
+    inset: 18%;
+    border-color: var(--accent);
+    opacity: 0;
   }
   .r2 {
     inset: 18%;
@@ -180,6 +199,9 @@ const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere
       opacity: 0;
       transform: scale(0.9);
     }
+    /* The story, once: problems slide in and their wires draw into the hub (0–0.6 s); the hub appears, a signal
+       runs down each wire and the hub sends out one ripple (0.5–1.4 s); then the wires draw out, the answers
+       arrive and their ticks pop (0.9–1.7 s). */
     .side li,
     .hub {
       transition:
@@ -187,9 +209,59 @@ const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere
         transform var(--dur-section) var(--ease);
       transition-delay: calc(var(--i, 0) * 80ms);
     }
+    .hub {
+      transition-delay: 350ms;
+    }
+    .right li {
+      transition-delay: calc(950ms + var(--i, 0) * 80ms);
+    }
     .wire {
       transition: transform var(--dur-section) var(--ease);
-      transition-delay: calc(250ms + var(--i, 0) * 80ms);
+      transition-delay: calc(200ms + var(--i, 0) * 80ms);
+    }
+    .right .wire {
+      transition-delay: calc(850ms + var(--i, 0) * 80ms);
+    }
+    :global(html.js:not(.reveal-off)) .board.in .left .wire::after {
+      animation: signal 0.7s cubic-bezier(0.45, 0, 0.55, 1) calc(550ms + var(--i, 0) * 80ms) both;
+    }
+    :global(html.js:not(.reveal-off)) .board.in .right .wire::after {
+      animation: signal 0.7s cubic-bezier(0.45, 0, 0.55, 1) calc(1150ms + var(--i, 0) * 80ms) both;
+    }
+    :global(html.js:not(.reveal-off)) .board.in .pulse {
+      animation: ripple 1s var(--ease) 1s both;
+    }
+    :global(html.js:not(.reveal-off)) .board.in .mark-ok {
+      animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) calc(1300ms + var(--i, 0) * 80ms) both;
+    }
+  }
+  @keyframes signal {
+    0% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    20%,
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(3rem);
+    }
+  }
+  @keyframes ripple {
+    from {
+      opacity: 0.7;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.9);
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.3);
     }
   }
 </style>

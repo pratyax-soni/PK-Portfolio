@@ -41,7 +41,9 @@ const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight
 
   <ul class="cards mt-12 md:mt-16" role="list" data-reveal-stagger>
     {cards.map((c, i) => (
-      <li class="cap zone-dark" style={`--shade:${i % 4}`}>
+      <li class="cap zone-dark" style={`--shade:${i % 4}`} data-tilt="4">
+        <span class="spot" aria-hidden="true"><span class="light" data-spot></span></span>
+        <span class="spot-rim" aria-hidden="true"><span class="light" data-spot></span></span>
         <p class="cap-num tabular-nums">{String(i + 1).padStart(2, '0')}</p>
         <h3 class="cap-title"><a href={`/services/${c.slug}`} class="cap-link">{c.title}</a></h3>
         <p class="cap-text">{c.text}</p>
@@ -125,6 +127,7 @@ const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight
   .cards {
     display: grid;
     gap: 0.75rem;
+    perspective: 1400px; /* depth for the cards' pointer tilt (scripts/tilt.ts) */
   }
   @media (min-width: 40rem) {
     .cards {
@@ -152,8 +155,66 @@ const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight
     flex-direction: column;
     min-height: 26rem;
     position: relative;
+    isolation: isolate; /* the inner light (z-index -1) sits above the card background, under its text */
     outline: 1px solid transparent;
-    transition: outline-color var(--dur-fast) var(--ease);
+    transition:
+      outline-color var(--dur-fast) var(--ease),
+      rotate 0.6s var(--ease);
+  }
+  /* While the mouse is on a card, follow it quickly; on leaving, settle back slowly (follow-through). */
+  .cap:global(.is-tilting) {
+    transition:
+      outline-color var(--dur-fast) var(--ease),
+      rotate 0.15s var(--ease);
+  }
+
+  /* Pointer light: a soft glow inside the card, and a brighter one on its rim. Both move by transform only
+     (tilt.ts), fade in on hover, and never show on touch screens or with reduced motion. */
+  .spot,
+  .spot-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-card) var(--ease);
+  }
+  .spot {
+    z-index: -1;
+  }
+  .spot-rim {
+    inset: -1px;
+    padding: 1px;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  .light {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 22rem;
+    height: 22rem;
+    margin: -11rem 0 0 -11rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+  }
+  .spot-rim .light {
+    width: 14rem;
+    height: 14rem;
+    margin: -7rem 0 0 -7rem;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 85%, white), transparent);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .cap:global(.is-tilting) .spot,
+    .cap:global(.is-tilting) .spot-rim {
+      opacity: 1;
+    }
   }
   /* The whole card opens the service page; the title is the link, stretched over the card. */
   .cap:hover {

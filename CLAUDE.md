@@ -212,3 +212,6 @@ TODO.md (founder photos, project screenshots, resume PDF).
   questions as tap-to-send chips (text only). Project tags use `serviceLabel(slug)`, never the raw slug.
 - `lead-engine/` is a separate Python app (FastAPI, SQLAlchemy, its own DB, own Brevo account on a separate domain). It never
   touches the website, D1 or the site's Brevo key. It never sends an email a person did not approve. Setup and rules: lead-engine/README.md.
+- Pointer tilt (`scripts/tilt.ts`, `data-tilt`): hero collage and capability cards lean toward the mouse via the CSS `rotate`
+  property (adds to reveal transforms), with `[data-spot]` lights moved by transform. Mouse only; off with reduced motion or the
+  Motion switch. It is interaction, not drift: keep it to these two places.
