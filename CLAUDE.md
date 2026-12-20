@@ -225,9 +225,11 @@ TODO.md (founder photos, project screenshots, resume PDF).
 - Ask us buddy (founder-requested, Dec 2026, `scripts/chat-buddy.ts`): every 14–26 s (max 10 a page) the chat button hops,
   wiggles, looks around or spins, or a small face peeks in from the top or right edge with a short line; a click opens the
   chat. Only while the chat is closed and the tab visible; none with reduced motion or Motion off.
-  PK Buddy (founder-requested, Dec 2026): the mascot (navy PK hoodie, glasses) drawn in `public/pk-buddy.svg`, fetched by
-  chat-buddy.ts when idle and inlined so CSS can move his parts. States on `.pkb[data-state]`: away, peek, greeting, wave,
-  idle, interacting, chat-open (beside the chat window, or over its top on phones). Tucks out while scrolling; aria-hidden
-  (the Ask us button is the real control); static with reduced motion / Motion off. If the SVG fails, the small face peeks
+  PK Buddy (founder-requested, Dec 2026): the mascot (navy PK hoodie, black glasses), ~195px tall on desktop, ~130px on
+  phones, drawn in `public/pk-buddy.svg` (layered, transparent; animated groups pkb-head/-torso/-eye/-pupil/-arm-wave/
+  -arm-point carry no transform attribute). Fetched by chat-buddy.ts when idle and put inside a real button ("Chat with
+  PK Buddy", clicks Ask us). States on `.pkb[data-state]`: away, peek, idle, greeting, wave, point (Ask us gets a blue
+  light), interacting, chat-open, return. One bubble at a time; the intro lines run once per visit. Static with reduced
+  motion / Motion off; tucks out while scrolling; only his drawn shape takes clicks. If the SVG fails, the small face peeks
   instead. No Rive or React for him (dependency / 68 KB). The chat code (chat.ts, /api/chat) knows nothing about him. Holographic foil on the capability cards is CSS only (no WebGL). The two magnetic buttons
   (`data-magnetic`) are the hero's "Explore our work" and the contact section's "Start a project": the limit is used.

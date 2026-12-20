@@ -1,119 +1,191 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 160" width="140" height="160" aria-hidden="true" focusable="false">
-  <!-- PK Buddy, the PK Solutions mascot. Drawn by hand; parts with a class are moved by ChatWidget.astro's CSS. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230" width="200" height="230" aria-hidden="true" focusable="false">
+  <!-- PK Buddy, the PK Solutions mascot. Hand-drawn layers; groups with a pkb-* class are moved by ChatWidget.astro's
+       CSS (head, torso, eyes, pupils, brows, mouth, wave arm, point arm). Animated groups carry no transform attribute. -->
   <defs>
-    <linearGradient id="pkb-hood" x1="0" y1="0" x2="0.35" y2="1">
-      <stop offset="0" stop-color="#2B3A7A"/>
-      <stop offset="0.55" stop-color="#1A2350"/>
-      <stop offset="1" stop-color="#10152F"/>
+    <radialGradient id="pkb-glow" cx="0.5" cy="0.55" r="0.5">
+      <stop offset="0" stop-color="#5B7BFF" stop-opacity="0.34"/>
+      <stop offset="0.6" stop-color="#5B7BFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#5B7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pkb-hood" x1="0.2" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#2D3D82"/>
+      <stop offset="0.5" stop-color="#1B2556"/>
+      <stop offset="1" stop-color="#111733"/>
     </linearGradient>
-    <radialGradient id="pkb-skin" cx="0.4" cy="0.36" r="0.75">
-      <stop offset="0" stop-color="#F1C6A1"/>
-      <stop offset="0.55" stop-color="#D9A07A"/>
-      <stop offset="1" stop-color="#B27150"/>
+    <linearGradient id="pkb-sleeve" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#2A3A7C"/>
+      <stop offset="1" stop-color="#172050"/>
+    </linearGradient>
+    <radialGradient id="pkb-shoulder" cx="0.3" cy="0.2" r="0.6">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="pkb-hand" cx="0.4" cy="0.35" r="0.8">
-      <stop offset="0" stop-color="#EDBE97"/>
-      <stop offset="1" stop-color="#C98B63"/>
+    <radialGradient id="pkb-skin" cx="0.4" cy="0.34" r="0.78">
+      <stop offset="0" stop-color="#F3CBA6"/>
+      <stop offset="0.5" stop-color="#DDA47D"/>
+      <stop offset="1" stop-color="#B57452"/>
     </radialGradient>
-    <radialGradient id="pkb-hair" cx="0.38" cy="0.2" r="0.85">
-      <stop offset="0" stop-color="#3B404C"/>
-      <stop offset="1" stop-color="#14161B"/>
+    <linearGradient id="pkb-neck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A9694A"/>
+      <stop offset="1" stop-color="#C98D67"/>
+    </linearGradient>
+    <radialGradient id="pkb-hand" cx="0.4" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#F0C29C"/>
+      <stop offset="1" stop-color="#C4845E"/>
+    </radialGradient>
+    <linearGradient id="pkb-hair" x1="0.2" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#3A3F4C"/>
+      <stop offset="0.45" stop-color="#22252D"/>
+      <stop offset="1" stop-color="#121318"/>
+    </linearGradient>
+    <radialGradient id="pkb-iris" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#7A5236"/>
+      <stop offset="1" stop-color="#2B1A10"/>
     </radialGradient>
     <linearGradient id="pkb-lens" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7895FF" stop-opacity="0.22"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="0" stop-color="#9BB0FF" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.03"/>
     </linearGradient>
+    <clipPath id="pkb-eye-l"><path d="M78 74C80 68.4 92 68.4 94 74C92 78.6 80 78.6 78 74Z"/></clipPath>
+    <clipPath id="pkb-eye-r"><path d="M106 74C108 68.4 120 68.4 122 74C120 78.6 108 78.6 106 74Z"/></clipPath>
   </defs>
 
+  <!-- Soft blue ambient glow (transparent at the edges). -->
+  <ellipse cx="100" cy="146" rx="98" ry="86" fill="url(#pkb-glow)"/>
+
   <!-- Waving arm: behind the body, hidden until a wave. -->
-  <g class="pkb-arm">
-    <path d="M32 152C23 134 18 118 20 102" fill="none" stroke="#1E2A5E" stroke-width="15" stroke-linecap="round"/>
-    <path d="M20 106L20.4 100" fill="none" stroke="#10152F" stroke-width="15.5" stroke-linecap="round"/>
-    <rect x="12.6" y="76" width="4" height="12" rx="2" fill="url(#pkb-hand)"/>
-    <rect x="16.8" y="73.2" width="4" height="13" rx="2" fill="url(#pkb-hand)"/>
-    <rect x="21" y="73.8" width="4" height="13" rx="2" fill="url(#pkb-hand)"/>
-    <rect x="25.1" y="76.8" width="3.7" height="11" rx="1.85" fill="url(#pkb-hand)"/>
-    <ellipse cx="29" cy="91" rx="2.7" ry="5.2" transform="rotate(32 29 91)" fill="url(#pkb-hand)"/>
-    <ellipse cx="20.6" cy="91" rx="8.6" ry="8.4" fill="url(#pkb-hand)"/>
+  <g class="pkb-arm-wave">
+    <path d="M52 190C30 176 22 160 22 140V116" fill="none" stroke="url(#pkb-sleeve)" stroke-width="22" stroke-linecap="round"/>
+    <path d="M11.5 146C11 132 11 124 11.5 116" fill="none" stroke="#7895FF" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+    <path d="M22 118V111" fill="none" stroke="#10152F" stroke-width="23" stroke-linecap="round"/>
+    <rect x="11.6" y="80" width="5.6" height="18" rx="2.8" fill="url(#pkb-hand)"/>
+    <rect x="17.6" y="75.5" width="5.6" height="20" rx="2.8" fill="url(#pkb-hand)"/>
+    <rect x="23.6" y="76.5" width="5.6" height="20" rx="2.8" fill="url(#pkb-hand)"/>
+    <rect x="29.4" y="81" width="5.2" height="17" rx="2.6" fill="url(#pkb-hand)"/>
+    <ellipse cx="35.5" cy="101" rx="3.8" ry="7.4" transform="rotate(34 35.5 101)" fill="url(#pkb-hand)"/>
+    <ellipse cx="23" cy="99" rx="12" ry="11" fill="url(#pkb-hand)"/>
+    <path d="M17 104C21 106 26 106 29 104" fill="none" stroke="#A8694A" stroke-opacity="0.5" stroke-width="1.1" stroke-linecap="round"/>
   </g>
 
-  <!-- Hood behind the neck, neck, hoodie. -->
-  <path d="M36 122C34 101 50 92 70 92C90 92 106 101 104 122Z" fill="#10152F"/>
-  <path d="M60 86H80V110Q70 116 60 110Z" fill="#B87A55"/>
-  <path d="M12 160C14 133 30 117 54 112Q70 121 86 112C110 117 126 133 128 160Z" fill="url(#pkb-hood)"/>
-  <path d="M50 112C56 125 84 125 90 112" fill="none" stroke="#0C1028" stroke-width="5" stroke-linecap="round"/>
-  <path d="M62 121L60.5 142M78 121L79.5 142" stroke="#C9D2F5" stroke-width="2" stroke-linecap="round"/>
-  <path d="M60.5 141V145M79.5 141V145" stroke="#7895FF" stroke-width="3" stroke-linecap="round"/>
-  <path d="M30 146C34 138 38 134 42 132M110 146C106 138 102 134 98 132" fill="none" stroke="#0C1028" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
-
-  <!-- The PK mark on the chest. -->
-  <g transform="translate(90 127) scale(0.3)">
-    <rect width="48" height="48" rx="10" fill="#0B0D10" stroke="#7895FF" stroke-opacity="0.7" stroke-width="3"/>
-    <g transform="translate(22 24) scale(0.72) translate(-24 -24)" fill="#F4F4F2">
+  <!-- Body: breathes. -->
+  <g class="pkb-torso">
+    <path d="M60 168C56 142 76 130 100 130C124 130 144 142 140 168C130 164 116 174 100 174C84 174 70 164 60 168Z" fill="#0E1430"/>
+    <path d="M88 124H112L113.5 158Q100 166 86.5 158Z" fill="url(#pkb-neck)"/>
+    <path d="M88 130Q100 142 112 130V140Q100 150 88 140Z" fill="#7E4630" fill-opacity="0.35"/>
+    <path d="M20 230C20 194 38 166 70 156Q100 172 130 156C162 166 180 194 180 230Z" fill="url(#pkb-hood)"/>
+    <ellipse cx="54" cy="178" rx="34" ry="22" fill="url(#pkb-shoulder)"/>
+    <path d="M45 186C40 198 38 214 38 230M155 186C160 198 162 214 162 230" fill="none" stroke="#0C1028" stroke-opacity="0.5" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M58 206C64 194 70 186 78 181M142 206C136 194 130 186 122 181M100 176V230" fill="none" stroke="#0C1028" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Hood collar. -->
+    <path d="M68 158C76 176 124 176 132 158" fill="none" stroke="#151D44" stroke-width="10" stroke-linecap="round"/>
+    <path d="M66 155C74 172 126 172 134 155" fill="none" stroke="#33449A" stroke-opacity="0.8" stroke-width="2" stroke-linecap="round"/>
+    <!-- Drawstrings. -->
+    <path d="M90 172L87.5 200M110 172L112.5 200" fill="none" stroke="#E9EDF8" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M87.3 199V205M112.7 199V205" fill="none" stroke="#B9C2D6" stroke-width="3.4" stroke-linecap="round"/>
+    <!-- White PK logo with the blue cursor. -->
+    <g transform="translate(128 186) scale(0.62) translate(-9 -12)" fill="#F7F8FB">
       <path d="M9 12h5a7.5 7.5 0 0 1 0 15v9H9z"/>
       <path d="M24.5 12H29v12l5-12h5l-5.5 12 5.5 12h-5l-5-12v12h-4.5z"/>
     </g>
-    <rect x="36.6" y="29.4" width="4.6" height="3.2" fill="#7895FF"/>
+    <rect x="148.2" y="198" width="3.6" height="2.6" rx="0.4" fill="#7895FF"/>
+    <!-- Blue rim light. -->
+    <path d="M22 228C24 196 42 170 70 158" fill="none" stroke="#7895FF" stroke-opacity="0.75" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M130 158C158 168 174 194 177 228" fill="none" stroke="#7895FF" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round"/>
   </g>
 
-  <!-- Head (moved down a little to sit on the neck). -->
-  <g transform="translate(0 5)">
-  <ellipse cx="41" cy="63" rx="5.6" ry="8.2" fill="#C88B64"/>
-  <ellipse cx="99" cy="63" rx="5.6" ry="8.2" fill="#B87A55"/>
-  <path d="M40 58C40 36 54 26 70 26C86 26 100 36 100 58C100 80 88 96 70 96C52 96 40 80 40 58Z" fill="url(#pkb-skin)"/>
-  <path d="M38 62C33 36 48 17 71 17C94 17 108 34 102 62C101 52 97 45 90 40C84 46 70 47 58 43C52 47 46 51 42 58Z" fill="url(#pkb-hair)"/>
-  <path d="M58 43C63 34 76 30 89 34C80 37 69 40 58 43Z" fill="#23262E"/>
-  <path d="M50 28C58 22 73 20 84 23" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="3" stroke-linecap="round"/>
-
-  <g class="pkb-brows" fill="none" stroke="#1B1D22" stroke-width="2.6" stroke-linecap="round">
-    <path d="M50 50Q57 46 64 49"/>
-    <path d="M76 49Q83 46 90 50"/>
-  </g>
-
-  <g class="pkb-eye">
-    <ellipse cx="57" cy="62" rx="4.5" ry="4.9" fill="#FFFFFF"/>
-    <g class="pkb-pupil">
-      <circle cx="57" cy="62.4" r="3.1" fill="#4A2E1E"/>
-      <circle cx="57" cy="62.4" r="1.6" fill="#0B0D10"/>
-      <circle cx="58.1" cy="61.1" r="0.95" fill="#FFFFFF"/>
-    </g>
-  </g>
-  <g class="pkb-eye">
-    <ellipse cx="83" cy="62" rx="4.5" ry="4.9" fill="#FFFFFF"/>
-    <g class="pkb-pupil">
-      <circle cx="83" cy="62.4" r="3.1" fill="#4A2E1E"/>
-      <circle cx="83" cy="62.4" r="1.6" fill="#0B0D10"/>
-      <circle cx="84.1" cy="61.1" r="0.95" fill="#FFFFFF"/>
+  <!-- Pointing arm: in front of the body, hidden until he points (down-left, at the Ask us button). -->
+  <g class="pkb-arm-point">
+    <path d="M62 180Q46 192 40 204" fill="none" stroke="url(#pkb-sleeve)" stroke-width="21" stroke-linecap="round"/>
+    <path d="M52 176Q40 186 32 198" fill="none" stroke="#7895FF" stroke-opacity="0.5" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M41 203L38.5 207" fill="none" stroke="#10152F" stroke-width="21.5" stroke-linecap="round"/>
+    <g class="pkb-finger">
+      <path d="M30 214L19 227" fill="none" stroke="url(#pkb-hand)" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="34" cy="212" rx="10" ry="8.6" transform="rotate(-30 34 212)" fill="url(#pkb-hand)"/>
+      <ellipse cx="38.6" cy="207" rx="3.4" ry="6.4" transform="rotate(-62 38.6 207)" fill="#D79C76"/>
+      <path d="M30 218C33 220 37 220 40 217M33 213.5C35 215 37.5 215 39.5 213.4" fill="none" stroke="#A8694A" stroke-opacity="0.55" stroke-width="1" stroke-linecap="round"/>
     </g>
   </g>
 
-  <!-- Glasses. -->
-  <g fill="url(#pkb-lens)" stroke="#15171C" stroke-width="2.2">
-    <rect x="47" y="54" width="20" height="15" rx="5.5"/>
-    <rect x="73" y="54" width="20" height="15" rx="5.5"/>
+  <!-- Head: tilts, turns a little toward the mouse, blinks. -->
+  <g class="pkb-head">
+    <g transform="translate(0 14)">
+      <!-- Hair at the back. -->
+      <path d="M63 86C57 52 72 26 100 24C128 24 145 48 138 86C135 72 132 64 128 58H72C68 64 66 72 63 86Z" fill="#15171C"/>
+      <!-- Ears. -->
+      <ellipse cx="67" cy="81" rx="7" ry="11" fill="#CB8D66"/>
+      <path d="M66.5 75C63.5 78 63.5 85 67 88" fill="none" stroke="#9A5B3E" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round"/>
+      <ellipse cx="133" cy="81" rx="7" ry="11" fill="#B97A56"/>
+      <path d="M133.5 75C136.5 78 136.5 85 133 88" fill="none" stroke="#8E5236" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- Face and its shading. -->
+      <path d="M68 72C68 50 82 40 100 40C118 40 132 50 132 72C132 98 120 116 100 120C80 116 68 98 68 72Z" fill="url(#pkb-skin)"/>
+      <path d="M70 84C72 102 84 116 100 120C88 113 78 101 74.5 86Z" fill="#9C5E40" fill-opacity="0.22"/>
+      <path d="M130 80C129 101 118 116 100 120C114 112 124 99 126.5 82Z" fill="#8E5236" fill-opacity="0.3"/>
+      <ellipse cx="91" cy="58" rx="13" ry="5" fill="#FFFFFF" fill-opacity="0.12"/>
+      <!-- Hair in front: dark, slightly wavy, swept to one side. -->
+      <path d="M65 70C60 40 79 20 104 20C127 20 143 36 137 64C133 55 127 49 119 47C121 53 117 57 112 59C110 51 102 47 93 49C95 55 89 59 83 59C83 53 79 51 75 53C70 57 67 62 65 70Z" fill="url(#pkb-hair)"/>
+      <path d="M70 52C65 36 78 23 93 23C83 29 76 39 76 51Z" fill="#2C3039"/>
+      <path d="M118 47C126 44 133 48 137 56C135 45 128 38 120 36C124 40 122 44 118 47Z" fill="#2A2E37"/>
+      <path d="M80 33C90 26 104 26 113 30M85 41C94 34 107 34 117 41M74 47C78 41 84 38 91 38M98 47C103 42 110 42 115 46" fill="none" stroke="#4B5160" stroke-opacity="0.65" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M90 27C99 23.5 110 24 119 29.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+      <path d="M66.5 60C64 46 70 33 80 27" fill="none" stroke="#7895FF" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>
+      <path d="M135.5 58C137 48 134 39 128 33" fill="none" stroke="#7895FF" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- Brows. -->
+      <g class="pkb-brows" fill="#1D1E23">
+        <path d="M76 62C82 56.5 90 56.5 95.5 60L94.5 63C89 60.8 83 61 77.5 64.5Z"/>
+        <path d="M124 62C118 56.5 110 56.5 104.5 60L105.5 63C111 60.8 117 61 122.5 64.5Z"/>
+      </g>
+      <!-- Eyes. -->
+      <g class="pkb-eye">
+        <path d="M78 74C80 68.4 92 68.4 94 74C92 78.6 80 78.6 78 74Z" fill="#FBFAF7"/>
+        <g clip-path="url(#pkb-eye-l)">
+          <g class="pkb-pupil">
+            <circle cx="86" cy="74" r="4.4" fill="url(#pkb-iris)"/>
+            <circle cx="86" cy="74" r="2.1" fill="#0B0D10"/>
+            <circle cx="87.6" cy="72.3" r="1.3" fill="#FFFFFF"/>
+            <circle cx="84.6" cy="75.7" r="0.6" fill="#FFFFFF" fill-opacity="0.8"/>
+          </g>
+        </g>
+        <path d="M77.4 73.6C80 67.6 92 67.6 94.6 73.4" fill="none" stroke="#17181C" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M80.5 77.7C84 79.3 89 79.3 92.4 77.3" fill="none" stroke="#A86A4C" stroke-opacity="0.5" stroke-width="0.9" stroke-linecap="round"/>
+      </g>
+      <g class="pkb-eye">
+        <path d="M106 74C108 68.4 120 68.4 122 74C120 78.6 108 78.6 106 74Z" fill="#FBFAF7"/>
+        <g clip-path="url(#pkb-eye-r)">
+          <g class="pkb-pupil">
+            <circle cx="114" cy="74" r="4.4" fill="url(#pkb-iris)"/>
+            <circle cx="114" cy="74" r="2.1" fill="#0B0D10"/>
+            <circle cx="115.6" cy="72.3" r="1.3" fill="#FFFFFF"/>
+            <circle cx="112.6" cy="75.7" r="0.6" fill="#FFFFFF" fill-opacity="0.8"/>
+          </g>
+        </g>
+        <path d="M105.4 73.4C108 67.6 120 67.6 122.6 73.6" fill="none" stroke="#17181C" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M107.6 77.3C111 79.3 116 79.3 119.5 77.7" fill="none" stroke="#A86A4C" stroke-opacity="0.5" stroke-width="0.9" stroke-linecap="round"/>
+      </g>
+      <!-- Black rectangular glasses. -->
+      <g fill="url(#pkb-lens)" stroke="#0E0F12" stroke-width="3">
+        <rect x="73" y="64" width="25" height="19" rx="4"/>
+        <rect x="102" y="64" width="25" height="19" rx="4"/>
+      </g>
+      <path d="M98 71Q100 69 102 71M73 69.5L66 71.5M127 69.5L134 71.5" fill="none" stroke="#0E0F12" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M88 66H93L83 81.5H78Z M117 66H122L112 81.5H107Z" fill="#FFFFFF" fill-opacity="0.1"/>
+      <path d="M76 67.6L81.5 66.8M105 67.6L110.5 66.8" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.3" stroke-linecap="round"/>
+      <!-- Nose. -->
+      <path d="M98 81C96 87 95 91 96.5 93.5C97.5 91 98.5 86 99.5 81Z" fill="#B87856" fill-opacity="0.4"/>
+      <path d="M101 81C99.5 88 97.5 92 100 94C102 95 104 94.4 105.5 93" fill="none" stroke="#A2654A" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="101.5" cy="88" r="1.2" fill="#FFFFFF" fill-opacity="0.25"/>
+      <!-- Cheeks and smile. -->
+      <ellipse cx="80" cy="94" rx="6.5" ry="3.4" fill="#E38A74" fill-opacity="0.2"/>
+      <ellipse cx="120" cy="94" rx="6.5" ry="3.4" fill="#E38A74" fill-opacity="0.2"/>
+      <g class="pkb-mouth">
+        <path d="M87.5 101.5Q100 113 112.5 101.5Q100 105.6 87.5 101.5Z" fill="#5E2420"/>
+        <path d="M89.8 102.6Q100 106.2 110.2 102.6L109.2 104.5Q100 108 90.8 104.5Z" fill="#F7F3EE"/>
+        <path d="M87 101.3Q100 105.4 113 101.3" fill="none" stroke="#9E5A44" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M95 109.6Q100 111.2 105 109.6" fill="none" stroke="#E9A58E" stroke-opacity="0.6" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M85 99.5Q86 101.8 87.6 102.4M115 99.5Q114 101.8 112.4 102.4" fill="none" stroke="#A8664A" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/>
+      </g>
+    </g>
   </g>
-  <path d="M67 60Q70 57.5 73 60M47 59L41.5 58M93 59L98.5 58" fill="none" stroke="#15171C" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M50.5 57.6L54.5 56.5M76.5 57.6L80.5 56.5" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.2" stroke-linecap="round"/>
 
-  <!-- Nose, cheeks, smile. -->
-  <path d="M70.5 66C68.8 71 68.3 74 71.2 75" fill="none" stroke="#A8694A" stroke-width="1.6" stroke-linecap="round"/>
-  <ellipse cx="51.5" cy="75.5" rx="5" ry="3" fill="#E07F6E" fill-opacity="0.24"/>
-  <ellipse cx="88.5" cy="75.5" rx="5" ry="3" fill="#E07F6E" fill-opacity="0.24"/>
-  <path class="pkb-mouth" d="M60 80Q70 91 80 80Q70 84.5 60 80Z" fill="#7A3328"/>
-  <path d="M62.4 81.1Q70 84.2 77.6 81.1Q70 83.4 62.4 81.1Z" fill="#FFFFFF" fill-opacity="0.92"/>
-
-  <!-- Blue rim light from the dark site behind him. -->
-  <g fill="none" stroke="#7895FF" stroke-linecap="round">
-    <path d="M40.5 56C36 42 43 25 60 19" stroke-width="2" stroke-opacity="0.8"/>
-    <path d="M42 70C44 79 47 85 52 90" stroke-width="1.8" stroke-opacity="0.7"/>
-    <path d="M101.5 46C104.5 56 103 64 100.5 70" stroke-width="1.6" stroke-opacity="0.45"/>
-  </g>
-  </g>
-  <g fill="none" stroke="#7895FF" stroke-linecap="round">
-    <path d="M14 158C16 138 28 121 48 114" stroke-width="2.2" stroke-opacity="0.8"/>
-    <path d="M93 115C112 121 124 137 126 158" stroke-width="1.8" stroke-opacity="0.45"/>
-  </g>
-
-  <!-- What the mouse can click: head and body only. -->
-  <path class="pkb-hit" d="M38 50C38 22 102 22 102 50C102 76 96 100 128 160H12C44 100 38 76 38 50Z" fill="transparent"/>
+  <!-- What the mouse can click: head and shoulders. -->
+  <path class="pkb-hit" d="M62 66C62 28 138 28 138 66C138 110 128 140 150 158C172 170 180 196 180 230H20C20 196 28 170 50 158C72 140 62 100 62 56Z" fill="transparent"/>
 </svg>

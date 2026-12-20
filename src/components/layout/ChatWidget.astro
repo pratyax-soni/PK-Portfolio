@@ -62,12 +62,14 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     <span class="buddy-face"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" fill="var(--primary)" stroke="var(--primary)" stroke-width="1.7" stroke-linejoin="round"></path><circle cx="9.6" cy="9.3" r="1.3" fill="var(--on-primary)"></circle><circle cx="14.4" cy="9.3" r="1.3" fill="var(--on-primary)"></circle></svg></span>
     <span class="buddy-say" data-buddy-say></span>
   </div>
-  <!-- PK Buddy, the mascot (scripts/chat-buddy.ts). Its drawing, public/pk-buddy.svg, is fetched when the browser is
-       idle; if it can't load, the small face above is used instead. Decorative for screen readers: the Ask us button
-       is the real control and keeps working the same with or without him. -->
-  <div class="pkb" data-pkb data-state="away" aria-hidden="true">
-    <p class="pkb-say" data-pkb-say>Hey! Need a hand?</p>
-    <div class="pkb-lean"><div class="pkb-float" data-pkb-fig></div></div>
+  <!-- PK Buddy, the mascot (scripts/chat-buddy.ts). His drawing, public/pk-buddy.svg, is fetched when the browser is
+       idle and put inside the button; if it can't load, the small face above is used instead. The button opens the
+       same chat as Ask us (it clicks it), so keyboard and screen-reader users can use him too. -->
+  <div class="pkb" data-pkb data-state="away">
+    <p class="pkb-say" data-pkb-say aria-hidden="true">Hey! Need a hand?</p>
+    <button type="button" class="pkb-btn" data-pkb-btn aria-label="Chat with PK Buddy" aria-controls="chat-panel" aria-expanded="false">
+      <span class="pkb-fig" data-pkb-fig></span>
+    </button>
   </div>
 </div>
 
@@ -535,16 +537,18 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     }
   }
 
-  /* PK Buddy. Positions: away (off screen), home (peeking in from the right edge just above the Ask us button, leaning
-     in), tucked further out while the page scrolls, and beside the chat window while it is open (--ox/--oy set by
-     the script). Only transform and opacity move. */
+  /* PK Buddy. One position at a time: away (off screen), home (peeking in from the right edge, standing just behind the
+     Ask us button, which sits slightly in front of him), tucked further out while the page scrolls, and beside the chat
+     window while it is open (--ox/--oy from the script). Parts of the drawing move on their own: the body breathes, the
+     head bobs and tilts (--pkb-tilt by state, --pkb-turn toward a nearby mouse), the eyes blink at random, one arm waves,
+     the other points at Ask us. Only transform, translate, rotate, scale and opacity animate. */
   .pkb {
     position: fixed;
     right: 0;
-    bottom: calc(4.4rem + env(safe-area-inset-bottom));
+    bottom: calc(2.2rem + env(safe-area-inset-bottom));
     z-index: 44;
     display: none;
-    width: 6.5rem;
+    width: 8.5rem; /* about 155px tall */
     pointer-events: none;
     transform: translateX(115%);
   }
@@ -552,59 +556,72 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     display: block;
   }
   .pkb:not([data-state='away']) {
-    transform: translateX(22%);
+    transform: translateX(16%);
   }
   .pkb.tuck:not([data-state='chat-open']) {
-    transform: translateX(64%);
+    transform: translateX(62%);
   }
   .pkb[data-state='interacting'] {
-    transform: translateX(12%);
+    transform: translateX(11%);
   }
   .pkb[data-state='chat-open'] {
     transform: translate(var(--ox, 0px), var(--oy, 0px));
   }
   @media (max-width: 63.99rem) {
     :global(html[data-mobile-bar]) .pkb {
-      bottom: calc(8.7rem + env(safe-area-inset-bottom));
+      bottom: calc(6.4rem + env(safe-area-inset-bottom));
     }
   }
+  /* Phones: about 130px tall, and further out at rest so he covers little of the page. */
   @media (max-width: 40rem) {
     .pkb {
-      width: 5rem;
+      width: 5.75rem;
+    }
+    .pkb:not([data-state='away']) {
+      transform: translateX(30%);
+    }
+    .pkb:is([data-state='greeting'], [data-state='point'], [data-state='wave'], [data-state='interacting']) {
+      transform: translateX(18%);
     }
   }
-  .pkb-lean {
-    transform: rotate(-6deg);
-    transform-origin: 100% 100%;
+  .pkb-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 1.5rem;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+    pointer-events: none; /* only his drawn shape takes the mouse (.pkb-hit), never the empty corners */
   }
-  .pkb[data-state='interacting'] .pkb-lean {
-    transform: rotate(-10deg);
+  .pkb-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
-  .pkb[data-state='chat-open'] .pkb-lean {
-    transform: none;
-  }
-  .pkb-float :global(svg) {
+  .pkb-fig :global(svg) {
     display: block;
     width: 100%;
     height: auto;
     overflow: visible;
-    filter: drop-shadow(0 10px 14px rgb(11 13 16 / 0.28));
+    filter: drop-shadow(0 14px 18px rgb(11 13 16 / 0.26));
     pointer-events: none;
   }
-  .pkb-float :global(.pkb-hit) {
+  .pkb-fig :global(.pkb-hit) {
     pointer-events: all;
     cursor: pointer;
   }
   .pkb-say {
     position: absolute;
-    right: 82%;
-    top: -0.6rem;
-    padding: 0.55rem 0.85rem;
+    right: 70%;
+    top: 2%;
+    width: max-content;
+    max-width: 14rem;
+    padding: 0.6rem 0.9rem;
     border-radius: 1rem 1rem 0.3rem 1rem;
     font-size: var(--step--1);
     font-weight: 500;
-    line-height: 1.3;
-    white-space: nowrap;
+    line-height: 1.35;
     color: var(--ink);
     background: var(--glass-bg-strong);
     box-shadow: var(--glass-shine), var(--glass-drop);
@@ -613,39 +630,94 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     cursor: pointer;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(6px) scale(0.9);
+    transform: translateY(8px) scale(0.96);
     transform-origin: 100% 100%;
   }
-  .pkb:is([data-state='greeting'], [data-state='interacting']) .pkb-say {
+  .pkb.saying .pkb-say {
     opacity: 1;
     visibility: visible;
     transform: none;
     pointer-events: auto;
   }
+  @media (max-width: 40rem) {
+    .pkb-say {
+      max-width: 11rem;
+      right: 66%;
+      top: -1rem;
+    }
+  }
   /* The new chat hello note is the mascot's job once he has loaded. */
   .chat:global(.has-pkb) .chat-hello {
     display: none;
   }
-  /* Parts of the drawing. The arm rests hidden behind the body. */
-  .pkb-float :global(.pkb-arm) {
-    opacity: 0;
-    transform: translateY(36px);
-    transform-box: view-box;
-    transform-origin: 26px 140px;
+  /* While he points at it, a soft blue light around Ask us. */
+  .chat-toggle:global(.pkb-pointed) {
+    box-shadow:
+      var(--glass-drop),
+      0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent),
+      0 0 24px color-mix(in srgb, var(--accent) 40%, transparent);
+    transition: box-shadow 0.5s var(--ease);
   }
-  .pkb-float :global(:is(.pkb-eye, .pkb-brows, .pkb-mouth)) {
+
+  /* Parts of the drawing. */
+  .pkb-fig :global(.pkb-head) {
+    transform-box: view-box;
+    transform-origin: 100px 134px;
+    rotate: calc(var(--pkb-tilt, 0deg) + var(--pkb-turn, 0deg));
+  }
+  .pkb[data-state='peek'] {
+    --pkb-tilt: 5deg;
+  }
+  .pkb[data-state='greeting'] {
+    --pkb-tilt: 4deg;
+  }
+  .pkb[data-state='point'] {
+    --pkb-tilt: -5deg;
+  }
+  .pkb[data-state='interacting'] {
+    --pkb-tilt: 2deg;
+  }
+  .pkb-fig :global(.pkb-torso) {
+    transform-box: view-box;
+    transform-origin: 100px 230px;
+  }
+  .pkb-fig :global(:is(.pkb-eye, .pkb-brows, .pkb-mouth)) {
     transform-box: fill-box;
     transform-origin: center;
   }
-  .pkb-float :global(.pkb-pupil) {
+  .pkb.blink .pkb-fig :global(.pkb-eye) {
+    transform: scaleY(0.1);
+  }
+  .pkb-fig :global(.pkb-pupil) {
     translate: var(--pkb-look, 0 0);
   }
-  .pkb[data-state='interacting'] .pkb-float :global(.pkb-brows) {
-    transform: translateY(-1.6px);
+  .pkb[data-state='point'] .pkb-fig :global(.pkb-pupil) {
+    translate: -1.6px 1.3px;
   }
-  .pkb[data-state='interacting'] .pkb-float :global(.pkb-mouth) {
-    transform: scale(1.08, 1.15);
+  .pkb:is([data-state='interacting'], [data-state='greeting']) .pkb-fig :global(.pkb-brows) {
+    transform: translateY(-1.5px);
   }
+  .pkb[data-state='interacting'] .pkb-fig :global(.pkb-mouth) {
+    transform: scale(1.05, 1.1);
+  }
+  /* Arms rest out of sight: the waving one behind the body, the pointing one folded in. */
+  .pkb-fig :global(.pkb-arm-wave) {
+    opacity: 0;
+    transform: translateY(70px);
+    transform-box: view-box;
+    transform-origin: 34px 150px;
+  }
+  .pkb-fig :global(.pkb-arm-point) {
+    opacity: 0;
+    transform: translate(16px, -8px) rotate(14deg);
+    transform-box: view-box;
+    transform-origin: 62px 180px;
+  }
+  .pkb[data-state='point'] .pkb-fig :global(.pkb-arm-point) {
+    opacity: 1;
+    transform: none;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     :global(html:not([data-motion='off'])) .pkb {
       transition: transform 0.9s var(--ease);
@@ -653,38 +725,44 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     :global(html:not([data-motion='off'])) .pkb.tuck {
       transition-duration: 0.5s;
     }
-    :global(html:not([data-motion='off'])) .pkb-lean {
-      transition: transform 0.7s var(--ease);
-    }
     :global(html:not([data-motion='off'])) .pkb-say {
       transition:
-        opacity 0.3s var(--ease),
-        transform 0.45s var(--ease),
-        visibility 0s 0.45s;
+        opacity 0.35s var(--ease),
+        transform 0.5s var(--ease),
+        visibility 0s 0.5s;
     }
-    :global(html:not([data-motion='off'])) .pkb:is([data-state='greeting'], [data-state='interacting']) .pkb-say {
-      transition-delay: 0.25s, 0.25s, 0s;
+    :global(html:not([data-motion='off'])) .pkb.saying .pkb-say {
+      transition-delay: 0.15s, 0.15s, 0s;
     }
-    :global(html:not([data-motion='off'])) .pkb-float {
-      animation: pkb-float 4.6s ease-in-out infinite;
+    /* Breathing, and a small slow head movement. */
+    :global(html:not([data-motion='off'])) .pkb-fig :global(.pkb-torso) {
+      animation: pkb-breathe 4.2s ease-in-out infinite;
     }
-    :global(html:not([data-motion='off'])) .pkb-float :global(.pkb-eye) {
-      animation: pkb-blink 5.2s ease-in-out 1.2s infinite;
+    :global(html:not([data-motion='off'])) .pkb-fig :global(.pkb-head) {
+      transition: rotate 0.7s var(--ease);
+      animation: pkb-head 6.8s ease-in-out infinite;
     }
-    :global(html:not([data-motion='off'])) .pkb-float :global(:is(.pkb-pupil, .pkb-brows, .pkb-mouth)) {
+    :global(html:not([data-motion='off'])) .pkb-fig :global(.pkb-eye) {
+      transition: transform 0.07s ease-out;
+    }
+    :global(html:not([data-motion='off'])) .pkb-fig :global(:is(.pkb-pupil, .pkb-brows, .pkb-mouth)) {
       transition:
-        translate 0.3s var(--ease),
+        translate 0.35s var(--ease),
         transform 0.35s var(--ease);
     }
-    :global(html:not([data-motion='off'])) .pkb:is([data-state='wave'], [data-state='greeting']) .pkb-float :global(.pkb-arm) {
-      animation: pkb-wave 2.2s var(--ease) 0.2s both;
+    :global(html:not([data-motion='off'])) .pkb:is([data-state='wave'], [data-state='greeting']:not([data-nowave])) .pkb-fig :global(.pkb-arm-wave) {
+      animation: pkb-wave 2.6s var(--ease) 0.15s both;
     }
-    :global(html:not([data-motion='off'])) .pkb[data-state='chat-open'] .pkb-float :global(.pkb-arm) {
-      animation: pkb-wave 2.2s var(--ease) 0.7s both;
+    :global(html:not([data-motion='off'])) .pkb-fig :global(.pkb-arm-point) {
+      transition:
+        opacity 0.3s var(--ease),
+        transform 0.6s var(--ease);
+    }
+    :global(html:not([data-motion='off'])) .pkb[data-state='point'] .pkb-fig :global(.pkb-finger) {
+      animation: pkb-tap 0.9s ease-in-out 0.6s 3;
     }
     /* Nothing that isn't needed runs while the tab is hidden. */
-    .pkb.paused .pkb-float,
-    .pkb.paused .pkb-float :global(*) {
+    .pkb.paused .pkb-fig :global(*) {
       animation-play-state: paused;
     }
   }
@@ -695,53 +773,64 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
       backdrop-filter: none;
     }
   }
-  @keyframes pkb-float {
+  @keyframes pkb-breathe {
     0%,
     100% {
-      transform: translateY(0);
+      scale: 1;
     }
     50% {
-      transform: translateY(-5px);
+      scale: 1.008 1.014;
     }
   }
-  @keyframes pkb-blink {
+  @keyframes pkb-head {
     0%,
-    93%,
     100% {
-      transform: none;
+      translate: 0 0;
     }
-    96% {
-      transform: scaleY(0.12);
+    30% {
+      translate: 0.6px -1.4px;
+    }
+    65% {
+      translate: -0.5px -0.6px;
     }
   }
   @keyframes pkb-wave {
     0% {
       opacity: 0;
-      transform: translateY(36px);
+      transform: translateY(70px);
     }
-    16% {
+    15% {
       opacity: 1;
       transform: none;
     }
-    30% {
-      transform: rotate(-16deg);
+    28% {
+      transform: rotate(-12deg);
     }
-    44% {
-      transform: rotate(9deg);
+    42% {
+      transform: rotate(7deg);
     }
-    58% {
-      transform: rotate(-13deg);
+    56% {
+      transform: rotate(-10deg);
     }
-    72% {
-      transform: rotate(6deg);
+    70% {
+      transform: rotate(5deg);
     }
-    86% {
+    84% {
       opacity: 1;
       transform: none;
     }
     100% {
       opacity: 0;
-      transform: translateY(36px);
+      transform: translateY(70px);
+    }
+  }
+  @keyframes pkb-tap {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    45% {
+      translate: -2px 2.4px;
     }
   }
 
