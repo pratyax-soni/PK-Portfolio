@@ -189,6 +189,7 @@ export default config({
             whatsapp: fields.text({ label: 'WhatsApp number', description: 'International format, digits only, e.g. 919876543210' }),
             phone: fields.text({ label: 'Phone number', description: 'As people should dial it, e.g. +91 98765 43210' }),
             email: fields.text({ label: 'Email address' }),
+            location: fields.text({ label: 'Where we are based', description: 'Town or city, e.g. Pali, Jodhpur, Rajasthan. Shown in the footer and on the privacy page.' }),
           },
           { label: 'Contact details', description: 'Leave a field empty until it is real: empty links are hidden.' },
         ),

@@ -1,5 +1,5 @@
 ---
-import { contact, nav, site, telUrl, whatsappUrl } from '../../config/site';
+import { basedIn, contact, nav, site, telUrl, whatsappUrl } from '../../config/site';
 import Logo from '../brand/Logo.astro';
 
 const year = new Date().getFullYear();
@@ -55,7 +55,7 @@ const studioLinks = [...nav.filter((n) => n.href !== '/contact'), { label: 'Blog
       <p class="flex flex-wrap gap-x-5">
         <a href="/privacy" class="f-link">Privacy</a>
         <a href="/terms" class="f-link">Terms</a>
-        <span>Based in India · Working worldwide</span>
+        <span>Based in {basedIn} · Working worldwide</span>
       </p>
     </div>
   </div>

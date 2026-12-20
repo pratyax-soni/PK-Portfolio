@@ -9,7 +9,7 @@ const text = z.string().nullish().transform((v) => v?.trim() ?? '');
 
 const schema = z.object({
   availability: text,
-  contact: z.object({ calLink: text, whatsapp: text, phone: text, email: text }),
+  contact: z.object({ calLink: text, whatsapp: text, phone: text, email: text, location: text }),
   team: z
     .array(
       z.object({

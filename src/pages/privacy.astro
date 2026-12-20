@@ -5,7 +5,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Eyebrow from '../components/ui/Eyebrow.astro';
-import { contact, site, whatsappUrl } from '../config/site';
+import { basedIn, contact, site, whatsappUrl } from '../config/site';
 import { team } from '../config/studio';
 
 const UPDATED = '20 December 2026';
@@ -26,7 +26,7 @@ const answeredBy = founders.length > 1 ? `${founders.slice(0, -1).join(', ')} an
 
     <div class="prose-pk mt-12 max-w-[64ch]">
       <p>
-        {site.name} is a two-person software studio based in India. This page explains what happens to your details
+        {site.name} is a two-person software studio based in {basedIn}. This page explains what happens to your details
         when you visit this site or send us a message. In short: we collect only what you type into the contact
         form, we use it only to reply to you, and we don't sell it or use it for advertising.
       </p>

@@ -6,7 +6,7 @@
  * retire models; check their current lists).
  */
 import { getCollection } from 'astro:content';
-import { site, whatsappUrl } from '../config/site';
+import { basedIn, site, whatsappUrl } from '../config/site';
 import { studioData } from '../config/studio-data';
 
 export type ChatTurn = { role: 'user' | 'bot'; text: string };
@@ -101,7 +101,7 @@ Rules:
 - Use the service and product names exactly as written below. Don't add services or claims that aren't listed.
 - After your answer, on a new last line, write "SUGGEST:" followed by 2 or 3 short follow-up questions the visitor might tap next, written as the visitor would ask them, in the visitor's language, separated by " | ". Each under 8 words. Example: SUGGEST: How much does it cost? | How long does it take? | Show me a similar project
 
-About the studio: ${site.description} Two founders who write the code themselves${people.length ? `: ${people.join(' and ')}` : ''}. Based in India (IST, UTC+5:30), working with clients in India and abroad. Status: ${availability}.
+About the studio: ${site.description} Two founders who write the code themselves${people.length ? `: ${people.join(' and ')}` : ''}. Based in ${basedIn} (IST, UTC+5:30), working with clients in India and abroad. Status: ${availability}.
 How they work: Discover, Design (scope, timeline and price agreed in writing first), Build (small pieces, working software shown as they go), Launch, Improve. The client owns the code, accounts and data.
 Principles: ${principles.map((p) => `${p.title}: ${p.text}`).join(' ')}
 Contact: ${ways.join('; ')}.

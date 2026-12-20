@@ -41,6 +41,11 @@ export function organization(base: URL | undefined, services: string[] = []): Ld
     ...(services.length > 0 && { knowsAbout: services }),
     ...(contact.email && { email: contact.email }),
     ...(contact.phone && { telephone: contact.phone }),
+    address: {
+      '@type': 'PostalAddress',
+      ...(contact.location && { addressLocality: contact.location }),
+      addressCountry: 'IN',
+    },
     ...(founders.length > 0 && { founder: founders }),
   };
 }

@@ -5,7 +5,7 @@
  */
 import { Image } from 'astro:assets';
 import LeadForm from '../contact/LeadForm.astro';
-import { contact, telUrl, whatsappUrl } from '../../config/site';
+import { basedIn, contact, telUrl, whatsappUrl } from '../../config/site';
 import { nextSteps } from '../../config/studio';
 import billing from '../../assets/projects/dukaanos-billing.webp';
 import products from '../../assets/projects/dukaanos-products.webp';
@@ -64,7 +64,7 @@ const tiles = [
           </li>
         )}
         {tel && <li><a href={tel} class="link-draw">{contact.phone}</a></li>}
-        <li class="text-muted">Based in India · Working worldwide</li>
+        <li class="text-muted">Based in {basedIn} · Working worldwide</li>
       </ul>
     </div>
 

@@ -27,6 +27,8 @@ export const nav: NavItem[] = [
  * How people reach us. Edited in Keystatic → Studio settings. Empty values are hidden, never faked.
  */
 export const contact = studioData.contact;
+/** e.g. "Pali, Jodhpur, Rajasthan, India", or just "India" until a location is set in Studio settings. */
+export const basedIn = contact.location ? `${contact.location}, India` : 'India';
 
 export const whatsappUrl = (message = 'Hi PK Solutions, I would like to talk about a project.') =>
   contact.whatsapp ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(message)}` : '';
