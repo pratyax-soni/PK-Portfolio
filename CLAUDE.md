@@ -202,7 +202,8 @@ TODO.md (founder photos, project screenshots, resume PDF).
   from the browser. A new conversation needs a Turnstile token (shared loader `src/scripts/turnstile.ts`, also used by
   LeadForm). Limits by IP only (not user agent): 30/hour and 60/day per connection, 400/day site-wide; nothing is written
   to D1 once a limit is hit (a flood must not use up the free writes the contact form needs). Chats saved in
-  `chat_messages` (no IP/name), deleted after 90 days, shown in /admin. Bot replies are inserted as text; only our own
+  `chat_messages` (no IP/name), deleted after 90 days, shown in /admin (latest 20) and /admin/chats (all, with server-side filters and a small
+  hand-written table script: sort, search, paging, CSV with formula-safe cells; no DataTables, it needs jQuery). Bot replies are inserted as text; only our own
   and WhatsApp links become clickable. The chat window is a floating part (real blur allowed). Privacy page covers it.
 - Starting prices (founder-approved, Dec 2026) live in Studio settings → `pricing` (studio.json), shown by
   `components/services/Pricing.astro` on /services, /services/ai-integration and /services/automation, and quoted by the

@@ -352,7 +352,10 @@ const tables = [
           </dl>
         )
       }
-      <h3 class="mt-6 text-step-1">Latest chats</h3>
+      <div class="mt-6 flex flex-wrap items-baseline justify-between gap-3">
+        <h3 class="text-step-1">Latest chats</h3>
+        <a href="/admin/chats" class="link-draw text-ink">See all chats, with filters <span aria-hidden="true">→</span></a>
+      </div>
       {
         chat.recent.length ? (
           <ul class="leads mt-2" role="list">
