@@ -24,6 +24,20 @@ from .config import load_settings
 from .db import Database
 
 
+def migrate(database_url: str) -> None:
+    """Create or update the tables (Alembic). Safe to run any number of times."""
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+
+    root = Path(__file__).resolve().parent.parent
+    cfg = Config(str(root / "alembic.ini"))
+    cfg.set_main_option("script_location", str(root / "migrations"))
+    cfg.set_main_option("sqlalchemy.url", database_url)
+    command.upgrade(cfg, "head")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="lead_engine")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -44,19 +58,11 @@ def main(argv: list[str] | None = None) -> int:
     db = Database(settings.database_url)
 
     if args.cmd == "migrate":
-        from pathlib import Path
-
-        from alembic import command
-        from alembic.config import Config
-
-        root = Path(__file__).resolve().parent.parent
-        cfg = Config(str(root / "alembic.ini"))
-        cfg.set_main_option("script_location", str(root / "migrations"))
-        cfg.set_main_option("sqlalchemy.url", settings.database_url)
-        command.upgrade(cfg, "head")
+        migrate(settings.database_url)
         print("database is up to date")
         return 0
     if args.cmd == "serve":
+        migrate(settings.database_url)  # tables are always there before the page or the jobs start
         import uvicorn
 
         from .approval.web import create_app

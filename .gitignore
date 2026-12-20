@@ -41,5 +41,8 @@ leads-*.csv
 lead-engine/.venv/
 lead-engine/.env
 lead-engine/*.db
+lead-engine/*.db-shm
+lead-engine/*.db-wal
+lead-engine/*.egg-info/
 lead-engine/**/__pycache__/
 lead-engine/.pytest_cache/

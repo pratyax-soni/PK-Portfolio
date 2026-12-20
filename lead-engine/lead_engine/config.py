@@ -102,11 +102,24 @@ class Settings:
         return bool(self.brevo_api_key and self.outreach_from_email and self.outreach_postal_address and self.secret_key)
 
 
+APP_DIR = Path(__file__).resolve().parent.parent
+
+
+def _anchor_sqlite(url: str) -> str:
+    """A relative SQLite path means "in the lead-engine folder", whichever folder the command is run from."""
+    prefix = "sqlite:///"
+    if url.startswith(prefix) and not url.startswith(prefix + "/"):
+        path = url[len(prefix):]
+        if path and path != ":memory:" and not Path(path).is_absolute():
+            return prefix + (APP_DIR / path).as_posix()
+    return url
+
+
 def load_settings(env_file: str | Path | None = None) -> Settings:
     _load_dotenv(Path(env_file) if env_file else Path(__file__).resolve().parent.parent / ".env")
     start, end = (_list("BUSINESS_HOURS", "10,17") + ["10", "17"])[:2]
     return Settings(
-        database_url=os.environ.get("DATABASE_URL", "sqlite:///lead_engine.db"),
+        database_url=_anchor_sqlite(os.environ.get("DATABASE_URL", "sqlite:///lead_engine.db")),
         public_url=os.environ.get("PUBLIC_URL", "http://127.0.0.1:8000").rstrip("/"),
         review_password=os.environ.get("REVIEW_PASSWORD", ""),
         secret_key=os.environ.get("SECRET_KEY", ""),
