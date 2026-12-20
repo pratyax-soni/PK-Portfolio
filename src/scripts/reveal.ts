@@ -16,11 +16,14 @@ const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+/** 70 ms between items, squeezed so the last one starts within 0.45 s: a long list must not keep cascading. */
+const gap = (n: number) => (n > 1 ? Math.min(0.07, 0.45 / (n - 1)) : 0);
+
 function reveal(targets: Element[], staggered: boolean) {
   animate(
     targets,
     { opacity: [0, 1], transform: ['translate3d(0, 18px, 0)', 'translate3d(0, 0, 0)'] },
-    { duration: 0.65, ease: EASE, delay: staggered ? stagger(0.07) : 0 },
+    { duration: 0.65, ease: EASE, delay: staggered ? stagger(gap(targets.length)) : 0 },
   );
 }
 

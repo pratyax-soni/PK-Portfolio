@@ -82,8 +82,8 @@ const services = data.services.map((s) => serviceLabel(s));
     border: 1px solid transparent;
     box-shadow: var(--glass-shine), var(--shadow-soft);
     transition:
-      transform 0.4s ease,
-      box-shadow 0.4s ease;
+      transform var(--dur-card) var(--ease),
+      box-shadow var(--dur-card) var(--ease);
   }
   .work-card:hover .work-media {
     transform: translateY(-3px);
@@ -133,7 +133,7 @@ const services = data.services.map((s) => serviceLabel(s));
     transform: translateX(0.15em);
   }
   .card-title {
-    transition: color 0.3s ease;
+    transition: color var(--dur-card) var(--ease);
   }
   .work-card:hover .card-title {
     color: var(--accent);

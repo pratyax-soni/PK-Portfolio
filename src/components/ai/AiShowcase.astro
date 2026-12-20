@@ -457,7 +457,7 @@ const first = flows.whatsapp;
   }
   @media (prefers-reduced-motion: no-preference) {
     .pipe[data-live] .run {
-      animation: run-down 1.8s linear var(--d, 0s) infinite;
+      animation: run-down 1.8s cubic-bezier(0.45, 0, 0.55, 1) var(--d, 0s) infinite;
     }
     .pipe[data-live] .link::before {
       animation: dash-down 0.6s linear infinite;
