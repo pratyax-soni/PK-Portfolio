@@ -185,5 +185,6 @@ projects, studio settings). It uses free AI keys: Google Gemini first, Groq as a
 - Free limits: Gemini's and Groq's free tiers allow far more than the site's own cap (400 questions a day, 20 per
   visitor per hour). Over the cap, the chat points people to WhatsApp.
 - If answers stop and the dashboard says "Both AI services failed", a model may have been retired: set
-  `GEMINI_MODEL` or `GROQ_MODEL` to a current model ID with `pnpm wrangler secret put`.
+  `GEMINI_MODEL` (one ID or a comma list) or `GROQ_MODEL` with `pnpm wrangler secret put`. Default Gemini models:
+  gemini-3.5-flash-lite, then gemini-3.5-flash (Google retired gemini-2.5-flash for new keys in Dec 2026).
 - Every chat is in /admin (Chatbot section) for 90 days.
