@@ -367,6 +367,14 @@ body::before {
     background: var(--glass-bg-strong);
   }
   /* Magnetic buttons (scripts/tilt.ts): follow the mouse quickly, then spring back with a small overshoot. */
+  /* Magnetic label (scripts/tilt.ts): the text inside a button leans toward the mouse and glides back. */
+  .btn-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: inherit;
+    gap: inherit;
+    transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .btn[data-magnetic] {
     transition:
       translate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),

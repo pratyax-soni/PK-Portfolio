@@ -81,12 +81,53 @@ function pull() {
   }
 }
 
+/**
+ * Magnetic labels (founder-requested, Dec 2026): on every .btn, the text and arrow inside lean toward the mouse while
+ * it is over the button (up to 5px), then glide back. The button's content is wrapped once in a .btn-label span the
+ * first time the mouse reaches it. Mouse only; off with reduced motion or the Motion switch.
+ */
+let labelBtn: HTMLElement | null = null;
+let lFrame = 0;
+
+function labelOf(btn: HTMLElement) {
+  let label = btn.querySelector<HTMLElement>(':scope > .btn-label');
+  if (!label) {
+    label = document.createElement('span');
+    label.className = 'btn-label';
+    label.append(...btn.childNodes);
+    btn.append(label);
+  }
+  return label;
+}
+
+function leanLabel() {
+  lFrame = 0;
+  if (!labelBtn) return;
+  const r = labelBtn.getBoundingClientRect();
+  const nx = Math.max(-1, Math.min(1, ((mx - r.left) / r.width) * 2 - 1));
+  const ny = Math.max(-1, Math.min(1, ((my - r.top) / r.height) * 2 - 1));
+  labelOf(labelBtn).style.translate = `${(nx * 5).toFixed(1)}px ${(ny * 3).toFixed(1)}px`;
+}
+
 function onMove(e: PointerEvent) {
   if (e.pointerType !== 'mouse') return;
   mx = e.clientX;
   my = e.clientY;
   if (!mFrame) mFrame = requestAnimationFrame(pull);
+
+  const btn = off() ? null : (e.target as Element | null)?.closest?.<HTMLElement>('.btn') ?? null;
+  if (btn !== labelBtn) {
+    const old = labelBtn?.querySelector<HTMLElement>(':scope > .btn-label');
+    if (old) old.style.translate = '';
+    labelBtn = btn;
+  }
+  if (labelBtn && !lFrame) lFrame = requestAnimationFrame(leanLabel);
 }
+document.documentElement.addEventListener('pointerleave', () => {
+  const old = labelBtn?.querySelector<HTMLElement>(':scope > .btn-label');
+  if (old) old.style.translate = '';
+  labelBtn = null;
+});
 
 function init() {
   document.querySelectorAll<HTMLElement>('[data-tilt]').forEach(bind);

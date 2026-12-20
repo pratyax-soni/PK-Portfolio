@@ -109,7 +109,8 @@ ONE scroll showpiece (the Globe canvas, drawn on scroll, never a loop), plus the
 (`scripts/core3d.ts`, ~2.5 KB, loaded near the screen, loops only while visible) and a CSS pipeline that animates only
 while on screen. Still no WebGL, Three.js or video. Looping animations obey the header Motion switch
 (`MotionToggle.astro` → html[data-motion="off"], stored as `pk-motion`) and prefers-reduced-motion.
-Micro: max 2 magnetic links, underline draw, counters run once.
+Micro: max 2 magnetic buttons (whole button moves), underline draw, counters run once. Every `.btn` has a magnetic
+label (its text leans toward the mouse, `scripts/tilt.ts`; founder-requested, Dec 2026).
 Transform + opacity only. Every animation has a `prefers-reduced-motion` static fallback.
 
 ## Performance gate

@@ -109,7 +109,7 @@ const first = flows.whatsapp;
       {
         first.nodes.map((n, i) => (
           <>
-            <li class:list={['node', i === 1 && 'node-ai', i === 3 && 'node-out']} data-node={i}>
+            <li class:list={['node', i === 1 && 'node-ai', i === 3 && 'node-out']} data-node={i} style={`--n:${i}`}>
               <span class="step">
                 {i + 1}. {n.step}
               </span>
@@ -120,7 +120,7 @@ const first = flows.whatsapp;
             </li>
             {i < 3 && (
               <li class="link" aria-hidden="true">
-                <span class="run" style={`--d:${i * 0.55}s`}>
+                <span class="run" style={`--n:${i}`}>
                   <span class="packet" />
                 </span>
               </li>
@@ -159,6 +159,14 @@ const first = flows.whatsapp;
         const f = flows[b.dataset.flow ?? ''];
         if (!f) return;
         box.querySelectorAll('[data-flow]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        // The text fades out, changes, and fades back in (instant with reduced motion or the Motion switch off).
+        const calm =
+          matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
+        box.classList.add('swapping');
+        window.setTimeout(() => fill(f), calm ? 0 : 180);
+      }),
+    );
+    const fill = (f: Flow) => {
         f.nodes.forEach((n, i) => {
           const el = box.querySelector(`[data-node="${i}"]`);
           if (!el) return;
@@ -170,8 +178,8 @@ const first = flows.whatsapp;
         set(box.querySelector('[data-f="desc"]'), f.desc);
         set(box.querySelector('[data-f="cost"]'), f.cost);
         set(box.querySelector('[data-f="time"]'), f.time);
-      }),
-    );
+        requestAnimationFrame(() => box.classList.remove('swapping'));
+    };
 
     // The pipeline animates only while it is on screen (off-screen CSS animations still cost time on phones).
     const pipe = box.querySelector<HTMLElement>('.pipe');
@@ -347,6 +355,7 @@ const first = flows.whatsapp;
     grid-template-columns: 1fr;
   }
   .node {
+    position: relative;
     display: grid;
     align-content: start;
     gap: 0.3rem;
@@ -455,23 +464,63 @@ const first = flows.whatsapp;
       margin: -4.5px 0 0;
     }
   }
+  /* One relay, 4.2 s a lap: the dot leaves Input, runs each link in turn (one moving at a time) and each card lights
+     up softly as the dot reaches it. The dot fades in and out at the ends instead of being cut off. Runs only on
+     screen; paused by the Motion switch; the dot is hidden with reduced motion. */
+  .node::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow:
+      0 0 0 1.5px #f97316,
+      0 0 22px 2px rgb(249 115 22 / 0.35);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .node > span,
+  .details dd {
+    transition:
+      opacity 0.18s var(--ease),
+      transform 0.18s var(--ease);
+  }
+  .swapping .node > span,
+  .swapping .details dd {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  .run {
+    opacity: 0;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .pipe[data-live] .run {
-      animation: run-down 1.8s cubic-bezier(0.45, 0, 0.55, 1) var(--d, 0s) infinite;
+      animation: run-down 4.2s cubic-bezier(0.65, 0, 0.35, 1) calc(0.2s + var(--n) * 1.25s) infinite both;
     }
     .pipe[data-live] .link::before {
-      animation: dash-down 0.6s linear infinite;
+      animation: dash-down 1.6s linear infinite;
+    }
+    .pipe[data-live] .node::after {
+      animation: arrive 4.2s var(--ease) calc(var(--n) * 1.25s - 0.5s) infinite both;
+    }
+    .pipe[data-live] .node {
+      animation: nudge 4.2s var(--ease) calc(var(--n) * 1.25s - 0.5s) infinite both;
+    }
+    .pipe[data-live] .node[data-node='0']::after,
+    .pipe[data-live] .node[data-node='0'] {
+      animation-delay: 0s;
     }
     @media (min-width: 60rem) {
       .run {
-        animation-name: run-across;
+        animation-name: run-across !important;
       }
       .link::before {
-        animation-name: dash-across;
+        animation-name: dash-across !important;
       }
     }
     :global(html[data-motion='off']) .run,
-    :global(html[data-motion='off']) .link::before {
+    :global(html[data-motion='off']) .link::before,
+    :global(html[data-motion='off']) .node,
+    :global(html[data-motion='off']) .node::after {
       animation-play-state: paused;
     }
   }
@@ -481,11 +530,33 @@ const first = flows.whatsapp;
     }
   }
   @keyframes run-down {
-    from {
+    0% {
+      opacity: 0;
       transform: translateY(-100%);
     }
-    to {
+    4%,
+    19% {
+      opacity: 1;
+    }
+    23%,
+    100% {
+      opacity: 0;
       transform: translateY(100%);
+    }
+  }
+  @keyframes run-across {
+    0% {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+    4%,
+    19% {
+      opacity: 1;
+    }
+    23%,
+    100% {
+      opacity: 0;
+      transform: translateX(100%);
     }
   }
   @keyframes dash-down {
@@ -498,12 +569,28 @@ const first = flows.whatsapp;
       transform: translateX(12px);
     }
   }
-  @keyframes run-across {
-    from {
-      transform: translateX(-100%);
+  @keyframes arrive {
+    0%,
+    100% {
+      opacity: 0;
     }
-    to {
-      transform: translateX(100%);
+    8% {
+      opacity: 1;
+    }
+    32% {
+      opacity: 0;
+    }
+  }
+  @keyframes nudge {
+    0%,
+    100% {
+      transform: none;
+    }
+    8% {
+      transform: translateY(-3px);
+    }
+    30% {
+      transform: none;
     }
   }
 

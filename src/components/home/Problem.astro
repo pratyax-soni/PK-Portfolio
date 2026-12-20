@@ -115,7 +115,7 @@ const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere
       display: block;
       position: absolute;
       top: 50%;
-      width: 3rem;
+      width: var(--len, 3rem); /* set per row by the script so each line ends on the ring */
       height: 1px;
       background: var(--hairline-strong);
     }
@@ -268,7 +268,7 @@ const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere
     16%,
     100% {
       opacity: 0;
-      transform: translateX(3rem);
+      transform: translateX(var(--len, 3rem));
     }
   }
   @keyframes ripple-loop {
@@ -305,7 +305,7 @@ const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere
     }
     100% {
       opacity: 0;
-      transform: translateX(3rem);
+      transform: translateX(var(--len, 3rem));
     }
   }
   @keyframes ripple {
@@ -328,8 +328,34 @@ const outcomes = ['One place for the numbers', 'Enter it once, use it everywhere
 <script>
   // Adds .in when the board scrolls into view (the first run), then .loop once that has played. .live is on while
   // the board is on screen, so the repeating story only runs where someone can see it.
-  const board = document.querySelector('[data-board]');
+  const board = document.querySelector<HTMLElement>('[data-board]');
   if (board) {
+    // Each line runs from its row to the outer ring. The ring is round, so rows above and below the middle need a
+    // longer line than the middle ones. Measured without the rows' entrance transforms.
+    const fit = () => {
+      const ring = board.querySelector<HTMLElement>('.r1');
+      if (!ring || !ring.offsetWidth) return;
+      const hub = ring.getBoundingClientRect();
+      const cx = hub.left + hub.width / 2;
+      const cy = hub.top + hub.height / 2;
+      const R = ring.offsetWidth / 2;
+      board.querySelectorAll<HTMLElement>('.side').forEach((ul) => {
+        const left = ul.classList.contains('left');
+        const box = ul.getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(ul)[left ? 'paddingRight' : 'paddingLeft']) || 0;
+        const edge = left ? box.right - pad : box.left + pad;
+        ul.querySelectorAll<HTMLElement>(':scope > li').forEach((li) => {
+          const y = box.top + (li.offsetTop - ul.offsetTop) + li.offsetHeight / 2;
+          const dy = Math.min(Math.abs(y - cy), R);
+          const x = Math.sqrt(R * R - dy * dy);
+          const len = left ? cx - x - edge : edge - (cx + x);
+          li.style.setProperty('--len', `${Math.max(0, Math.round(len))}px`);
+        });
+      });
+    };
+    fit();
+    new ResizeObserver(fit).observe(board);
+
     new IntersectionObserver(
       ([e]) => {
         board.classList.toggle('live', e.isIntersecting);
