@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lead-engine"
+version = "0.1.0"
+description = "PK Solutions lead research and outreach: find businesses, research them with AI, send only what a person approves."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "sqlalchemy>=2.0",
+  "alembic>=1.13",
+  "apscheduler>=3.10,<4",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["lead_engine", "lead_engine.collectors", "lead_engine.workers", "lead_engine.approval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

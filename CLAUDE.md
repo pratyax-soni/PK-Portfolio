@@ -210,3 +210,5 @@ TODO.md (founder photos, project screenshots, resume PDF).
   chatbot. Only those packages have public prices; everything else is "quoted after a call". Change prices in the CMS only.
 - The chatbot ends each answer with a `SUGGEST: a | b | c` line; `splitSuggestions()` strips it and the window shows the
   questions as tap-to-send chips (text only). Project tags use `serviceLabel(slug)`, never the raw slug.
+- `lead-engine/` is a separate Python app (FastAPI, SQLAlchemy, its own DB, own Brevo account on a separate domain). It never
+  touches the website, D1 or the site's Brevo key. It never sends an email a person did not approve. Setup and rules: lead-engine/README.md.

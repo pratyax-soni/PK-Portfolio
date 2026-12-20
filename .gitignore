@@ -36,3 +36,10 @@ keys.local.env
 
 # Lead exports (personal data)
 leads-*.csv
+
+# Lead engine (Python): its own env, secrets and local database
+lead-engine/.venv/
+lead-engine/.env
+lead-engine/*.db
+lead-engine/**/__pycache__/
+lead-engine/.pytest_cache/
