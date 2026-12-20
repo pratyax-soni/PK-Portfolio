@@ -70,11 +70,14 @@ function render(text: string): DocumentFragment {
   return frag;
 }
 
+let ready = false;
+
 function bubble(msg: Msg) {
   const p = document.createElement('p');
   p.className = `msg ${msg.role}${msg.error ? ' error' : ''}`;
   if (msg.role === 'user') p.textContent = msg.text;
   else p.append(render(msg.text));
+  if (ready) p.classList.add('fresh');
   log.append(p);
   log.scrollTop = log.scrollHeight;
   return p;
@@ -108,16 +111,32 @@ function showChips(list: string[] = []) {
     });
     box.append(b);
   }
+  if (ready) box.classList.add('fresh');
   log.append(box);
   log.scrollTop = log.scrollHeight;
 }
 
 state.messages.forEach(bubble);
 showChips(state.messages.length ? state.suggest : STARTERS);
+ready = true; // from here on, new messages and chips animate in
+
+/** The window plays a short closing animation before it is hidden, unless motion is off. */
+const calm = () =>
+  matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
+let closing = 0;
 
 export function toggleChat(force?: boolean, focus = true) {
-  const open = force ?? panel.hidden;
-  panel.hidden = !open;
+  const open = force ?? (panel.hidden || panel.classList.contains('closing'));
+  clearTimeout(closing);
+  panel.classList.remove('closing');
+  if (open || calm() || panel.hidden) panel.hidden = !open;
+  else {
+    panel.classList.add('closing');
+    closing = window.setTimeout(() => {
+      panel.hidden = true;
+      panel.classList.remove('closing');
+    }, 220);
+  }
   toggle.setAttribute('aria-expanded', String(open));
   toggle.setAttribute('aria-label', open ? 'Close chat' : 'Ask us');
   try {
@@ -211,8 +230,10 @@ form.addEventListener('submit', async (e) => {
   input.value = '';
   input.style.height = 'auto';
 
-  const typing = bubble({ role: 'bot', text: 'Typing…' });
+  const typing = bubble({ role: 'bot', text: '' });
   typing.classList.add('typing');
+  typing.innerHTML =
+    '<span class="sr-only">Typing…</span><span class="tdots" aria-hidden="true"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span></span>';
   log.setAttribute('aria-busy', 'true');
 
   let reply: Msg;

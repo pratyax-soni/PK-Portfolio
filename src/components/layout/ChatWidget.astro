@@ -37,7 +37,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     <p class="chat-note">Please don't share personal or confidential details. <a href="/privacy">Privacy</a></p>
   </section>
 
-  <button type="button" class="chat-toggle" aria-expanded="false" aria-controls="chat-panel" data-chat-toggle>
+  <button type="button" class="chat-toggle fresh" aria-expanded="false" aria-controls="chat-panel" data-chat-toggle>
     <span class="chat-ring" aria-hidden="true"></span>
     <svg class="chat-ico-x" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
       <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
@@ -62,7 +62,15 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
   const toggle = document.querySelector<HTMLButtonElement>('[data-chat-toggle]');
   let loaded: Promise<typeof import('../../scripts/chat')> | null = null;
   const load = () => (loaded ??= import('../../scripts/chat'));
+  // The halo breathes only until this visitor has opened the chat once.
+  try {
+    if (localStorage.getItem('pk-chat-seen') === '1') toggle?.classList.remove('fresh');
+  } catch {}
   toggle?.addEventListener('click', async () => {
+    toggle.classList.remove('fresh');
+    try {
+      localStorage.setItem('pk-chat-seen', '1');
+    } catch {}
     // A ring bursts out of the button on every press (CSS; nothing with reduced motion or the Motion switch off).
     toggle.classList.remove('pop');
     void toggle.offsetWidth;
@@ -81,6 +89,8 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     right: 1rem;
     bottom: calc(1rem + env(safe-area-inset-bottom));
     z-index: 45;
+    isolation: isolate;
+    overflow: visible;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -123,69 +133,114 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     pointer-events: none;
   }
 
-  /* Hover: the button lifts, the bubble tilts as if it's about to speak and three typing dots bounce inside it.
-     Press: a quick squash. Click: a ring bursts out. Open: the window springs out of the button's corner, the X
-     spins in. All transform/opacity; none of it with reduced motion or the Motion switch off. */
+  /* Motion for the Ask us button and window. One soft curve (fast start, long gentle landing, no bounce), and only
+     transform/opacity, so it stays smooth on phones. While a new visitor hasn't opened the chat, a slow halo
+     breathes around the button. None of it with reduced motion or the Motion switch off. */
   @media (prefers-reduced-motion: no-preference) {
     :global(html:not([data-motion='off'])) .chat-toggle {
-      transition:
-        transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-        box-shadow 0.35s var(--ease);
+      --chat-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.5s var(--chat-ease);
     }
     @media (hover: hover) {
       :global(html:not([data-motion='off'])) .chat-toggle:hover {
-        transform: translateY(-3px) scale(1.04);
+        transform: translateY(-2px) scale(1.03);
       }
       :global(html:not([data-motion='off'])) .chat-toggle[aria-expanded='false']:hover .chat-ico {
-        animation: chat-wiggle 0.6s var(--ease) both;
+        animation: chat-nod 0.9s var(--chat-ease) both;
       }
       :global(html:not([data-motion='off'])) .chat-toggle:hover .dot {
-        animation: chat-typing 1s ease-in-out infinite both;
+        animation: chat-typing 1.2s ease-in-out infinite both;
       }
       :global(html:not([data-motion='off'])) .chat-toggle:hover .dot:nth-of-type(2) {
-        animation-delay: 0.15s;
+        animation-delay: 0.16s;
       }
       :global(html:not([data-motion='off'])) .chat-toggle:hover .dot:nth-of-type(3) {
-        animation-delay: 0.3s;
+        animation-delay: 0.32s;
+      }
+      /* A light passes across the button on hover. */
+      :global(html:not([data-motion='off'])) .chat-toggle::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        /* Moved by background-position so the light stays inside the pill (the button itself can't clip: the ring
+           has to reach outside it). */
+        background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.26) 50%, transparent 60%) 120% 0 /
+          250% 100% no-repeat;
+        pointer-events: none;
+      }
+      :global(html:not([data-motion='off'])) .chat-toggle:hover::after {
+        background-position: -20% 0;
+        transition: background-position 0.9s var(--chat-ease);
       }
     }
     :global(html:not([data-motion='off'])) .chat-toggle:active {
-      transform: scale(0.94);
-      transition-duration: 0.1s;
+      transform: scale(0.96);
+      transition-duration: 0.15s;
     }
     :global(html:not([data-motion='off'])) .chat-toggle.pop .chat-ring {
-      animation: chat-ring 0.6s var(--ease) both;
+      animation: chat-ring 0.8s var(--chat-ease) both;
+    }
+    :global(html:not([data-motion='off'])) .chat-toggle.fresh:not(:hover) .chat-ring {
+      animation: chat-breathe 3.2s ease-in-out 2s infinite both;
     }
     :global(html:not([data-motion='off'])) .chat-toggle[aria-expanded='true'] .chat-ico-x {
-      animation: chat-x 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation: chat-x 0.5s var(--chat-ease) both;
+    }
+    :global(html:not([data-motion='off'])) .chat-panel {
+      transform-origin: calc(100% - 1.75rem) 100%;
     }
     :global(html:not([data-motion='off'])) .chat-panel:not([hidden]) {
-      transform-origin: calc(100% - 1.5rem) calc(100% + 2rem);
-      animation: chat-open 0.45s cubic-bezier(0.34, 1.3, 0.64, 1) both;
+      animation: chat-open 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    :global(html:not([data-motion='off'])) .chat-panel:not([hidden]) > * {
-      animation: chat-rise 0.4s var(--ease) both;
+    :global(html:not([data-motion='off'])) .chat-panel.closing {
+      animation: chat-close 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+      pointer-events: none;
     }
-    :global(html:not([data-motion='off'])) .chat-panel:not([hidden]) > :nth-child(2) {
+    :global(html:not([data-motion='off'])) .chat-panel:not([hidden]):not(.closing) > * {
+      animation: chat-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+    :global(html:not([data-motion='off'])) .chat-panel:not([hidden]):not(.closing) > :nth-child(n + 2) {
+      animation-delay: 0.14s;
+    }
+    /* New messages and suggestion chips slide in; the typing dots wave. */
+    :global(html:not([data-motion='off'])) .chat-log :global(.fresh.msg.user) {
+      transform-origin: 100% 100%;
+      animation: chat-msg 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    :global(html:not([data-motion='off'])) .chat-log :global(.fresh.msg.bot) {
+      transform-origin: 0 100%;
+      animation: chat-msg 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    :global(html:not([data-motion='off'])) .chat-log :global(.fresh.chips > .chip) {
+      animation: chat-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    :global(html:not([data-motion='off'])) .chat-log :global(.fresh.chips > .chip:nth-child(2)) {
       animation-delay: 0.06s;
     }
-    :global(html:not([data-motion='off'])) .chat-panel:not([hidden]) > :nth-child(n + 3) {
+    :global(html:not([data-motion='off'])) .chat-log :global(.fresh.chips > .chip:nth-child(n + 3)) {
       animation-delay: 0.12s;
     }
+    :global(html:not([data-motion='off'])) .chat-log :global(.typing .tdot) {
+      animation: chat-typing 1.2s ease-in-out infinite both;
+    }
+    :global(html:not([data-motion='off'])) .chat-log :global(.typing .tdot:nth-child(2)) {
+      animation-delay: 0.16s;
+    }
+    :global(html:not([data-motion='off'])) .chat-log :global(.typing .tdot:nth-child(3)) {
+      animation-delay: 0.32s;
+    }
   }
-  @keyframes chat-wiggle {
+  @keyframes chat-nod {
     0%,
     100% {
-      transform: rotate(0);
+      transform: none;
     }
-    25% {
-      transform: rotate(-12deg) scale(1.08);
+    35% {
+      transform: rotate(-8deg) translateY(-1px);
     }
-    55% {
-      transform: rotate(8deg);
-    }
-    80% {
-      transform: rotate(-3deg);
+    70% {
+      transform: rotate(3deg);
     }
   }
   @keyframes chat-typing {
@@ -197,54 +252,82 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     }
     30% {
       opacity: 1;
-      transform: translateY(-1.6px);
+      transform: translateY(-1.5px);
     }
   }
   @keyframes chat-ring {
     0% {
-      opacity: 0.8;
+      opacity: 0.6;
       transform: scale(1);
     }
     100% {
       opacity: 0;
-      transform: scale(1.45, 1.8);
+      transform: scale(1.25, 1.6);
+    }
+  }
+  @keyframes chat-breathe {
+    0%,
+    100% {
+      opacity: 0;
+      transform: scale(1);
+    }
+    40% {
+      opacity: 0.45;
+    }
+    80% {
+      opacity: 0;
+      transform: scale(1.18, 1.4);
     }
   }
   @keyframes chat-x {
     0% {
       opacity: 0;
-      transform: rotate(-90deg) scale(0.5);
+      transform: rotate(-45deg) scale(0.7);
     }
     100% {
       opacity: 1;
-      transform: rotate(0) scale(1);
+      transform: none;
     }
   }
   @keyframes chat-open {
     0% {
       opacity: 0;
-      transform: translateY(1rem) scale(0.6);
+      transform: translateY(12px) scale(0.94);
     }
     100% {
       opacity: 1;
       transform: none;
+    }
+  }
+  @keyframes chat-close {
+    0% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
     }
   }
   @keyframes chat-rise {
     0% {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(6px);
     }
     100% {
       opacity: 1;
       transform: none;
     }
   }
-  .chat-toggle[aria-expanded='true'] .chat-toggle-text {
-    display: none;
-  }
-  .chat-toggle[aria-expanded='true'] {
-    padding: 0 0.95rem;
+  @keyframes chat-msg {
+    0% {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .chat-panel {
@@ -363,6 +446,18 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
   }
   .chat-log :global(.msg.typing) {
     color: var(--muted);
+  }
+  .chat-log :global(.typing .tdots) {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.35rem 0.1rem;
+  }
+  .chat-log :global(.typing .tdot) {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
   }
 
   .chat-log :global(.chips) {
