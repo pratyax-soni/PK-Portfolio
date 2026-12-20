@@ -191,3 +191,10 @@ TODO.md (founder photos, project screenshots, resume PDF).
   D1 `page_views` (no IP, no cookie, visitor hash changes daily; skipped for bots, DNT/GPC and owner-marked browsers).
   Blocked enquiries go to `blocked`. Owner pages use `<BaseLayout admin>` (no tracking, no phone bar). If counting
   changes, update /privacy too.
+- Website chatbot: `ChatWidget.astro` (button + window, on every public page) loads `src/scripts/chat.ts` on first click →
+  `POST /api/chat` (`src/lib/chat.ts`). Gemini first, Groq as backup (free keys `GEMINI_API_KEY` / `GROQ_API_KEY` via
+  `pnpm keys`; optional `GEMINI_MODEL` / `GROQ_MODEL` when a model is retired). Its knowledge is built from the CMS (services,
+  projects, studio settings), so content edits update the bot. History is read from D1 by conversation ID, never taken
+  from the browser. Limits: 20 questions/visitor/hour, 400/day site-wide, then it hands over to WhatsApp. Chats saved in
+  `chat_messages` (no IP/name), deleted after 90 days, shown in /admin. Bot replies are inserted as text; only our own
+  and WhatsApp links become clickable. The chat window is a floating part (real blur allowed). Privacy page covers it.

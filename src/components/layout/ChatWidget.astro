@@ -1,0 +1,274 @@
+---
+/**
+ * Website chatbot: a floating button (bottom right, above the phone action bar) and a chat window. The button and
+ * window are plain HTML; the chat logic (src/scripts/chat.ts) is fetched on the first click only. Answers come
+ * from POST /api/chat. Not shown on owner pages.
+ */
+---
+
+<div class="chat" data-chat>
+  <section id="chat-panel" class="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
+    <div class="chat-head">
+      <div>
+        <h2 id="chat-title" class="chat-title">Ask PK Solutions</h2>
+        <p class="chat-sub">AI assistant · answers can be wrong</p>
+      </div>
+      <button type="button" class="chat-close" data-chat-close aria-label="Close chat">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+    <div class="chat-log" role="log" aria-live="polite" aria-label="Conversation" data-chat-log tabindex="0">
+      <p class="msg bot">
+        Hi! Ask me about our services, the technologies we use or our own products. For a price, use the contact
+        form and a person will reply.
+      </p>
+    </div>
+    <form class="chat-form" data-chat-form>
+      <label for="chat-input" class="sr-only">Your message</label>
+      <textarea id="chat-input" rows="1" maxlength="600" placeholder="Type your question" data-chat-input required></textarea>
+      <button type="submit" class="chat-send" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+    </form>
+    <p class="chat-note">Please don't share personal or confidential details. <a href="/privacy">Privacy</a></p>
+  </section>
+
+  <button type="button" class="chat-toggle" aria-expanded="false" aria-controls="chat-panel" data-chat-toggle>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path
+        d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"
+        stroke="currentColor"
+        stroke-width="1.7"
+        fill="none"
+        stroke-linejoin="round"></path>
+    </svg>
+    <span class="chat-toggle-text">Ask us</span>
+  </button>
+</div>
+
+<script>
+  // Load the chat code on first use only; until then this is the whole cost of the chat on a page.
+  const toggle = document.querySelector<HTMLButtonElement>('[data-chat-toggle]');
+  let loaded: Promise<typeof import('../../scripts/chat')> | null = null;
+  const load = () => (loaded ??= import('../../scripts/chat'));
+  toggle?.addEventListener('click', async () => (await load()).toggleChat());
+  // A conversation that was open on the previous page reopens on this one.
+  try {
+    if (sessionStorage.getItem('pk-chat-open') === '1') load().then((m) => m.toggleChat(true, false));
+  } catch {}
+</script>
+
+<style>
+  .chat-toggle {
+    position: fixed;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.1rem 0 0.95rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 500;
+    color: var(--on-primary);
+    background: var(--primary);
+    box-shadow: var(--glass-drop);
+    cursor: pointer;
+  }
+  .chat-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .chat-toggle[aria-expanded='true'] .chat-toggle-text {
+    display: none;
+  }
+  .chat-toggle[aria-expanded='true'] {
+    padding: 0 0.95rem;
+  }
+
+  .chat-panel {
+    position: fixed;
+    right: 1rem;
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    width: min(24rem, calc(100vw - 2rem));
+    height: min(34rem, calc(100dvh - 7rem));
+    border: 1px solid transparent;
+    border-radius: var(--radius-panel);
+    background: var(--glass-bg-strong);
+    box-shadow: var(--glass-shine), var(--glass-drop);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    overflow: hidden;
+  }
+  .chat-panel[hidden] {
+    display: none;
+  }
+
+  /* Phones and tablets: sit above the WhatsApp / call bar. */
+  @media (max-width: 63.99rem) {
+    :global(html[data-mobile-bar]) .chat-toggle {
+      bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    }
+    :global(html[data-mobile-bar]) .chat-panel {
+      bottom: calc(9rem + env(safe-area-inset-bottom));
+      height: min(34rem, calc(100dvh - 11rem));
+    }
+  }
+
+  .chat-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1rem 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .chat-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .chat-sub {
+    margin-top: 0.15rem;
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .chat-close {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 999px;
+    color: var(--ink);
+    background: transparent;
+    cursor: pointer;
+  }
+  .chat-close:hover {
+    background: var(--glass);
+  }
+  .chat-close:focus-visible,
+  .chat-send:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .chat-log {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1rem 1rem 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .chat-log:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .chat-log :global(.msg) {
+    max-width: 85%;
+    padding: 0.6rem 0.85rem;
+    border-radius: 1rem;
+    font-size: var(--step--1);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .chat-log :global(.msg.bot) {
+    align-self: flex-start;
+    color: var(--ink);
+    background: var(--glass);
+    border: 1px solid var(--hairline);
+    border-bottom-left-radius: 0.3rem;
+  }
+  .chat-log :global(.msg.user) {
+    align-self: flex-end;
+    color: var(--on-primary);
+    background: var(--primary);
+    border-bottom-right-radius: 0.3rem;
+  }
+  .chat-log :global(.msg.error) {
+    border-left: 3px solid var(--accent);
+  }
+  .chat-log :global(.msg a) {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .chat-log :global(.msg.typing) {
+    color: var(--muted);
+  }
+
+  .chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin: 0.5rem 0.75rem 0;
+    padding: 0.35rem 0.35rem 0.35rem 0.85rem;
+    border: 1px solid var(--muted);
+    border-radius: 1.25rem;
+    background: var(--glass-strong);
+  }
+  .chat-form:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .chat-form textarea {
+    flex: 1;
+    min-height: 2.5rem;
+    max-height: 7rem;
+    padding: 0.55rem 0;
+    border: 0;
+    resize: none;
+    font: inherit;
+    font-size: 1rem; /* 16px: phones don't zoom in on focus */
+    color: var(--ink);
+    background: transparent;
+    outline: none;
+  }
+  .chat-send {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 999px;
+    color: var(--on-primary);
+    background: var(--primary);
+    cursor: pointer;
+  }
+  .chat-send:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .chat-note {
+    padding: 0.5rem 1rem 0.85rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .chat-note a {
+    color: inherit;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .chat-panel {
+      background: var(--bg);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media print {
+    .chat {
+      display: none;
+    }
+  }
+</style>

@@ -11,6 +11,10 @@ declare namespace Cloudflare {
     TURNSTILE_SECRET?: string;
     IP_HASH_SALT?: string;
     ADMIN_PASSWORD?: string;
+    GEMINI_API_KEY?: string;
+    GEMINI_MODEL?: string;
+    GROQ_API_KEY?: string;
+    GROQ_MODEL?: string;
     WHATSAPP_TOKEN?: string;
     WHATSAPP_PHONE_NUMBER_ID?: string;
     WHATSAPP_NOTIFY_TO?: string;

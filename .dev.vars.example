@@ -17,6 +17,11 @@ IP_HASH_SALT=local-dev-salt-change-me
 # Password for the owner dashboard at /admin. Production: set it with `pnpm keys` (keys.local.env).
 ADMIN_PASSWORD=
 
+# Website chatbot (free keys). Gemini: https://aistudio.google.com/apikey · Groq: https://console.groq.com/keys
+# Leave both empty and the chat answers with your WhatsApp and contact form instead.
+GEMINI_API_KEY=
+GROQ_API_KEY=
+
 # Optional WhatsApp alert for each new lead (Meta WhatsApp Cloud API). Leave empty to switch it off.
 # WhatsApp Manager → API setup: permanent access token (system user) and the sender's phone number ID.
 WHATSAPP_TOKEN=

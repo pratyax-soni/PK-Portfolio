@@ -173,3 +173,17 @@ stopped. Dates are India time.
 - Your own visits: the dashboard marks your browser as "don't count me" (a checkbox on the page). Do this once on
   each browser you use.
 - Visits are counted without cookies or IP addresses (see the privacy page). Free D1 tier: 100,000 writes a day.
+
+## Website chatbot
+
+The "Ask us" button on every page opens an AI assistant that answers from the site's own content (services,
+projects, studio settings). It uses free AI keys: Google Gemini first, Groq as a backup.
+
+- Turn it on: fill `GEMINI_API_KEY` (https://aistudio.google.com/apikey) and/or `GROQ_API_KEY`
+  (https://console.groq.com/keys) in `keys.local.env`, then `pnpm keys`. With no key, the chat replies with your
+  WhatsApp and the contact form.
+- Free limits: Gemini's and Groq's free tiers allow far more than the site's own cap (400 questions a day, 20 per
+  visitor per hour). Over the cap, the chat points people to WhatsApp.
+- If answers stop and the dashboard says "Both AI services failed", a model may have been retired: set
+  `GEMINI_MODEL` or `GROQ_MODEL` to a current model ID with `pnpm wrangler secret put`.
+- Every chat is in /admin (Chatbot section) for 90 days.

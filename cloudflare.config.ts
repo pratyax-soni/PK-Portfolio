@@ -32,6 +32,12 @@ export default {
       IP_HASH_SALT: { type: 'secret' },
       /** Password for the owner dashboard at /admin (set with `pnpm keys`). Unset = dashboard locked. */
       ADMIN_PASSWORD: { type: 'secret' },
+      /** Website chatbot (free tiers). Gemini key: aistudio.google.com/apikey · Groq key: console.groq.com/keys. */
+      GEMINI_API_KEY: { type: 'secret' },
+      GROQ_API_KEY: { type: 'secret' },
+      /** Optional model overrides when a provider retires a model, e.g. gemini-2.5-flash / llama-3.3-70b-versatile. */
+      GEMINI_MODEL: { type: 'secret' },
+      GROQ_MODEL: { type: 'secret' },
       /** Optional WhatsApp lead alert (Meta WhatsApp Cloud API). Leave unset to switch it off. */
       WHATSAPP_TOKEN: { type: 'secret' },
       WHATSAPP_PHONE_NUMBER_ID: { type: 'secret' },

@@ -80,6 +80,46 @@ try {
   dbError = 'The visitor tables are missing. Run pnpm db:migrate:remote (or db:migrate:local) and reload.';
 }
 
+// Website chatbot: kept apart, so the rest of the dashboard works before the chat table exists.
+type ChatRow = { convo: string; ts: string; role: string; text: string; provider: string | null };
+let chat = { convos: 0, questions: 0, today: 0, byProvider: [] as { provider: string; n: number }[], recent: [] as { convo: string; ts: string; turns: ChatRow[] }[] };
+let chatError = '';
+try {
+  const [c, todayQ, prov, rows] = await Promise.all([
+    one<{ c: number; q: number }>("SELECT COUNT(DISTINCT convo) AS c, SUM(role = 'user') AS q FROM chat_messages WHERE day >= ?", startDay),
+    one<{ n: number }>("SELECT COUNT(*) AS n FROM chat_messages WHERE day = ? AND role = 'user'", today),
+    all<{ provider: string; n: number }>(
+      "SELECT provider, COUNT(*) AS n FROM chat_messages WHERE day >= ? AND role = 'bot' GROUP BY provider ORDER BY n DESC",
+      startDay,
+    ),
+    all<ChatRow>(
+      `SELECT convo, ts, role, text, provider FROM chat_messages
+       WHERE convo IN (SELECT convo FROM chat_messages GROUP BY convo ORDER BY MAX(id) DESC LIMIT 20)
+       ORDER BY id`,
+    ),
+  ]);
+  const grouped = new Map<string, ChatRow[]>();
+  for (const r of rows) grouped.set(r.convo, [...(grouped.get(r.convo) ?? []), r]);
+  chat = {
+    convos: c?.c ?? 0,
+    questions: c?.q ?? 0,
+    today: todayQ?.n ?? 0,
+    byProvider: prov,
+    recent: [...grouped.entries()]
+      .map(([convo, turns]) => ({ convo, ts: turns[turns.length - 1].ts, turns }))
+      .sort((a, b) => b.ts.localeCompare(a.ts)),
+  };
+} catch (err) {
+  console.error('[admin] chat query failed', err);
+  chatError = 'The chat table is missing. Run pnpm db:migrate:remote (or db:migrate:local) and reload.';
+}
+const PROVIDER_LABEL: Record<string, string> = {
+  gemini: 'Answered by Gemini',
+  groq: 'Answered by Groq (backup)',
+  limit: 'Daily limit reached or no keys set',
+  error: 'Both AI services failed',
+};
+
 // Every day in the range, including days with no visits.
 const series = Array.from({ length: days }, (_, i) => {
   const day = indiaDay(new Date(Date.now() - (days - 1 - i) * DAY_MS));
@@ -138,6 +178,7 @@ const cards = [
   { label: `Visitors, last ${days} days`, value: s.rangeVisitors, note: `${fmt.format(s.rangeViews)} page views` },
   { label: 'Enquiries today', value: s.leadsToday, note: `${fmt.format(s.leadsRange)} in ${days} days · ${fmt.format(s.leadsTotal)} in total` },
   { label: 'Spam stopped', value: blockedTotal, note: `in ${days} days` },
+  { label: 'Chat questions today', value: chat.today, note: `${fmt.format(chat.convos)} chats in ${days} days` },
 ];
 
 const tables = [
@@ -288,6 +329,61 @@ const tables = [
         </label>
       </section>
     </div>
+
+    <section class="glass panel-box mt-6" aria-labelledby="chats-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="chats-title" class="text-step-2">Chatbot, last {days} days</h2>
+        <p class="text-step--1 text-muted">
+          {fmt.format(chat.convos)} chats · {fmt.format(chat.questions)} questions · {
+            env.GEMINI_API_KEY || env.GROQ_API_KEY ? 'AI on' : 'AI off: add GEMINI_API_KEY or GROQ_API_KEY with pnpm keys'
+          }
+        </p>
+      </div>
+      {chatError && <p class="alert mt-4" role="alert">{chatError}</p>}
+      {
+        chat.byProvider.length > 0 && (
+          <dl class="facts mt-4">
+            {chat.byProvider.map((p) => (
+              <div>
+                <dt>{PROVIDER_LABEL[p.provider] ?? p.provider}</dt>
+                <dd>{fmt.format(p.n)}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+      <h3 class="mt-6 text-step-1">Latest chats</h3>
+      {
+        chat.recent.length ? (
+          <ul class="leads mt-2" role="list">
+            {chat.recent.map((c) => {
+              const first = c.turns.find((t) => t.role === 'user');
+              return (
+                <li>
+                  <details>
+                    <summary>
+                      <span class="lead-name">{first ? first.text.slice(0, 80) : 'Chat'}</span>
+                      <span class="text-muted">{c.turns.filter((t) => t.role === 'user').length} questions</span>
+                      <span class="text-muted tabular-nums">{when(c.ts)}</span>
+                    </summary>
+                    <ol class="convo" role="list">
+                      {c.turns.map((t) => (
+                        <li class:list={['turn', t.role]}>
+                          <span class="who">{t.role === 'user' ? 'Visitor' : 'Bot'}</span>
+                          <p>{t.text}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p class="mt-3 text-muted">No chats yet.</p>
+        )
+      }
+    </section>
 
     <section class="glass panel-box mt-6" aria-labelledby="leads-title">
       <h2 id="leads-title" class="text-step-2">Latest enquiries</h2>
@@ -538,6 +634,27 @@ const tables = [
     display: grid;
     gap: 0.6rem;
     padding: 0 0 1rem;
+  }
+  .convo {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0 0 1rem;
+  }
+  .turn {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    gap: 0.75rem;
+  }
+  .turn .who {
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .turn.user p {
+    font-weight: 500;
+  }
+  .turn p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .message {
     white-space: pre-wrap;
