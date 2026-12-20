@@ -30,7 +30,7 @@ ADMIN_PASSWORD=
 
 const CHAT_BLOCK = `
 # Website chatbot (free keys). Either one works; with both, Groq is the backup when Gemini is busy.
-# Google AI Studio → Get API key: https://aistudio.google.com/apikey (starts with AIza)
+# Google AI Studio → Get API key: https://aistudio.google.com/apikey (starts with AIza or AQ.)
 GEMINI_API_KEY=
 # Groq → API Keys: https://console.groq.com/keys (starts with gsk_)
 GROQ_API_KEY=
@@ -97,7 +97,8 @@ if (tsSecret && siteKey && tsSecret === siteKey) problems.push('TURNSTILE_SECRET
 if (tsSecret && siteKey && tsSecret.length <= siteKey.length) problems.push('TURNSTILE_SECRET looks shorter than the site key. They may be swapped.');
 if (adminPassword && adminPassword.length < 10) problems.push('ADMIN_PASSWORD must be at least 10 characters.');
 if (adminPassword && [brevo, tsSecret].includes(adminPassword)) problems.push('ADMIN_PASSWORD must not be the same as another key.');
-if (gemini && !gemini.startsWith('AIza')) problems.push('GEMINI_API_KEY should start with AIza (copy it from aistudio.google.com/apikey).');
+// Google keys come in two formats: older ones start with AIza, newer ones with AQ.
+if (gemini && !/^(AIza|AQ\.)[A-Za-z0-9._-]{20,}$/.test(gemini)) problems.push('GEMINI_API_KEY should start with AIza or AQ. (copy it from aistudio.google.com/apikey).');
 if (groq && !groq.startsWith('gsk_')) problems.push('GROQ_API_KEY should start with gsk_ (copy it from console.groq.com/keys).');
 if (problems.length) {
   console.error('Nothing uploaded. Please fix keys.local.env:\n  - ' + problems.join('\n  - '));
