@@ -69,5 +69,53 @@
     "Docker",
     "Cloudflare",
     "Git"
-  ]
+  ],
+  "pricing": {
+    "intro": "Start small before committing to a full build. These are starting prices; every project still gets a written scope and a fixed price before work begins.",
+    "tiers": [
+      {
+        "step": "Step 1 · Low risk",
+        "name": "AI Readiness Audit",
+        "inr": "15,000",
+        "usd": "250",
+        "from": false,
+        "time": "1 week, fixed deliverable",
+        "note": "Credited against the build if you go ahead",
+        "includes": [
+          "Workflow audit and feasibility report",
+          "Monthly AI cost forecast and spending cap plan",
+          "A working clickable prototype"
+        ]
+      },
+      {
+        "step": "Step 2 · Production",
+        "name": "Focused AI Workflow",
+        "inr": "65,000",
+        "usd": "1,200",
+        "from": true,
+        "time": "2–4 weeks",
+        "note": "A WhatsApp support bot or invoice and document reading",
+        "includes": [
+          "Answers grounded in your own business documents",
+          "A person takes over, with a screen to check results",
+          "All source code and the deployment are yours"
+        ]
+      },
+      {
+        "step": "Step 3 · Ongoing",
+        "name": "Custom System / Retainer",
+        "inr": "",
+        "usd": "",
+        "from": false,
+        "time": "Scoped on a call, then fixed in writing",
+        "note": "Full business software, private local AI, or .NET and PHP modernization",
+        "includes": [
+          "Direct access to Pratyaksh and Khyati",
+          "On-premise or private model hosting where needed",
+          "Working software shipped every week"
+        ]
+      }
+    ],
+    "runningCost": "AI services are billed by use. A typical WhatsApp support bot costs about ₹1,500–4,500 a month to run ($20–55) and invoice reading about ₹800–2,500 a month ($10–30). A private local model has no AI fees; it runs on your own hardware. We set a spending cap so the bill can't run away."
+  }
 }

@@ -22,8 +22,8 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     </div>
     <div class="chat-log" role="log" aria-live="polite" aria-label="Conversation" data-chat-log tabindex="0">
       <p class="msg bot">
-        Hi! Ask me about our services, the technologies we use or our own products. For a price, use the contact
-        form and a person will reply.
+        Hi! Ask me about our services, starting prices, the technologies we use or our own products. Tap a question
+        below or type your own.
       </p>
     </div>
     <div class="chat-check" data-chat-turnstile></div>
@@ -209,6 +209,33 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
   }
   .chat-log :global(.msg.typing) {
     color: var(--muted);
+  }
+
+  .chat-log :global(.chips) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.1rem;
+  }
+  .chat-log :global(.chip) {
+    min-height: 2.25rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 999px;
+    font: inherit;
+    font-size: var(--step--1);
+    line-height: 1.3;
+    text-align: left;
+    color: var(--ink);
+    background: var(--glass-bg-strong, transparent);
+    cursor: pointer;
+  }
+  .chat-log :global(.chip:hover) {
+    border-color: var(--accent);
+  }
+  .chat-log :global(.chip:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .chat-check:not(:empty) {

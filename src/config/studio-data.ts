@@ -25,6 +25,28 @@ const schema = z.object({
     .default([]),
   principles: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
   stack: z.array(z.string()).default([]),
+  /** Starting prices (Services page and the chatbot). An empty price shows as "Quoted after a call". */
+  pricing: z
+    .object({
+      intro: text,
+      tiers: z
+        .array(
+          z.object({
+            step: text,
+            name: text,
+            inr: text,
+            usd: text,
+            from: z.boolean().nullish().transform((v) => v ?? false),
+            time: text,
+            note: text,
+            includes: z.array(z.string()).default([]),
+          }),
+        )
+        .default([]),
+      runningCost: text,
+    })
+    .nullish()
+    .transform((v) => v ?? { intro: '', tiers: [], runningCost: '' }),
 });
 
 const parsed = schema.safeParse(raw);

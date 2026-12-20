@@ -8,6 +8,7 @@ import Section from '../../components/ui/Section.astro';
 import Faq from '../../components/ui/Faq.astro';
 import HowItWorks from '../../components/home/HowItWorks.astro';
 import FinalCta from '../../components/home/FinalCta.astro';
+import Pricing from '../../components/services/Pricing.astro';
 import { cleanPath, contactHref } from '../../config/site';
 import { graph, ldJson, organization, service as serviceLd } from '../../lib/schema';
 
@@ -61,7 +62,7 @@ const jsonLd = graph(
             href={contactHref(cleanPath(Astro.url.pathname))}
             class="intro-cta mt-8 inline-flex items-baseline gap-2 text-step-1 text-ink"
           >
-            <span class="intro-u">Talk to us about {data.title.toLowerCase()}</span> <span aria-hidden="true" class="intro-arrow">→</span>
+            <span class="intro-u">Talk to us about {data.title.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}</span> <span aria-hidden="true" class="intro-arrow">→</span>
           </a>
         </div>
       </div>
@@ -121,6 +122,8 @@ const jsonLd = graph(
         </div>
       </Section>
     )}
+
+    {(service.id === 'ai-integration' || service.id === 'automation') && <Pricing />}
 
     <HowItWorks />
 

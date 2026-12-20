@@ -6,7 +6,7 @@ import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
 import ConceptBadge from '../../components/work/ConceptBadge.astro';
 import ProjectCard from '../../components/work/ProjectCard.astro';
 import FinalCta from '../../components/home/FinalCta.astro';
-import { SERVICE_LABELS, allProjects, type Project } from '../../lib/content';
+import { allProjects, serviceLabel, type Project } from '../../lib/content';
 
 export async function getStaticPaths() {
   const projects = await allProjects();
@@ -35,8 +35,8 @@ const facts = [
   data.status && { label: 'Status', value: data.status },
   data.services.length > 0 && {
     label: 'Services',
-    value: data.services.map((s) => SERVICE_LABELS[s] ?? s).join(', '),
-    links: data.services.filter((s) => SERVICE_LABELS[s]).map((s) => ({ href: `/services/${s}`, label: SERVICE_LABELS[s] })),
+    value: data.services.map((s) => serviceLabel(s)).join(', '),
+    links: data.services.map((s) => ({ href: `/services/${s}`, label: serviceLabel(s) })),
   },
   data.stack.length > 0 && { label: 'Built with', value: data.stack.join(', ') },
 ].filter(Boolean) as { label: string; value: string; links?: { href: string; label: string }[] }[];

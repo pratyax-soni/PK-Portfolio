@@ -6,7 +6,7 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import ConceptBadge from '../work/ConceptBadge.astro';
-import { PHOTO_GRAPH_NOTE, SERVICE_LABELS } from '../../lib/content';
+import { PHOTO_GRAPH_NOTE, serviceLabel } from '../../lib/content';
 import PhotoGraphCard from '../work/PhotoGraphCard.astro';
 
 const projects = (await getCollection('projects', (p) => p.data.featured))
@@ -39,7 +39,7 @@ const stack = [
       return (
         <li class:list={['tile', i === 0 && 'wide']}>
           <div class="tile-text">
-            <p class="text-step--1 text-muted">{d.services.map((s) => SERVICE_LABELS[s] ?? s).join(' · ')}</p>
+            <p class="text-step--1 text-muted">{d.services.map((s) => serviceLabel(s)).join(' · ')}</p>
             <h3 class="mt-2 text-step-3">
               <a href={`/work/${p.id}`} class="tile-link">{d.title}</a>
             </h3>

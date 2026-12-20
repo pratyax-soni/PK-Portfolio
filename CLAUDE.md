@@ -200,3 +200,8 @@ TODO.md (founder photos, project screenshots, resume PDF).
   to D1 once a limit is hit (a flood must not use up the free writes the contact form needs). Chats saved in
   `chat_messages` (no IP/name), deleted after 90 days, shown in /admin. Bot replies are inserted as text; only our own
   and WhatsApp links become clickable. The chat window is a floating part (real blur allowed). Privacy page covers it.
+- Starting prices (founder-approved, Dec 2026) live in Studio settings → `pricing` (studio.json), shown by
+  `components/services/Pricing.astro` on /services, /services/ai-integration and /services/automation, and quoted by the
+  chatbot. Only those packages have public prices; everything else is "quoted after a call". Change prices in the CMS only.
+- The chatbot ends each answer with a `SUGGEST: a | b | c` line; `splitSuggestions()` strips it and the window shows the
+  questions as tap-to-send chips (text only). Project tags use `serviceLabel(slug)`, never the raw slug.

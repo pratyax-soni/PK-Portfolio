@@ -212,6 +212,26 @@ export default config({
           { label: 'How we work', description: 'The first three appear on the home page; all of them on About.', itemLabel: (p) => p.fields.title.value },
         ),
         stack: fields.array(fields.text({ label: 'Tool' }), { label: 'Tools we build with', itemLabel: (p) => p.value }),
+        pricing: fields.object(
+          {
+            intro: fields.text({ label: 'Intro line', multiline: true }),
+            tiers: fields.array(
+              fields.object({
+                step: fields.text({ label: 'Small label above the name', description: 'e.g. Step 1 · Low risk' }),
+                name: fields.text({ label: 'Package name' }),
+                inr: fields.text({ label: 'Price in rupees', description: 'Number only, e.g. 15,000. Empty = "Quoted after a call".' }),
+                usd: fields.text({ label: 'Price in US dollars', description: 'Number only, e.g. 250.' }),
+                from: fields.checkbox({ label: 'Starting price', description: 'Shows "from" before the price.' }),
+                time: fields.text({ label: 'How long it takes' }),
+                note: fields.text({ label: 'One line on what it is' }),
+                includes: fields.array(fields.text({ label: 'Item' }), { label: "What's included", itemLabel: (p) => p.value }),
+              }),
+              { label: 'Packages', itemLabel: (p) => p.fields.name.value || 'Package' },
+            ),
+            runningCost: fields.text({ label: 'AI running cost note', multiline: true }),
+          },
+          { label: 'Starting prices', description: 'Shown on the Services page, and quoted by the chatbot. Only publish prices you will honour.' },
+        ),
       },
     }),
   },

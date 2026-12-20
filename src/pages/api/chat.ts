@@ -1,5 +1,5 @@
 /**
- * POST /api/chat { convo, text } → { ok, reply }. The website chatbot.
+ * POST /api/chat { convo, text, token? } → { ok, reply, suggestions? }. The website chatbot.
  * Same-origin only · Turnstile check at the start of every new conversation · per-connection hourly and daily
  * limits (by IP only, so changing the browser name doesn't help) · site-wide daily cap (free quotas) · nothing is
  * written once any limit is hit, so a flood can't use up the database's free writes (the contact form needs them)
@@ -10,7 +10,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { z } from 'astro/zod';
 import { indiaDay, ipOf, isBot, sameOrigin } from '../../lib/admin';
-import { CHAT_LIMITS, askGemini, askGroq, cleanReply, systemPrompt, type ChatTurn } from '../../lib/chat';
+import { CHAT_LIMITS, askGemini, askGroq, cleanReply, splitSuggestions, systemPrompt, type ChatTurn } from '../../lib/chat';
 import { sha256Hex, verifyTurnstile } from '../../lib/lead';
 import { whatsappUrl } from '../../config/site';
 
@@ -118,7 +118,8 @@ export const POST: APIRoute = async ({ request, url, site, clientAddress, locals
       return answer({ ok: true, reply: BUSY });
     }
 
-    reply = cleanReply(reply);
+    const split = splitSuggestions(reply);
+    reply = cleanReply(split.text);
     await save('bot', reply, provider);
 
     // Now and then, delete messages older than 90 days (after the answer is sent).
@@ -130,7 +131,7 @@ export const POST: APIRoute = async ({ request, url, site, clientAddress, locals
       (locals as { cfContext?: { waitUntil(p: Promise<unknown>): void } }).cfContext?.waitUntil(cleanup);
     }
 
-    return answer({ ok: true, reply });
+    return answer({ ok: true, reply, suggestions: split.suggestions });
   } catch (err) {
     console.error('[chat] failed', err);
     return answer({ ok: false, error: 'Something went wrong. Please try again, or message us on WhatsApp.' }, 500);

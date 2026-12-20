@@ -1,0 +1,199 @@
+---
+/**
+ * Starting prices with a ₹ / $ switch. Prices live in Studio settings (src/data/studio.json → pricing), so the
+ * partner edits them in the CMS; the chatbot quotes the same numbers. Without JS the rupee prices show.
+ * The switch remembers the choice (localStorage) and defaults to dollars for visitors outside India's time zone.
+ */
+import { studioData } from '../../config/studio-data';
+import Section from '../ui/Section.astro';
+
+const { intro, tiers, runningCost } = studioData.pricing;
+const contactFor = (i: number) => (i < 2 ? '/contact?service=ai-integration' : '/contact');
+---
+
+{
+  tiers.length > 0 && (
+    <Section labelledby="pricing-title">
+      <div id="pricing" class="pricing" data-pricing data-currency="inr">
+        <div class="flex flex-wrap items-end justify-between gap-6" data-reveal>
+          <div class="max-w-[46rem]">
+            <h2 id="pricing-title" class="text-step-4">
+              Starting prices
+            </h2>
+            {intro && <p class="mt-4 text-muted">{intro}</p>}
+          </div>
+          <div class="switch glass-strong" role="group" aria-label="Currency">
+            <button type="button" data-cur="inr" aria-pressed="true">
+              ₹ INR
+            </button>
+            <button type="button" data-cur="usd" aria-pressed="false">
+              $ USD
+            </button>
+          </div>
+        </div>
+
+        <ul class="tiers mt-10" role="list" data-reveal-stagger>
+          {tiers.map((t, i) => (
+            <li class="tier glass">
+              {t.step && <p class="tier-step">{t.step}</p>}
+              <h3 class="tier-name">{t.name}</h3>
+              <p class="tier-price tabular-nums">
+                {t.inr || t.usd ? (
+                  <>
+                    {t.from && <span class="from">from </span>}
+                    <span class="inr">₹{t.inr}</span>
+                    <span class="usd">${t.usd}</span>
+                  </>
+                ) : (
+                  <span class="quoted">Quoted after a call</span>
+                )}
+              </p>
+              {t.time && <p class="tier-time">{t.time}</p>}
+              {t.note && <p class="tier-note">{t.note}</p>}
+              {t.includes.length > 0 && (
+                <ul class="tier-list" role="list">
+                  {t.includes.map((x) => (
+                    <li>{x}</li>
+                  ))}
+                </ul>
+              )}
+              <a href={contactFor(i)} class:list={['btn mt-auto', i === 1 ? 'btn-primary' : 'btn-ghost']}>
+                {t.inr || t.usd ? `Ask about ${t.name}` : 'Request a scope'}
+              </a>
+            </li>
+          ))}
+        </ul>
+        {runningCost && <p class="mt-8 max-w-[62rem] text-step--1 text-muted">{runningCost}</p>}
+      </div>
+    </Section>
+  )
+}
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-pricing]');
+  if (box) {
+    const buttons = box.querySelectorAll<HTMLButtonElement>('[data-cur]');
+    const set = (cur: string) => {
+      box.dataset.currency = cur;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cur === cur)));
+    };
+    let start = 'inr';
+    try {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      start = localStorage.getItem('pk-currency') ?? (zone === 'Asia/Kolkata' || zone === 'Asia/Calcutta' ? 'inr' : 'usd');
+    } catch {}
+    set(start === 'usd' ? 'usd' : 'inr');
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        set(b.dataset.cur ?? 'inr');
+        try {
+          localStorage.setItem('pk-currency', b.dataset.cur ?? 'inr');
+        } catch {}
+      }),
+    );
+  }
+</script>
+
+<style>
+  .switch {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+  }
+  .switch button {
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: var(--step--1);
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  .switch button[aria-pressed='true'] {
+    color: var(--on-primary);
+    background: var(--primary);
+  }
+  .switch button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .pricing[data-currency='inr'] .usd,
+  .pricing[data-currency='usd'] .inr {
+    display: none;
+  }
+  .tiers {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 56rem) {
+    .tiers {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .tier {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border-radius: var(--radius-panel);
+  }
+  .tier-step {
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .tier-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+  .tier-price {
+    margin-top: 0.4rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-4);
+    line-height: 1.1;
+  }
+  .from,
+  .quoted {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: var(--step-0);
+    color: var(--muted);
+  }
+  .quoted {
+    font-size: var(--step-1);
+    color: var(--ink);
+  }
+  .tier-time {
+    font-weight: 500;
+  }
+  .tier-note {
+    color: var(--muted);
+  }
+  .tier-list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.4rem 0 1.25rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--hairline);
+  }
+  .tier-list li {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+  .tier-list li::before {
+    content: '';
+    position: absolute;
+    left: 0.2rem;
+    top: 0.45em;
+    width: 0.65rem;
+    height: 0.35rem;
+    border-left: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    transform: rotate(-45deg);
+  }
+</style>

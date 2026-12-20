@@ -48,12 +48,19 @@ export const readingMinutes = (markdown = '') =>
 
 export const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
+/** Short service names for project tags. Use serviceLabel(): a service missing here still reads as words. */
 export const SERVICE_LABELS: Record<string, string> = {
   'web-apps': 'Custom software',
-  'mobile-apps': 'Mobile apps',
+  'business-software': 'Business software',
+  'api-integration': 'APIs and integrations',
   automation: 'Business automation',
+  'ai-integration': 'AI integration',
+  modernization: 'Modernization',
+  'mobile-apps': 'Mobile apps',
   'freelance-dev': 'Contract development',
 };
+export const serviceLabel = (slug: string) =>
+  SERVICE_LABELS[slug] ?? slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()).replace(/\bai\b/gi, 'AI').replace(/\bapi(s?)\b/gi, 'API$1');
 
 /** Shown in place of a screenshot for Photo Graph, which runs on private photo libraries. */
 export const PHOTO_GRAPH_NOTE =

@@ -6,21 +6,22 @@ import NumberedRow from '../../components/ui/NumberedRow.astro';
 import Section from '../../components/ui/Section.astro';
 import HowItWorks from '../../components/home/HowItWorks.astro';
 import FinalCta from '../../components/home/FinalCta.astro';
+import Pricing from '../../components/services/Pricing.astro';
 
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <BaseLayout
   title="Custom software development and business automation in India"
-  description="Custom web apps, Android and iPhone apps, business automation and contract developers for small businesses and startups in India and worldwide."
+  description="Custom web apps, business software, APIs, automation, AI integration, .NET and PHP modernization, mobile apps and contract developers, for businesses in India and worldwide. Starting prices included."
 >
   <header class="container-site pt-[clamp(3rem,8vw,7rem)] pb-[clamp(3rem,6vw,5rem)]">
     <Eyebrow number="02">Services</Eyebrow>
     <h1 class="mt-6 max-w-[18ch] text-step-6">Custom software and business automation</h1>
     <p class="mt-8 max-w-[52ch] text-step-1 text-muted">
-      That is most of what we do: software built around how your business works, and automation that takes the
-      repetitive work off your team. We also build mobile apps and join existing teams as contract developers.
-      Every project starts with a conversation about the problem, not the technology.
+      Software built around how your business works, automation and practical AI that take the repetitive work off
+      your team, and care for the systems you already depend on, from old ASP.NET and PHP apps to new SaaS. Every
+      project starts with a conversation about the problem, not the technology.
     </p>
   </header>
 
@@ -58,6 +59,7 @@ const services = (await getCollection('services')).sort((a, b) => a.data.order -
     </div>
   </Section>
 
+  <Pricing />
   <HowItWorks />
   <FinalCta />
 </BaseLayout>

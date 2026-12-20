@@ -23,7 +23,7 @@ const tsBox = root.querySelector<HTMLElement>('[data-chat-turnstile]')!;
 const siteKey = root.dataset.siteKey ?? '';
 
 /** verified: the server has accepted this conversation, so no more Turnstile checks are needed. */
-type State = { convo: string; messages: Msg[]; verified?: boolean };
+type State = { convo: string; messages: Msg[]; verified?: boolean; suggest?: string[] };
 const load = (): State => {
   try {
     const s = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as State | null;
@@ -34,7 +34,10 @@ const load = (): State => {
 const state = load();
 const persist = () => {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ convo: state.convo, messages: state.messages.slice(-30), verified: state.verified }));
+    sessionStorage.setItem(
+      KEY,
+      JSON.stringify({ convo: state.convo, messages: state.messages.slice(-30), verified: state.verified, suggest: state.suggest }),
+    );
   } catch {}
 };
 
@@ -77,7 +80,40 @@ function bubble(msg: Msg) {
   return p;
 }
 
+/** Questions offered before the first message. */
+const STARTERS = [
+  'What do you build?',
+  'How much does a WhatsApp bot cost?',
+  'Can you upgrade my old .NET or PHP app?',
+  'Mujhe business ke liye software chahiye',
+];
+
+/** Tappable follow-up questions under the latest answer. Inserted as text; tapping one sends it. */
+function showChips(list: string[] = []) {
+  log.querySelector('.chips')?.remove();
+  if (!list.length) return;
+  const box = document.createElement('div');
+  box.className = 'chips';
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', 'Suggested questions');
+  for (const q of list) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = q;
+    b.addEventListener('click', () => {
+      if (busy) return;
+      input.value = q;
+      form.requestSubmit();
+    });
+    box.append(b);
+  }
+  log.append(box);
+  log.scrollTop = log.scrollHeight;
+}
+
 state.messages.forEach(bubble);
+showChips(state.messages.length ? state.suggest : STARTERS);
 
 export function toggleChat(force?: boolean, focus = true) {
   const open = force ?? panel.hidden;
@@ -165,6 +201,8 @@ form.addEventListener('submit', async (e) => {
   if (!text || busy) return;
   busy = true;
   send.disabled = true;
+  showChips();
+  state.suggest = undefined;
 
   const mine: Msg = { role: 'user', text };
   state.messages.push(mine);
@@ -190,10 +228,13 @@ form.addEventListener('submit', async (e) => {
       body: JSON.stringify({ convo: state.convo, text, token: check || undefined }),
       credentials: 'same-origin',
     });
-    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; reply?: string; error?: string };
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; reply?: string; error?: string; suggestions?: unknown };
     if (data.ok && data.reply) {
       finishCheck();
       reply = { role: 'bot', text: data.reply };
+      state.suggest = Array.isArray(data.suggestions)
+        ? data.suggestions.filter((s): s is string => typeof s === 'string').slice(0, 3)
+        : undefined;
     } else if (data.error === 'captcha') {
       // Tokens are single use: get a fresh one for the next try.
       token = '';
@@ -214,6 +255,7 @@ form.addEventListener('submit', async (e) => {
   log.removeAttribute('aria-busy');
   bubble(reply);
   if (!reply.error) state.messages.push(reply);
+  showChips(state.suggest);
   persist();
   busy = false;
   send.disabled = false;
