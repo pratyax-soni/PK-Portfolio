@@ -231,11 +231,14 @@ TODO.md (founder photos, project screenshots, resume PDF).
   wiggles, looks around or spins, or a small face peeks in from the top or right edge with a short line; a click opens the
   chat. Only while the chat is closed and the tab visible; none with reduced motion or Motion off.
   PK Buddy (founder-requested, Dec 2026): a 3D robot (blue head with a dark screen face, white body with the PK mark, orange
-  antenna), ~155px tall on desktop, ~105px on phones. A real 3D model pre-rendered from 55 head angles: `scripts/mascot/render.py`
-  (Python + numpy, ~6 min) → `scripts/mascot/pack.mjs` → `public/pk-bot.webp` (~200 KB, loaded when idle). `scripts/pk-bot.ts`
+  antenna, boots), ~140px tall on desktop, ~100px on phones. A real 3D model pre-rendered from 55 head angles: `scripts/mascot/render.py`
+  (Python + numpy, ~6 min; `--body` redraws only the body, 30 s) → `scripts/mascot/pack.mjs` → `public/pk-bot.webp` (~200 KB, loaded when idle). `scripts/pk-bot.ts`
   draws him on a 2D canvas, with eyes, mouth and arm live, only while something changes; its camera numbers must match
   render.py. `chat-buddy.ts` runs his states (away, peek, idle, greeting, wave, point, interacting, chat-open, return) and naps
-  after 45 s. His button clicks Ask us. One bubble at a time; intro lines once per visit. Still with reduced motion / Motion
-  off; tucks out while scrolling. If the pictures fail, the small face peeks instead. No WebGL, Rive or React for him. Idea from
+  after 2 min without input. Home is on top of Ask us; from there he wanders (founder-requested, Dec 2026): 2-4 spots per trip,
+  picked by `scripts/pk-roam.ts` (on top of cards, empty areas, screen edges; never on a button, field or text link, little text
+  covered, away from the mouse; on a card that is one big link clicks pass through him), a small act at each (`ACTS`), home, rest.
+  Scroll, focus, typing, the phone menu, the chat or Motion off call him home (`goHome`). No bubbles while out on phones. His button clicks Ask us. One bubble at a time; intro lines once per visit. Still with reduced motion / Motion
+  off. If the pictures fail, the small face peeks instead. No WebGL, Rive or React for him. Idea from
   page-mascot (MIT, Kamran Ahmed); model and code are ours. The chat code (chat.ts, /api/chat) knows nothing about him. Holographic foil on the capability cards is CSS only (no WebGL). The two magnetic buttons
   (`data-magnetic`) are the hero's "Explore our work" and the contact section's "Start a project": the limit is used.

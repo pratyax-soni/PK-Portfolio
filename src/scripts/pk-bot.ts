@@ -12,11 +12,15 @@ export interface Bot {
   face(f: Face): void;
   arm(a: Arm): void;
   blink(): void;
+  /** Small jets under his boots while he flies. */
+  jets(on: boolean): void;
 }
 
 // These match render.py.
-const [W, H, SCALE, CX, CY, CAM, HEAD_Y] = [340, 345, 100, 170, 190, 9, 0.25];
+const [W, SCALE, CX, CY, CAM, HEAD_Y] = [340, 100, 170, 190, 9, 0.25];
 const [CROP, COLS, ROWS] = [270, 11, 5];
+const BODY_H = 425; // body layers go down to his boots
+const CANVAS_H = 470; // and below them there is room for the jets
 const PAD = 40; // extra room on the left for the waving and pointing arm (.pkb-fig in ChatWidget.astro)
 const SCREEN_Z = 0.752;
 const SHOULDER = [CX - 72, CY + 98] as const;
@@ -50,7 +54,7 @@ export async function createBot(canvas: HTMLCanvasElement, calm: () => boolean):
   }
   if (!ctx) return null;
   canvas.width = W + PAD;
-  canvas.height = H;
+  canvas.height = CANVAS_H;
 
   let face: Face = 'open';
   let arm: Arm = 'rest';
@@ -65,24 +69,42 @@ export async function createBot(canvas: HTMLCanvasElement, calm: () => boolean):
   let armAngle = 118; // degrees from raised: hanging down is out of sight behind the resting arm
   let armShown = 0;
   let armAt = 0;
+  let flying = false;
+  let thrust = 0; // 0 off, 1 full
   let raf = 0,
     last = 0;
 
-  const layer = (i: number, h = H) => [i * W, ROWS * CROP, W, h] as const;
+  const layer = (i: number) => [i * W, ROWS * CROP, W, BODY_H] as const;
 
   function draw() {
     const c = ctx!;
     const col = Math.max(0, Math.min(COLS - 1, Math.round(yaw / 10) + 5));
     const row = Math.max(0, Math.min(ROWS - 1, 2 - Math.round(pitch / 12)));
     c.setTransform(1, 0, 0, 1, PAD, 0);
-    c.clearRect(-PAD, 0, W + PAD, H);
-    c.drawImage(sheet, ...layer(armShown ? 1 : 0), 0, 0, W, H);
+    c.clearRect(-PAD, 0, W + PAD, CANVAS_H);
+    if (thrust > 0.03) {
+      for (const s of [-1, 1]) {
+        const x = CX + s * 28;
+        const len = (44 + Math.sin(last / 34 + s) * 7) * thrust;
+        const g = c.createLinearGradient(0, 404, 0, 408 + len);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.35, '#8fb0ff');
+        g.addColorStop(1, 'rgb(91 123 255 / 0)');
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(x - 13, 404);
+        c.quadraticCurveTo(x - 11, 408 + len * 0.6, x, 408 + len);
+        c.quadraticCurveTo(x + 11, 408 + len * 0.6, x + 13, 404);
+        c.fill();
+      }
+    }
+    c.drawImage(sheet, ...layer(armShown ? 1 : 0), 0, 0, W, BODY_H);
     if (armShown) {
       c.save();
       c.translate(...SHOULDER);
       c.rotate((-armAngle * Math.PI) / 180);
       c.translate(-SHOULDER[0], -SHOULDER[1]);
-      c.drawImage(sheet, ...layer(2), 0, 0, W, H);
+      c.drawImage(sheet, ...layer(2), 0, 0, W, BODY_H);
       c.restore();
     }
     c.drawImage(sheet, col * W, row * CROP, W, CROP, 0, 0, W, CROP);
@@ -142,7 +164,7 @@ export async function createBot(canvas: HTMLCanvasElement, calm: () => boolean):
     if (calm()) {
       yaw = tx * 50;
       pitch = ty * 24;
-      vy = vp = 0;
+      vy = vp = thrust = 0;
       lid = 1;
       blinkAt = -1;
       armShown = arm === 'rest' ? 0 : 1;
@@ -155,6 +177,11 @@ export async function createBot(canvas: HTMLCanvasElement, calm: () => boolean):
     yaw += vy * dt;
     pitch += vp * dt;
     if (Math.abs(vy) + Math.abs(vp) > 0.6 || Math.abs(tx * 50 - yaw) + Math.abs(ty * 24 - pitch) > 0.6) busy = true;
+    if (flying || thrust) {
+      thrust += ((flying ? 1 : 0) - thrust) * Math.min(1, dt * 9);
+      if (!flying && thrust < 0.03) thrust = 0;
+      busy = true;
+    }
     if (blinkAt >= 0) {
       const t = (now - blinkAt) / 170;
       lid = t >= 1 ? 1 : Math.abs(1 - 2 * t);
@@ -203,6 +230,10 @@ export async function createBot(canvas: HTMLCanvasElement, calm: () => boolean):
     },
     blink() {
       blinkAt = performance.now();
+      wake();
+    },
+    jets(on) {
+      flying = on;
       wake();
     },
   };

@@ -1,6 +1,6 @@
 """Renders PK Buddy, the site's 3D robot mascot, to picture layers.  Needs Python with numpy.
 
-    py scripts/mascot/render.py OUT_DIR [--preview]      then: node scripts/mascot/pack.mjs OUT_DIR
+    py scripts/mascot/render.py OUT_DIR [--preview | --body]      then: node scripts/mascot/pack.mjs OUT_DIR
 
 The robot is a real 3D model (distance fields: rounded boxes, cylinders, capsules) ray-marched on the CPU with studio
 lights, soft shadows and reflections. Layers: the head from 55 angles (11 left-right x 5 up-down), the body with both
@@ -13,6 +13,7 @@ from multiprocessing import Pool
 import numpy as np
 
 W, H, SCALE, CX, CY, CAM = 340, 345, 100.0, 170.0, 190.0, 9.0
+BODY_H = 425                                    # the body layers are taller: they go down to his boots
 HEAD_C = np.array([0.0, 0.25, 0.0], np.float32)
 YAWS = [-50 + 10 * i for i in range(11)]
 PITCHES = [24, 12, 0, -12, -24]
@@ -61,14 +62,17 @@ def head(p):                                    # p in the head's own space
         (ln(off(p, 0, 1.13, 0)) - .135, 4)])
 
 def arm_rest(p, s):
-    return [(ln(off(p, .72 * s, -.98, 0)) - .235, 0), (cap(p, (.80 * s, -1.05, .03), (.90 * s, -1.5, .10), .13), 2)]
+    return [(ln(off(p, .72 * s, -.98, 0)) - .235, 0), (cap(p, (.80 * s, -1.05, .03), (.90 * s, -1.42, .10), .13), 2),
+            (cap(p, (.895 * s, -1.42, .10), (.905 * s, -1.48, .105), .155), 0), (rbox(off(p, .915 * s, -1.64, .12), (.14, .17, .12), .11), 1)]
+def leg(p, s):                                  # a short leg in a blue boot
+    boot = np.maximum(rbox(off(p, .27 * s, -2.03, .07), (.215, .20, .29), .17), -(p[:, 1] + 2.16))
+    return [(cap(p, (.25 * s, -1.65, 0), (.27 * s, -1.92, 0), .125), 2), (boot, 0)]
 def body(p, left=True):
-    torso = np.maximum(rbox(off(p, 0, -1.22, 0), (.70, .56, .48), .36), -(p[:, 1] + 1.50))
+    torso = rbox(off(p, 0, -1.22, 0), (.70, .56, .48), .36)
     ds = [(torso, 1), (cyl(off(p, 0, -.55, 0), 1, .27 + .018 * np.sin(p[:, 1] * 60), .24, .04), 2),
-          (cyl(off(p, 0, -.70, 0), 1, .40, .06, .05), 0)] + arm_rest(p, 1)
+          (cyl(off(p, 0, -.70, 0), 1, .40, .06, .05), 0)] + arm_rest(p, 1) + leg(p, 1) + leg(p, -1)
     if left: ds += arm_rest(p, -1)
-    d, m = pick(ds)
-    return np.maximum(d, -(p[:, 1] + 1.50)), m
+    return pick(ds)
 def arm(p):                                     # raised: shoulder, forearm, cuff, mitten with a thumb
     hand = smin(rbox(off(p, -1.235, -.23, .12), (.15, .19, .105), .10), cap(p, (-1.13, -.30, .16), (-1.01, -.20, .20), .055), .05)
     return pick([(ln(off(p, -.72, -.98, 0)) - .235, 0), (cap(p, (-.74, -.96, 0), (-1.06, -.88, .05), .125), 2),
@@ -100,7 +104,8 @@ def env(r):                                     # what the glossy parts reflect:
 
 def render(job):
     kind, yaw, pitch = job
-    w, h = W * SS, H * SS
+    rows = H if kind == 'head' else BODY_H
+    w, h = W * SS, rows * SS
     X, Y = np.meshgrid((np.arange(w) + .5) / SS, (np.arange(h) + .5) / SS)
     dirs = np.stack([(X - CX) / SCALE, (CY - Y) / SCALE, np.full_like(X, -CAM)], -1).reshape(-1, 3).astype(np.float32)
     dirs /= ln(dirs)[:, None]
@@ -156,14 +161,14 @@ def render(job):
     col = col * .72
     col = np.clip(col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14), 0, 1) ** (1 / 2.2)
     out = np.zeros((h * w, 4), np.float32); out[i, :3] = col; out[i, 3] = 1
-    out = out.reshape(H, SS, W, SS, 4).mean((1, 3))
+    out = out.reshape(rows, SS, W, SS, 4).mean((1, 3))
     a = out[..., 3:]; out[..., :3] = np.where(a > 0, out[..., :3] / np.maximum(a, 1e-6), 0)
     name = f'{kind}_{YAWS.index(yaw)}_{PITCHES.index(pitch)}' if kind == 'head' else kind
-    (out * 255 + .5).astype(np.uint8).tofile(f'{sys.argv[1]}/{name}.rgba')                # 340 x 345, packed by pack.mjs
+    (out * 255 + .5).astype(np.uint8).tofile(f'{sys.argv[1]}/{name}.rgba')                # 340 x 345 (body layers 340 x 425), packed by pack.mjs
     return name
 
 if __name__ == '__main__':
     parts = [('body', 0, 0), ('bodyless', 0, 0), ('arm', 0, 0)]
-    heads = [('head', 0, 0), ('head', -40, -12), ('head', 30, 12)] if '--preview' in sys.argv else [('head', y, q) for q in PITCHES for y in YAWS]
+    heads = [] if '--body' in sys.argv else [('head', 0, 0), ('head', -40, -12), ('head', 30, 12)] if '--preview' in sys.argv else [('head', y, q) for q in PITCHES for y in YAWS]
     with Pool(3) as pool:
         for n in pool.imap_unordered(render, parts + heads): print(n, flush=True)

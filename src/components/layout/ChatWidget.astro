@@ -68,9 +68,10 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
   <div class="pkb" data-pkb data-state="away">
     <p class="pkb-say" data-pkb-say aria-hidden="true">Hey! Need a hand?</p>
     <button type="button" class="pkb-btn" data-pkb-btn aria-label="Chat with PK Buddy" aria-controls="chat-panel" aria-expanded="false">
-      <canvas class="pkb-fig" data-pkb-fig width="380" height="345"></canvas>
+      <canvas class="pkb-fig" data-pkb-fig width="380" height="470"></canvas>
       <span class="pkb-hit"></span>
       <span class="pkb-zzz"><i>z</i><i>z</i><i>z</i></span>
+      <span class="pkb-fx" data-pkb-fx><i></i><i></i><i></i></span>
     </button>
   </div>
 </div>
@@ -539,16 +540,16 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     }
   }
 
-  /* PK Buddy. One position at a time: away (off screen), home (peeking in from the right edge, standing just behind the
-     Ask us button, which sits slightly in front of him), tucked further out while the page scrolls, and beside the chat
-     window while it is open (--ox/--oy from the script). The robot himself is drawn on the canvas by pk-bot.ts. */
+  /* PK Buddy. One position at a time: away (off screen), home (standing on the Ask us button), tucked half out while the
+     page scrolls, out on a trip around the screen (.roam, --rx/--ry from the script), and beside the chat window while it
+     is open (--ox/--oy). The robot himself is drawn on the canvas by pk-bot.ts. */
   .pkb {
     position: fixed;
     right: 0;
-    bottom: calc(3.6rem + env(safe-area-inset-bottom));
+    bottom: calc(4rem + env(safe-area-inset-bottom));
     z-index: 44;
     display: none;
-    width: 9.6rem; /* about 155px tall */
+    width: 7.2rem; /* about 140px tall */
     pointer-events: none;
     transform: translateX(115%);
   }
@@ -556,41 +557,46 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     display: block;
   }
   .pkb:not([data-state='away']) {
-    transform: translateX(16%);
+    transform: translateX(-12%);
   }
   .pkb.tuck:not([data-state='chat-open']) {
     transform: translateX(62%);
   }
   .pkb[data-state='interacting'] {
-    transform: translateX(11%);
+    transform: translateX(-12%) scale(1.05);
   }
   .pkb[data-state='chat-open'] {
     transform: translate(var(--ox, 0px), var(--oy, 0px));
   }
+  .pkb.roam:not([data-state='chat-open']) {
+    transform: translate(var(--rx, 0px), var(--ry, 0px));
+  }
+  .pkb.flying .pkb-hit,
+  .pkb.through .pkb-hit,
+  .pkb.roam .pkb-say {
+    pointer-events: none !important; /* passing by, he never takes a click meant for the page */
+  }
   @media (max-width: 63.99rem) {
     :global(html[data-mobile-bar]) .pkb {
-      bottom: calc(7.8rem + env(safe-area-inset-bottom));
+      bottom: calc(8.25rem + env(safe-area-inset-bottom));
     }
   }
-  /* Phones: about 130px tall, and further out at rest so he covers little of the page. */
+  /* Phones: about 100px tall. */
   @media (max-width: 40rem) {
     .pkb {
-      width: 6.5rem;
-    }
-    .pkb:not([data-state='away']) {
-      transform: translateX(30%);
-    }
-    .pkb:is([data-state='greeting'], [data-state='point'], [data-state='wave'], [data-state='interacting']) {
-      transform: translateX(18%);
+      width: 5.2rem;
     }
   }
   .pkb-btn {
     position: relative;
     display: block;
     width: 100%;
+    aspect-ratio: 340 / 413; /* down to his boots; the jets reach below */
     padding: 0;
     border: 0;
     border-radius: 1.5rem;
+    transform-origin: 50% 100%;
+    rotate: var(--lean, 0deg);
     color: inherit;
     background: none;
     cursor: pointer;
@@ -605,15 +611,13 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     width: 111.765%; /* 380 of 340: spare room on the left for his arm */
     max-width: none;
     margin-left: -11.765%;
-    -webkit-mask-image: linear-gradient(#000 88%, transparent);
-    mask-image: linear-gradient(#000 88%, transparent); /* he fades out behind Ask us instead of ending in a cut */
     height: auto;
     filter: drop-shadow(0 12px 16px rgb(11 13 16 / 0.24));
   }
   .pkb-hit {
     position: absolute;
-    inset: 4% 15% 0;
-    border-radius: 40% 40% 0 0;
+    inset: 8% 15% 0;
+    border-radius: 40% 40% 25% 25%;
     pointer-events: auto;
     cursor: pointer;
   }
@@ -635,9 +639,20 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     font-style: normal;
     opacity: 0;
   }
+  /* Hearts or sparks over his head. */
+  .pkb-fx i {
+    position: absolute;
+    left: 44%;
+    top: -6%;
+    font-style: normal;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0;
+  }
   .pkb-say {
     position: absolute;
-    right: 70%;
+    right: 78%;
     top: 2%;
     width: max-content;
     max-width: 14rem;
@@ -662,6 +677,12 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     visibility: visible;
     transform: none;
     pointer-events: auto;
+  }
+  .pkb.on-left .pkb-say {
+    right: auto;
+    left: 78%;
+    border-radius: 1rem 1rem 1rem 0.3rem;
+    transform-origin: 0 100%;
   }
   @media (max-width: 40rem) {
     .pkb-say {
@@ -688,7 +709,24 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
       transition: transform 0.9s var(--ease);
     }
     :global(html:not([data-motion='off'])) .pkb.tuck {
-      transition-duration: 0.5s;
+      transition-duration: 0.65s;
+    }
+    :global(html:not([data-motion='off'])) .pkb.roam {
+      transition: none; /* the script flies him */
+    }
+    :global(html:not([data-motion='off'])) .pkb-btn {
+      transition: rotate 0.5s var(--ease);
+    }
+    :global(html:not([data-motion='off'])) .pkb-fx:global(.show) i {
+      animation: pkb-fx 1.5s var(--ease) both;
+    }
+    :global(html:not([data-motion='off'])) .pkb-fx:global(.show) i:nth-child(2) {
+      --to: -26px;
+      animation-delay: 0.18s;
+    }
+    :global(html:not([data-motion='off'])) .pkb-fx:global(.show) i:nth-child(3) {
+      --to: 28px;
+      animation-delay: 0.34s;
     }
     :global(html:not([data-motion='off'])) .pkb-say {
       transition:
@@ -731,6 +769,19 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
   @keyframes pkb-hover {
     50% {
       transform: translateY(-3px);
+    }
+  }
+  @keyframes pkb-fx {
+    0% {
+      opacity: 0;
+      transform: translate(0, 10px) scale(0.4);
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--to, 0px), -34px) scale(1.2);
     }
   }
   @keyframes pkb-zzz {
