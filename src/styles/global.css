@@ -97,6 +97,14 @@ body::before {
 .zone-dark > section {
   background-image: var(--washes);
 }
+/* With the scroll colours running (Sky.astro, scripts/sky.ts) those paint the background instead. */
+html.sky-on body::before {
+  display: none;
+}
+html.sky-on .sky-host,
+html.sky-on .sky-host > section {
+  background-image: none;
+}
 
 /* Less see-through for people who ask for it, and where blur isn't supported. */
 @media (prefers-reduced-transparency: reduce) {

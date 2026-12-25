@@ -27,6 +27,8 @@ How it was deployed (wrangler can't yet read the adapter's build output by itsel
 2. A wrangler config outside the repo with `main` = `.cloudflare/output/v1/workers/default/bundle/entry.mjs`,
    `assets.directory` = `.cloudflare/output/v1/workers/default/assets`, binding `ASSETS`,
    compatibility date `2026-12-01`, flag `nodejs_compat`.
+   It must also carry the live `d1_databases` entry from `wrangler.jsonc` (env.production), or the contact form,
+   chat and dashboard lose their database. Observability on. Secrets stay as they are.
 3. `pnpm wrangler deploy --config <that file>`
 Phase 8 turns this into a proper `pnpm deploy` with the D1 binding and secrets.
 

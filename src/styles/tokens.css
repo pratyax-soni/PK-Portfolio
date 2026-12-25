@@ -42,6 +42,13 @@
   --wash-1: rgb(120 149 255 / 0.26);
   --wash-2: rgb(249 115 22 / 0.12);
   --wash-3: rgb(45 212 191 / 0.1);
+  /* Scroll colours (Sky.astro): the same three hues; "soft" is the quieter second colour of a scene. */
+  --sky-blue: rgb(120 149 255 / 0.22);
+  --sky-blue-soft: rgb(120 149 255 / 0.11);
+  --sky-orange: rgb(249 115 22 / 0.2);
+  --sky-orange-soft: rgb(249 115 22 / 0.1);
+  --sky-teal: rgb(45 212 191 / 0.17);
+  --sky-teal-soft: rgb(45 212 191 / 0.09);
   color-scheme: dark;
 
   /* Legacy names from earlier designs, mapped onto the neutral palette so older markup still reads. */
@@ -104,6 +111,12 @@
   --wash-1: rgb(53 80 204 / 0.19);
   --wash-2: rgb(249 115 22 / 0.18);
   --wash-3: rgb(20 184 166 / 0.14);
+  --sky-blue: rgb(53 80 204 / 0.18);
+  --sky-blue-soft: rgb(53 80 204 / 0.1);
+  --sky-orange: rgb(249 115 22 / 0.24);
+  --sky-orange-soft: rgb(249 115 22 / 0.14);
+  --sky-teal: rgb(20 184 166 / 0.24);
+  --sky-teal-soft: rgb(20 184 166 / 0.13);
   color-scheme: light;
 }
 

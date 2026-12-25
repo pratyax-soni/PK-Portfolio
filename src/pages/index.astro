@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Sky from '../components/layout/Sky.astro';
 import Hero from '../components/home/Hero.astro';
 import Globe from '../components/home/Globe.astro';
 import Problem from '../components/home/Problem.astro';
@@ -34,7 +35,8 @@ const jsonLd = graph(organization(Astro.site, capabilityNames), website(Astro.si
   <Process />
   <!-- The page fades from the light top into the dark lower half. -->
   <div class="to-dark" aria-hidden="true"></div>
-  <div class="zone-dark flow-zone">
+  <div class="zone-dark flow-zone sky-host">
+    <Sky area="zone" />
     <canvas class="flow flow-sticky" data-flowfield aria-hidden="true"></canvas>
     <Showcase />
     <SelectedWork />
@@ -46,6 +48,6 @@ const jsonLd = graph(organization(Astro.site, capabilityNames), website(Astro.si
 <style>
   .to-dark {
     height: clamp(8rem, 30vh, 18rem);
-    background: linear-gradient(to bottom, var(--bg), #0b0d10);
+    background: linear-gradient(to bottom, transparent, #0b0d10); /* the page colours show through at the top */
   }
 </style>

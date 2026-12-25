@@ -222,10 +222,15 @@ TODO.md (founder photos, project screenshots, resume PDF).
   not on owner pages). Loaded after page load + idle, each runs only on screen, 30 fps and fewer lines on phones, still
   picture with reduced motion / Motion off. Keep its lines faint (text contrast). It is the one drifting element besides
   the Globe. The problems board story repeats while on screen (founder-requested), paused by the Motion switch.
+- Scroll colours (founder-requested, Dec 2026): `layout/Sky.astro` + `scripts/sky.ts` cross-fade still background scenes
+  (opacity only, tied to scroll, never a loop) under the flow field on every public page. Home: one scene per section, in
+  section order, with a second stack behind the dark half (`.sky-host`); a new home section needs a scene in the list. Other
+  pages: one scene per ~1.5 screens. Colours are `--sky-*` in tokens.css: check 4.5:1 by hand for muted and accent text if
+  they get stronger. Reduced motion, Motion off or no script: the still `--washes`.
 - Ask us buddy (founder-requested, Dec 2026, `scripts/chat-buddy.ts`): every 14–26 s (max 10 a page) the chat button hops,
   wiggles, looks around or spins, or a small face peeks in from the top or right edge with a short line; a click opens the
   chat. Only while the chat is closed and the tab visible; none with reduced motion or Motion off.
-  PK Buddy (founder-requested, Dec 2026): the mascot (navy PK hoodie, black glasses), ~195px tall on desktop, ~130px on
+  PK Buddy (founder-requested, Dec 2026): the mascot (navy PK hoodie, black glasses), ~155px tall on desktop, ~105px on
   phones, drawn in `public/pk-buddy.svg` (layered, transparent; animated groups pkb-head/-torso/-eye/-pupil/-arm-wave/
   -arm-point carry no transform attribute). Fetched by chat-buddy.ts when idle and put inside a real button ("Chat with
   PK Buddy", clicks Ask us). States on `.pkb[data-state]`: away, peek, idle, greeting, wave, point (Ask us gets a blue

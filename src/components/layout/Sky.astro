@@ -1,0 +1,94 @@
+---
+/**
+ * Scroll colours (founder-requested, Dec 2026): soft background colours that change from section to section, like the
+ * sky over a day. A stack of still pictures made of the three wash colours; scripts/sky.ts cross-fades them (opacity
+ * only) as the page scrolls. "page" is fixed behind the light part of every public page; "zone" sticks behind the dark
+ * lower half of the home page. Without the script, with reduced motion or with Motion off, none of it shows and the
+ * original still washes stay. Colours: --sky-* in tokens.css; text on them must keep 4.5:1.
+ */
+interface Props {
+  area: 'page' | 'zone';
+}
+const { area } = Astro.props;
+const scenes = area === 'page' ? ['dawn', 'morning', 'noon', 'lagoon', 'afternoon', 'dusk'] : ['night', 'aurora', 'ember', 'night'];
+---
+
+<div class:list={['sky', `sky-${area}`]} data-sky={area} aria-hidden="true">
+  {scenes.map((name) => <i class={name} />)}
+</div>
+
+<style>
+  .sky {
+    display: none;
+    pointer-events: none;
+    z-index: -2; /* under the flow field's lines (-1) */
+  }
+  :global(html.sky-on) .sky {
+    display: block;
+  }
+  .sky-page {
+    position: fixed;
+    inset: 0;
+  }
+  .sky-zone {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    margin-bottom: -100vh;
+  }
+  .sky i {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+  /* The first page scene is the site's usual background, so nothing jumps when the script starts. */
+  .dawn {
+    background: var(--washes);
+  }
+  .morning {
+    background:
+      radial-gradient(90vmax 60vmax at 80% -10%, var(--sky-blue), transparent 72%),
+      radial-gradient(60vmax 40vmax at 0% 100%, var(--sky-teal-soft), transparent 70%);
+  }
+  .noon {
+    background:
+      radial-gradient(90vmax 60vmax at 12% 0%, var(--sky-orange), transparent 72%),
+      radial-gradient(60vmax 44vmax at 100% 100%, var(--sky-blue-soft), transparent 70%);
+  }
+  .lagoon {
+    background:
+      radial-gradient(90vmax 62vmax at 90% 8%, var(--sky-teal), transparent 72%),
+      radial-gradient(60vmax 44vmax at 0% 92%, var(--sky-blue-soft), transparent 70%);
+  }
+  .afternoon {
+    background:
+      radial-gradient(90vmax 62vmax at 4% 20%, var(--sky-blue), transparent 72%),
+      radial-gradient(56vmax 42vmax at 100% 96%, var(--sky-orange-soft), transparent 70%);
+  }
+  .dusk {
+    background:
+      radial-gradient(100vmax 40vmax at 50% 60%, var(--sky-orange), transparent 74%),
+      radial-gradient(80vmax 40vmax at 50% -12%, var(--sky-blue-soft), transparent 72%);
+  }
+  .night {
+    background:
+      radial-gradient(90vmax 44vmax at 84% 58%, var(--sky-blue), transparent 72%),
+      radial-gradient(60vmax 42vmax at 0% 100%, var(--sky-blue-soft), transparent 70%);
+  }
+  .aurora {
+    background:
+      radial-gradient(90vmax 60vmax at 10% 4%, var(--sky-teal), transparent 72%),
+      radial-gradient(64vmax 44vmax at 100% 94%, var(--sky-blue-soft), transparent 70%);
+  }
+  .ember {
+    background:
+      radial-gradient(90vmax 60vmax at 88% 100%, var(--sky-orange), transparent 72%),
+      radial-gradient(64vmax 44vmax at 4% 0%, var(--sky-blue-soft), transparent 70%);
+  }
+  @media print {
+    .sky {
+      display: none !important;
+    }
+  }
+</style>
