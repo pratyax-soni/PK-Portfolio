@@ -114,25 +114,33 @@ ${projectText}`;
   return cached;
 }
 
+/** Another use of the same providers (the home page's sample app) needs longer answers, as JSON. */
+export type AskOptions = { maxTokens?: number; json?: boolean };
+
 type Reply = { ok: true; text: string } | { ok: false; error: string; retry: boolean };
 
 /** Google Gemini (AI Studio key). Tries each model in turn while Google answers 404 (retired or unknown model). */
-export async function askGemini(key: string, model: string | undefined, system: string, turns: ChatTurn[]): Promise<Reply> {
+export async function askGemini(key: string, model: string | undefined, system: string, turns: ChatTurn[], opts: AskOptions = {}): Promise<Reply> {
   const models = model ? model.split(',').map((m) => m.trim()).filter(Boolean) : DEFAULT_GEMINI_MODELS;
   let last: Reply = { ok: false, error: 'gemini: no model', retry: true };
   for (const m of models) {
-    last = await geminiOnce(key, m, system, turns);
+    last = await geminiOnce(key, m, system, turns, opts);
     if (last.ok || !last.error.startsWith('gemini 404')) return last;
   }
   return last;
 }
 
-async function geminiOnce(key: string, m: string, system: string, turns: ChatTurn[]): Promise<Reply> {
+async function geminiOnce(key: string, m: string, system: string, turns: ChatTurn[], opts: AskOptions = {}): Promise<Reply> {
   // Older 2.5 models take a thinking budget (0 = answer straight away); newer ones decide for themselves, so they
   // get more output room instead.
-  const generationConfig = m.startsWith('gemini-2.5')
-    ? { maxOutputTokens: CHAT_LIMITS.maxTokens, temperature: 0.3, thinkingConfig: { thinkingBudget: 0 } }
-    : { maxOutputTokens: CHAT_LIMITS.maxTokens * 3, temperature: 0.3 };
+  const maxTokens = opts.maxTokens ?? CHAT_LIMITS.maxTokens;
+  const generationConfig = {
+    temperature: 0.3,
+    ...(m.startsWith('gemini-2.5')
+      ? { maxOutputTokens: maxTokens, thinkingConfig: { thinkingBudget: 0 } }
+      : { maxOutputTokens: maxTokens * 3 }),
+    ...(opts.json ? { responseMimeType: 'application/json' } : {}),
+  };
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
       method: 'POST',
@@ -158,7 +166,7 @@ async function geminiOnce(key: string, m: string, system: string, turns: ChatTur
 }
 
 /** Groq (OpenAI-compatible API). */
-export async function askGroq(key: string, model: string | undefined, system: string, turns: ChatTurn[]): Promise<Reply> {
+export async function askGroq(key: string, model: string | undefined, system: string, turns: ChatTurn[], opts: AskOptions = {}): Promise<Reply> {
   try {
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
@@ -169,8 +177,9 @@ export async function askGroq(key: string, model: string | undefined, system: st
           { role: 'system', content: system },
           ...turns.map((t) => ({ role: t.role === 'user' ? 'user' : 'assistant', content: t.text })),
         ],
-        max_tokens: CHAT_LIMITS.maxTokens,
+        max_tokens: opts.maxTokens ?? CHAT_LIMITS.maxTokens,
         temperature: 0.3,
+        ...(opts.json ? { response_format: { type: 'json_object' } } : {}),
       }),
       signal: AbortSignal.timeout(15_000),
     });

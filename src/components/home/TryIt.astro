@@ -1,0 +1,200 @@
+---
+/**
+ * "See your app": the visitor writes what their business is and the 3D screens beside it turn into a sample app for it.
+ * The script (and Cloudflare's check) load on the first touch of this form, never on page load. Without JavaScript the form
+ * is not shown. Every sample says that it is a sample and that its names and prices are invented.
+ */
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? '1x00000000000000000000AA' : '');
+const examples = ['Sweet shop', 'Clinic', 'Coaching class'];
+---
+
+<div class="tryit" data-tryit data-site-key={siteKey}>
+  <form class="try-form" novalidate>
+    <label for="try-text">See an app for your business</label>
+    <div class="try-row">
+      <input id="try-text" name="business" type="text" maxlength="160" autocomplete="off" enterkeyhint="go" placeholder="e.g. sweet shop in Jodhpur" aria-describedby="try-note" />
+      <button type="submit" class="try-go"><span data-try-label>Show me</span></button>
+    </div>
+    <div class="try-examples">
+      <span id="try-or">Or try:</span>
+      {examples.map((e) => <button type="button" data-example={e}>{e}</button>)}
+    </div>
+    <div data-try-check></div>
+    <p id="try-note" class="try-note">An AI service draws a sample. Please don't type personal details. <a href="/privacy">Privacy</a></p>
+  </form>
+  <p class="try-status" role="status" data-try-status></p>
+  <div class="try-result" data-try-result hidden>
+    <p class="try-kind" data-try-kind></p>
+    <h2 class="try-name" tabindex="-1" data-try-name></h2>
+    <p class="try-line" data-try-line></p>
+    <ul data-try-helps></ul>
+    <div class="try-ctas">
+      <a href="#enquiry" class="btn btn-primary" data-try-want>I want this <span aria-hidden="true" class="btn-arrow">→</span></a>
+      <button type="button" class="btn btn-ghost" data-try-back>Start over</button>
+    </div>
+    <p class="try-note">A sample only: its names, prices and numbers are invented.</p>
+  </div>
+</div>
+
+<script>
+  // Everything else loads on the first touch of the form.
+  const box = document.querySelector<HTMLElement>('[data-tryit]');
+  const form = box?.querySelector('form');
+  if (box && form) {
+    let mod: Promise<typeof import('../../scripts/sketch')> | undefined;
+    const load = () => (mod ??= import('../../scripts/sketch'));
+    form.addEventListener('focusin', () => void load().then((m) => m.prepare()));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void load().then((m) => m.ask(form.querySelector('input')!.value));
+    });
+    form.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((b) =>
+      b.addEventListener('click', () => void load().then((m) => m.example(b.dataset.example!))),
+    );
+  }
+</script>
+
+<style>
+  .tryit {
+    max-width: 30rem;
+  }
+  :global(html:not(.js)) .tryit {
+    display: none;
+  }
+  .try-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .try-form[hidden] {
+    display: none;
+  }
+  label {
+    font-weight: 500;
+  }
+  .try-row {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.35rem;
+    border: 1px solid var(--muted);
+    border-radius: 999px;
+    background: var(--glass-strong);
+  }
+  .try-row:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 0.5rem 0 1rem;
+    border: 0;
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    outline: none; /* the whole pill shows the focus */
+  }
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  .try-go {
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--on-primary);
+    background: var(--primary);
+    cursor: pointer;
+  }
+  .try-go[aria-disabled='true'] {
+    opacity: 0.75;
+    cursor: progress;
+  }
+  .try-go:focus-visible,
+  .try-examples button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .try-examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .try-examples button {
+    min-height: 2rem;
+    padding: 0 0.8rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--glass-bg-strong);
+    box-shadow: var(--glass-shine);
+    cursor: pointer;
+  }
+  .try-note {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .try-note a {
+    text-decoration: underline;
+  }
+  .try-status:not(:empty) {
+    margin-top: 0.75rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  .try-result {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-card);
+    background: var(--glass-bg-strong);
+    box-shadow: var(--glass-shine), var(--glass-drop);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .try-result[hidden] {
+    display: none;
+  }
+  .try-kind {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .try-name {
+    font-size: var(--step-2);
+    outline: none;
+  }
+  .try-line {
+    color: var(--muted);
+  }
+  ul {
+    display: grid;
+    gap: 0.35rem;
+  }
+  ul :global(li) {
+    padding-left: 1.4rem;
+    text-indent: -1.4rem;
+  }
+  ul :global(li)::before {
+    content: '✓';
+    display: inline-block;
+    width: 1.4rem;
+    text-indent: 0;
+    color: var(--success);
+  }
+  .try-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+</style>

@@ -11,6 +11,8 @@ import { availability } from '../../config/studio';
 import dukaanBilling from '../../assets/projects/dukaanos-billing.webp';
 import dukaanPhone from '../../assets/projects/dukaanos-phone.webp';
 import peakcut from '../../assets/projects/peakcut-home.webp';
+import SampleScreen from './SampleScreen.astro';
+import TryIt from './TryIt.astro';
 
 // One picture used many times: the attributes must be identical so the browser downloads it once.
 const picture = async (src: ImageMetadata, widths: number[], sizes: string) => {
@@ -50,7 +52,7 @@ const phoneParts = (
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <div class="container-site grid items-center gap-14 pt-12 pb-16 md:pt-20 lg:min-h-[calc(100svh-var(--header-h))] lg:grid-cols-12 lg:gap-10 lg:py-16">
+  <div class="container-site grid grid-cols-1 items-center gap-14 pt-12 pb-16 md:pt-20 lg:min-h-[calc(100svh-var(--header-h))] lg:grid-cols-12 lg:gap-10 lg:py-16">
     <div class="intro lg:col-span-5">
       <div class="meta flex flex-wrap items-center gap-x-5 gap-y-2 text-step--1 text-muted">
         {availability && (
@@ -77,6 +79,7 @@ const phoneParts = (
         </a>
         <a href="#contact" class="btn btn-ghost">Start a project</a>
       </div>
+      <div class="relative z-1 mt-8"><TryIt /></div>
     </div>
 
     <figure class="stage lg:col-span-7" data-scene>
@@ -105,6 +108,7 @@ const phoneParts = (
               <img {...main} style={p.img} />
             </div>
           ))}
+          <SampleScreen />
           <span class="tag t-stock">Stock left, on every item</span>
           <span class="tag t-bill">The bill adds itself up</span>
         </div>
@@ -118,6 +122,7 @@ const phoneParts = (
               <img {...phone} style={p.img} />
             </div>
           ))}
+          <SampleScreen phone />
           <span class="tag t-phone">Same shop, on the phone</span>
         </div>
       </div>
@@ -159,6 +164,10 @@ const phoneParts = (
     display: inline-block;
   }
 
+  /* With a visitor's own sample open, its text and buttons take the place of the general ones. */
+  .hero:global(.has-sample) :is(.sub, .ctas) {
+    display: none;
+  }
   .ctas {
     position: relative;
     z-index: 1; /* never under a part of the 3D scene */
@@ -372,6 +381,30 @@ const phoneParts = (
   .chip.ok {
     color: color-mix(in srgb, var(--success) 70%, var(--ink));
     background: color-mix(in srgb, var(--success) 14%, transparent);
+  }
+  /* A visitor's own sample app (TryIt.astro) takes over the scene: one big screen, or the phone on small screens. */
+  .collage:global(.sampled) {
+    grid-template-rows: auto;
+    align-content: center;
+  }
+  .collage:global(.sampled) :is(.c-peak, .c-note, .c-phone, .tag),
+  .collage:global(.sampled) :is(.c-main, .c-phone) > :is(.face, .slot, .part) {
+    display: none;
+  }
+  .collage:global(.sampled) .c-main {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  @media (max-width: 40rem) {
+    .collage:global(.sampled) {
+      grid-template-columns: 1fr;
+    }
+    .collage:global(.sampled) .c-phone {
+      display: block;
+      grid-column: 1;
+      width: min(68%, 17rem);
+      margin-inline: auto;
+    }
   }
   /* Phones: no shrunken desktop screenshots. The note card and the real phone screen, side by side. */
   @media (max-width: 40rem) {

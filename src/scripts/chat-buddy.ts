@@ -390,7 +390,7 @@ function boxOf(el: Element) {
   return words.getBoundingClientRect();
 }
 
-type Why = 'scroll' | 'point' | 'field';
+type Why = 'scroll' | 'point' | 'field' | 'build' | 'built';
 let seen: Element | null = null; // the last thing he read
 
 // Goes to a part of the page and takes an interest in it.
@@ -411,7 +411,23 @@ async function attend(el: Element, why: Why) {
   landed(spot);
   const r = boxOf(el);
   lookAt(r.left + r.width / 2, r.top + r.height / 2);
-  if (why === 'field') {
+  if (why === 'build') {
+    // Reads the scene again and again until the sample app is ready ('pk:build' done or stop moves him on).
+    say(narrow() ? null : 'Building it now', 2600);
+    while (t === trip) {
+      bot.face('open');
+      holo?.scan(eyes(), boxOf(el), 1400);
+      await wait(1500);
+    }
+    return;
+  }
+  if (why === 'built') {
+    bot.face('star');
+    puff('✦');
+    if (!narrow()) say('Here it is! Want this for real?', 4200);
+    await play([turn(0), turn(0, 5), turn(-180, -46), turn(-360, 0)], 950, t);
+    await wait(1400);
+  } else if (why === 'field') {
     bot.face('happy');
   } else if (el.matches('.btn, button')) {
     bot.face('star');
@@ -543,6 +559,18 @@ function follow() {
   document.documentElement.addEventListener('pointerleave', () => {
     mouse = null;
     near = false;
+  });
+
+  // The visitor's own sample app (home page, sketch.ts): he builds it, then shows it.
+  addEventListener('pk:build', (e) => {
+    const state = (e as CustomEvent<string>).detail;
+    const el = document.querySelector('[data-scene]');
+    if (!el || !live()) return;
+    if (state === 'stop') {
+      begin();
+      bot?.face('open');
+      acting = false;
+    } else void attend(el, state === 'start' ? 'build' : 'built');
   });
 
   // A click or tap anywhere: he looks there and jumps.

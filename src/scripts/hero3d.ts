@@ -6,6 +6,7 @@
  *   scroll   the parts fly apart and away, into the Globe section below (its tiles gather into a globe);
  *   click    a wave runs through the parts from the place that was clicked or tapped;
  *   PK Buddy while he scans the scene ('pkb:scan') it opens fully and shows its labels.
+ *   building  while the visitor's sample app is being made ('pk:build') waves keep running through it, and it opens when done.
  * Springs, one update per frame, and only while something still moves. With reduced motion, the Motion switch off or no
  * script the scene stands still in the pose the CSS gives it.
  */
@@ -52,6 +53,7 @@ if (scene && world) {
   let mouse: { x: number; y: number } | null = null;
   let wave: { x: number; y: number; at: number } | null = null;
   let scanned = 0; // open until this time
+  let building = false;
   let visible = true;
   let raf = 0;
   let last = 0;
@@ -71,7 +73,11 @@ if (scene && world) {
 
     const over = mouse && scene!.matches(':hover');
     open.to = now < scanned ? 1 : over ? 0.85 : 0.6;
-    let busy = now < scanned;
+    let busy = now < scanned || building;
+    if (building && !wave) {
+      const r = scene!.getBoundingClientRect();
+      wave = { x: r.left, y: r.top + r.height * Math.random(), at: now };
+    }
     for (const p of [turnX, turnY, open, away]) busy = spring(p, dt) || busy;
 
     const a = Math.max(0, away.v);
@@ -160,6 +166,16 @@ if (scene && world) {
   addEventListener('pkb:scan', (e) => {
     if ((e as CustomEvent<Element>).detail !== scene) return;
     scanned = performance.now() + 2800;
+    run();
+  });
+  addEventListener('pk:build', (e) => {
+    const state = (e as CustomEvent<string>).detail;
+    building = state === 'start';
+    if (state === 'done') {
+      const r = scene.getBoundingClientRect();
+      scanned = performance.now() + 2600;
+      wave = { x: r.left + r.width / 2, y: r.top + r.height / 2, at: performance.now() };
+    }
     run();
   });
   new IntersectionObserver(([en]) => {

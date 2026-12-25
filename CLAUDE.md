@@ -218,6 +218,12 @@ TODO.md (founder photos, project screenshots, resume PDF).
   are slabs; their real parts (product cards, bill, menu, listed as cuts in Hero.astro) are the SAME picture file cropped, so nothing
   extra downloads: keep src/srcset/sizes identical. New screenshot → re-measure the cuts. It turns with the mouse, opens when PK Buddy scans
   it (`pkb:scan`), ripples on click, and flies apart on scroll into the Globe. Labels must be true of what the screenshot shows.
+- "See an app for your business" (founder-approved, Dec 2026): `home/TryIt.astro` (form + text result) → `scripts/sketch.ts` (loaded on first touch)
+  → `POST /api/sketch` (`src/lib/sketch.ts`: prompt, limits, `readSketch()` cleaning) → fills `home/SampleScreen.astro` in the 3D hero with
+  textContent only. Same AI keys as the chatbot. Turnstile on EVERY request; limits per connection 6/hour, 15/day, site 120/day, and each one
+  counts toward the chatbot's 400/day. Saved in `chat_messages` as "[Sample app] …" (seen in /admin/chats, deleted after 90 days). Example
+  buttons and every AI failure use the ready-made samples in `scripts/sketch-samples.ts`. Must always say it is a sample with invented numbers.
+  "I want this" copies the idea into the contact form; it never sends anything. 3D scene and PK Buddy follow the `pk:build` event.
 - Pointer tilt (`scripts/tilt.ts`, `data-tilt`): the capability cards lean toward the mouse via the CSS `rotate`
   property (adds to reveal transforms), with `[data-spot]` lights moved by transform. Mouse only; off with reduced motion or the
   Motion switch. It is interaction, not drift: keep it to these cards.
