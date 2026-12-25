@@ -235,10 +235,16 @@ TODO.md (founder photos, project screenshots, resume PDF).
   (Python + numpy, ~6 min; `--body` redraws only the body, 30 s) → `scripts/mascot/pack.mjs` → `public/pk-bot.webp` (~200 KB, loaded when idle). `scripts/pk-bot.ts`
   draws him on a 2D canvas, with eyes, mouth and arm live, only while something changes; its camera numbers must match
   render.py. `chat-buddy.ts` runs his states (away, peek, idle, greeting, wave, point, interacting, chat-open, return) and naps
-  after 2 min without input. Home is on top of Ask us; from there he wanders (founder-requested, Dec 2026): 2-4 spots per trip,
-  picked by `scripts/pk-roam.ts` (on top of cards, empty areas, screen edges; never on a button, field or text link, little text
-  covered, away from the mouse; on a card that is one big link clicks pass through him), a small act at each (`ACTS`), home, rest.
-  Scroll, focus, typing, the phone menu, the chat or Motion off call him home (`goHome`). No bubbles while out on phones. His button clicks Ask us. One bubble at a time; intro lines once per visit. Still with reduced motion / Motion
+  after 2 min without input. He is a LIVE companion, not an idle animation
+  (founder, Dec 2026: "idle-only movement is 2015, I want a website from 2080"): every scroll, hover, click and keystroke must get
+  an answer at once. `follow()` in chat-buddy.ts: scrolling carries him along the nearest edge, then he flies to what is being read;
+  he goes to what the mouse points at and reads it with a hologram cone (`createHolo`); a click makes him jump; he stands beside a
+  form field and nods while you type. Only when left alone for ~4 s does he wander (`roam`, `ACTS`). Flight is a spring with a goal
+  that can change in mid-air (`scripts/pk-flight.ts`; runs only while he moves). `scripts/pk-roam.ts` picks landing places: never on
+  a button, field or text link, little text covered, away from the mouse; on a card that is one big link clicks pass through him.
+  Home is on top of Ask us: the phone menu, the chat, a field on a phone and Motion off send him there (`goHome`). No bubbles
+  while out on phones. The flow field answers too (`curl.ts`): it streams with the scroll, rings from clicks, parts behind him.
+  His button clicks Ask us. One bubble at a time; intro lines once per visit. Still with reduced motion / Motion
   off. If the pictures fail, the small face peeks instead. No WebGL, Rive or React for him. Idea from
   page-mascot (MIT, Kamran Ahmed); model and code are ours. The chat code (chat.ts, /api/chat) knows nothing about him. Holographic foil on the capability cards is CSS only (no WebGL). The two magnetic buttons
   (`data-magnetic`) are the hero's "Explore our work" and the contact section's "Start a project": the limit is used.

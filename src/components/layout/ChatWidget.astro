@@ -65,6 +65,10 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
   <!-- PK Buddy, the 3D robot mascot (scripts/chat-buddy.ts, scripts/pk-bot.ts). His pictures, public/pk-bot.webp, are
        fetched when the browser is idle; if they can't load, the small face above is used instead. The button opens the
        same chat as Ask us (it clicks it), so keyboard and screen-reader users can use him too. -->
+  <div class="holo" data-pkb-holo aria-hidden="true">
+    <div class="holo-cone"></div>
+    <div class="holo-mark"><i></i><i></i><i></i><i></i><span class="holo-line"></span></div>
+  </div>
   <div class="pkb" data-pkb data-state="away">
     <p class="pkb-say" data-pkb-say aria-hidden="true">Hey! Need a hand?</p>
     <button type="button" class="pkb-btn" data-pkb-btn aria-label="Chat with PK Buddy" aria-controls="chat-panel" aria-expanded="false">
@@ -540,8 +544,8 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     }
   }
 
-  /* PK Buddy. One position at a time: away (off screen), home (standing on the Ask us button), tucked half out while the
-     page scrolls, out on a trip around the screen (.roam, --rx/--ry from the script), and beside the chat window while it
+  /* PK Buddy. One position at a time: away (off screen), home (standing on the Ask us button), out on the
+     page (.roam, moved every frame by pk-flight.ts), and beside the chat window while it
      is open (--ox/--oy). The robot himself is drawn on the canvas by pk-bot.ts. */
   .pkb {
     position: fixed;
@@ -559,17 +563,11 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
   .pkb:not([data-state='away']) {
     transform: translateX(-12%);
   }
-  .pkb.tuck:not([data-state='chat-open']) {
-    transform: translateX(62%);
-  }
   .pkb[data-state='interacting'] {
     transform: translateX(-12%) scale(1.05);
   }
   .pkb[data-state='chat-open'] {
     transform: translate(var(--ox, 0px), var(--oy, 0px));
-  }
-  .pkb.roam:not([data-state='chat-open']) {
-    transform: translate(var(--rx, 0px), var(--ry, 0px));
   }
   .pkb.flying .pkb-hit,
   .pkb.through .pkb-hit,
@@ -596,7 +594,6 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     border: 0;
     border-radius: 1.5rem;
     transform-origin: 50% 100%;
-    rotate: var(--lean, 0deg);
     color: inherit;
     background: none;
     cursor: pointer;
@@ -638,6 +635,56 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     bottom: 0;
     font-style: normal;
     opacity: 0;
+  }
+  /* His hologram: a faint cone of light onto what he reads, corner marks and one reading line. It shows for 1.5 s and is
+     faint enough that text under it stays readable. */
+  .holo-cone,
+  .holo-mark {
+    position: fixed;
+    z-index: 43;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .holo-cone {
+    inset: 0;
+    background: radial-gradient(
+      circle at var(--ex, 50%) var(--ey, 50%),
+      color-mix(in srgb, var(--accent) 26%, transparent),
+      color-mix(in srgb, var(--accent) 6%, transparent) 26rem
+    );
+  }
+  .holo-mark i {
+    position: absolute;
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid var(--accent);
+    border-width: 2px 0 0 2px;
+  }
+  .holo-mark i:nth-child(1) {
+    left: 0;
+    top: 0;
+  }
+  .holo-mark i:nth-child(2) {
+    right: 0;
+    top: 0;
+    rotate: 90deg;
+  }
+  .holo-mark i:nth-child(3) {
+    right: 0;
+    bottom: 0;
+    rotate: 180deg;
+  }
+  .holo-mark i:nth-child(4) {
+    left: 0;
+    bottom: 0;
+    rotate: 270deg;
+  }
+  .holo-line {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent) 20% 80%, transparent);
+    box-shadow: 0 0 14px 1px color-mix(in srgb, var(--accent) 60%, transparent);
   }
   /* Hearts or sparks over his head. */
   .pkb-fx i {
@@ -708,13 +755,10 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DE
     :global(html:not([data-motion='off'])) .pkb {
       transition: transform 0.9s var(--ease);
     }
-    :global(html:not([data-motion='off'])) .pkb.tuck {
-      transition-duration: 0.65s;
-    }
     :global(html:not([data-motion='off'])) .pkb.roam {
       transition: none; /* the script flies him */
     }
-    :global(html:not([data-motion='off'])) .pkb-btn {
+    :global(html:not([data-motion='off'])) .pkb:not(.roam) .pkb-btn {
       transition: rotate 0.5s var(--ease);
     }
     :global(html:not([data-motion='off'])) .pkb-fx:global(.show) i {

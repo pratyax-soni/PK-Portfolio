@@ -4,12 +4,14 @@
  * no Rive (a new dependency plus an animation file). Nothing here re-renders: a state is one data attribute.
  *
  * PK Buddy is the 3D robot mascot (pictures in public/pk-bot.webp, drawn by pk-bot.ts on the canvas in his button). His
- * home is on top of the Ask us button. From there he wanders (founder-requested, Dec 2026): he flies to a few free spots
- * on the screen (pk-roam.ts picks them), does something small at each, and comes home for a rest. Scrolling, typing,
- * keyboard focus, the phone menu or the chat send him home at once. States (data-state on .pkb; class roam while out):
+ * home is on top of the Ask us button, but he is a live companion (founder-requested, Dec 2026): scrolling carries him along
+ * and he flies to the part you stop at; he goes to what you point at and reads it with his hologram; clicks make him jump;
+ * he keeps you company beside a form field. Left alone, he wanders. The phone menu, the chat or Motion off send him
+ * home at once (see goHome).
+ * States (data-state on .pkb; class roam while out):
  *   away         off screen, before he arrives;
  *   peek         slides in, looking at the visitor;
- *   idle         blinks at random, glances around; after 2 minutes without any input he naps at home (first movement wakes him);
+ *   idle         blinks at random, glances around; after 2 minutes without any input he naps (first movement wakes him);
  *   greeting     happy eyes and a speech bubble (with a wave unless told otherwise);
  *   wave         waves;
  *   point        looks and points down at Ask us, which gets a soft blue light;
@@ -22,12 +24,13 @@
  * "Hi! I'm PK Buddy. What are you looking to build?" beside it, when there is room.
  *
  * His button opens the chat by clicking Ask us, so the chat code (chat.ts, /api/chat) is untouched. He turns toward the
- * mouse only when it is near him. He tucks further out while the page scrolls. Nothing moves with reduced motion or the
+ * mouse wherever it is. Nothing moves with reduced motion or the
  * Motion switch off (he still shows, and the first greeting shows without movement). Everything stops while the tab is
  * hidden. If his pictures can't load, the earlier small face peeks in instead.
  */
 import { createBot, type Arm, type Bot, type Face } from './pk-bot';
-import { findSpot, type Spot } from './pk-roam';
+import { createFlight, createHolo, type Flight } from './pk-flight';
+import { findSpot, gap, type Spot } from './pk-roam';
 
 const toggle = document.querySelector<HTMLButtonElement>('[data-chat-toggle]');
 const root = document.querySelector<HTMLElement>('[data-chat]');
@@ -39,6 +42,7 @@ const pkbSay = pkb?.querySelector<HTMLElement>('[data-pkb-say]');
 const pkbBtn = pkb?.querySelector<HTMLButtonElement>('[data-pkb-btn]');
 const fig = pkb?.querySelector<HTMLCanvasElement>('[data-pkb-fig]');
 const fx = pkb?.querySelector<HTMLElement>('[data-pkb-fx]');
+const holoBox = document.querySelector<HTMLElement>('[data-pkb-holo]');
 
 const calm = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
@@ -52,6 +56,7 @@ const BUILD = 'Looking to build something awesome?';
 const POINT = "Let's talk about your project!";
 const OPENED = "Hi! I'm PK Buddy. What are you looking to build?";
 const LINES = ['Need help?', 'Ask me anything', 'Questions about price?', 'Stuck? Ask me', 'Hi there!'];
+const NICE = ['Nice, right?', 'Let me read this', 'Good choice', 'Ooh, this one', 'Ask me about this'];
 const CHAT = ['Boo!', 'Nice view from here', 'Just looking around', 'Hi there!', 'Tap me to chat', 'Need help?', 'Wheee!'];
 const MOVES = ['hop', 'wiggle', 'look', 'spin'] as const;
 type Move = (typeof MOVES)[number];
@@ -93,7 +98,9 @@ async function mount(): Promise<boolean> {
   if (!pkb || !fig || !toggle) return false;
   try {
     bot = await createBot(fig, calm);
-    if (!bot) return false;
+    if (!bot || !pkbBtn) return false;
+    flight = createFlight(pkb, pkbBtn, inFlight);
+    if (holoBox) holo = createHolo(holoBox);
     pkb.classList.add('ready');
     root?.classList.add('has-pkb');
     return true;
@@ -127,10 +134,6 @@ async function beat(g: number, s: State, line: string | null, ms: number, wave =
   if (getState() === s) setState('idle');
   return g === gen;
 }
-const rest = async (g: number, ms: number) => {
-  await wait(ms);
-  return g === gen && !isOpen() && !document.hidden;
-};
 
 // Beside the chat window: to its left when there is room, otherwise peeking over its top edge (the window sits in
 // front of him, so only his head shows), otherwise out of the way. offset* ignore transforms, so the window's
@@ -167,7 +170,6 @@ function onChatChange() {
   gen++;
   goHome();
   toggle.classList.remove('pkb-pointed');
-  pkb.classList.remove('tuck');
   pkbBtn?.setAttribute('aria-expanded', String(isOpen()));
   if (isOpen()) {
     requestAnimationFrame(() => {
@@ -203,7 +205,7 @@ function lifeLoop() {
   window.setTimeout(
     () => {
       if (pkb && bot && !document.hidden && !calm() && getState() !== 'away') {
-        if (getState() === 'idle' && !roaming && performance.now() - lastInput > 120000) {
+        if (getState() === 'idle' && !acting && performance.now() - lastInput > 120000) {
           pkb.classList.add('asleep');
           bot.face('sleepy');
           bot.look(-0.15, -0.5);
@@ -223,16 +225,26 @@ function lifeLoop() {
 }
 function awake() {
   lastInput = performance.now();
-  if (pkb?.classList.contains('asleep')) setState(getState());
+  if (pkb?.classList.contains('asleep')) {
+    setState(getState());
+    void play([turn(0), turn(0, -16), turn(0)], 380, trip);
+  }
 }
 
 function wire() {
   if (!pkb || !toggle) return;
   new MutationObserver(onChatChange).observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
-  addEventListener('resize', () => (getState() === 'chat-open' ? place() : goHome()), { passive: true });
-  // Out of the way as soon as the visitor does something else: keyboard focus or typing, the menu, Motion off.
-  document.addEventListener('focusin', (e) => !pkb.contains(e.target as Node) && goHome());
-  new MutationObserver(goHome).observe(document.documentElement, {
+  let width = innerWidth;
+  addEventListener(
+    'resize',
+    () => {
+      if (getState() === 'chat-open') place();
+      else if (innerWidth !== width) goHome(); // not for a phone's address bar, which only changes the height
+      width = innerWidth;
+    },
+    { passive: true },
+  );
+  new MutationObserver(() => goHome()).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-motion', 'data-menu-open'],
   });
@@ -253,58 +265,11 @@ function wire() {
 
   for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll'] as const) addEventListener(type, awake, { passive: true });
 
-  // Tuck away while the page scrolls, back a moment after it stops.
-  let tuckTimer = 0;
-  addEventListener(
-    'scroll',
-    () => {
-      lastScroll = performance.now();
-      if (calm() || !atHome()) return;
-      if (!roaming && getState() === 'interacting') return;
-      goHome();
-      pkb.classList.add('tuck');
-      clearTimeout(tuckTimer);
-      tuckTimer = window.setTimeout(() => pkb.classList.remove('tuck'), 900);
-    },
-    { passive: true },
-  );
+  follow();
 
   // Pause the idle loops while the tab is hidden.
   document.addEventListener('visibilitychange', () => pkb.classList.toggle('paused', document.hidden));
 
-  // He turns toward the mouse only while it is near him (he doesn't follow it around the page).
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    let px = 0,
-      py = 0,
-      queued = false;
-    addEventListener(
-      'pointermove',
-      (e) => {
-        if (e.pointerType !== 'mouse') return;
-        px = e.clientX;
-        py = e.clientY;
-        mouse = { x: px, y: py };
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(() => {
-          queued = false;
-          const r = pkb.getBoundingClientRect();
-          const dx = px - (r.left + r.width * 0.5);
-          const dy = py - (r.top + r.height * 0.42);
-          const s = getState();
-          if (calm() || !['idle', 'interacting'].includes(s) || Math.hypot(dx, dy) > 380) {
-            if (near && s === 'idle' && !acting) bot?.look(-0.25 * side, 0);
-            near = false;
-            return;
-          }
-          near = true;
-          if (acting) return;
-          bot?.look(dx / 190, -dy / 170);
-        });
-      },
-      { passive: true },
-    );
-  }
   lifeLoop();
 }
 
@@ -312,10 +277,10 @@ async function arrive() {
   if (!pkb) return;
   if (isOpen()) return onChatChange();
   const g = gen;
-  await wait(calm() ? 0 : 1600);
+  await wait(calm() ? 0 : 700);
   if (g !== gen || isOpen()) return;
   setState('peek');
-  await wait(calm() ? 0 : 1400);
+  await wait(calm() ? 0 : 1000);
   if (g !== gen || getState() !== 'peek') return;
   setState('idle');
 
@@ -325,96 +290,297 @@ async function arrive() {
     said = sessionStorage.getItem('pk-chat-hello') === '1';
     sessionStorage.setItem('pk-chat-hello', '1');
   } catch {}
-  if (said) return void roam(g, 3000);
+  if (said) return void roam(g, 1500);
   pointed = false;
   if (calm()) {
     say(HELLO, 6000);
     return void roam(g, 6000);
   }
-  if (!(await rest(g, 600))) return;
-  if (!(await beat(g, 'greeting', HELLO, 4200))) return;
-  void roam(g, 2500, true);
+  void roam(g, 5200, true);
+  await wait(400);
+  if (!roaming) await beat(g, 'greeting', HELLO, 3600);
 }
 
-/* ---------- Wandering around the screen ---------- */
+/* ---------- Flying around the page ---------- */
 
 let roaming = false; // he is out, away from his place on the Ask us button
-let acting = false; // a small act is running: blinking and glancing wait
-let trip = 0; // bumped to call him back
-let lastScroll = -1e4;
+let acting = false; // he is busy with something: blinking, glancing and looking at the mouse wait
+let trip = 0; // bumped by every new thing to do; whatever he was doing before sees it and stops
 let mouse: { x: number; y: number } | null = null;
-let flight: Animation | null = null;
+let flight: Flight | null = null;
+let holo: ReturnType<typeof createHolo> | null = null;
 let trick: Animation | null = null;
+let pointed = true;
 
-const here = () => {
-  const m = new DOMMatrixReadOnly(getComputedStyle(pkb!).transform);
-  return { x: m.m41, y: m.m42 };
-};
-const putAt = (x: number, y: number) => {
-  pkb!.style.setProperty('--rx', `${x}px`);
-  pkb!.style.setProperty('--ry', `${y}px`);
-};
-const lean = (deg: number) => pkb!.style.setProperty('--lean', `${deg}deg`);
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const live = () => !!bot && !!flight && !calm() && !isOpen() && !document.hidden && atHome() &&
+  !document.documentElement.hasAttribute('data-menu-open');
 
-// Drops everything and slides back to his place (CSS transition from wherever he is, even in mid-air).
+// Called every frame while he moves: jets, and his head turned where he is going.
+function inFlight(vx: number, vy: number, speed: number) {
+  const fast = speed > 90;
+  if (pkb!.classList.contains('flying') !== fast) {
+    pkb!.classList.toggle('flying', fast);
+    bot?.jets(fast);
+  }
+  if (fast) bot?.look(vx / 700, -vy / 900);
+}
+
+function takeOff() {
+  if (roaming || !pkb) return;
+  const m = new DOMMatrixReadOnly(getComputedStyle(pkb).transform);
+  roaming = true;
+  pkb.classList.add('roam');
+  flight!.start(m.m41, m.m42);
+}
+const fly = (left: number, top: number, end = 0) => {
+  takeOff();
+  return flight!.go(left - pkb!.offsetLeft, top - pkb!.offsetTop, end);
+};
+
+// Drops everything and slides back to his place (a CSS transition from wherever he is, even in mid-air).
 function goHome() {
   trip++;
-  if (!pkb || !roaming) return;
-  const p = here();
-  putAt(p.x, p.y);
-  flight?.cancel();
+  holo?.off();
   trick?.cancel();
-  void pkb.offsetWidth;
-  roaming = acting = false;
+  acting = false;
+  if (!pkb || !roaming) return;
+  roaming = false;
   side = 1;
   pkb.classList.remove('roam', 'flying', 'on-left', 'asleep', 'through');
+  flight?.stop();
   fx?.classList.remove('show');
-  lean(0);
   bot?.jets(false);
   say(null);
   if (getState() !== 'chat-open') setState('idle');
 }
 
-// One flight along a soft arc: a small crouch, off with the jets on and leaning into the turn, then a soft landing.
-async function fly(t: number, x: number, y: number, end = 0) {
-  if (!pkb || !bot) return false;
-  const from = here();
-  const [dx, dy] = [x - from.x, y - from.y];
-  const far = Math.hypot(dx, dy);
-  const lift = Math.min(90, far * 0.2);
+// Stops what he is doing and starts something new. The number tells the new thing when it is itself replaced.
+function begin() {
+  holo?.off();
+  trick?.cancel();
+  fx?.classList.remove('show');
+  pkb?.classList.remove('asleep', 'through');
+  bot?.arm('rest');
+  toggle?.classList.remove('pkb-pointed');
+  if (getState() !== 'idle') setState('idle');
   acting = true;
-  if (!(await play([{ transform: 'none' }, { transform: 'scale(1.06, 0.9)' }, { transform: 'none' }], 260, t))) return false;
-  putAt(from.x, from.y);
-  pkb.classList.add('roam', 'flying');
-  roaming = true;
-  void pkb.offsetWidth;
+  return ++trip;
+}
+function landed(spot: Spot) {
+  if (!pkb) return;
+  side = spot.x + pkb.offsetWidth / 2 < innerWidth / 2 ? -1 : 1;
+  pkb.classList.toggle('on-left', side < 0);
+  pkb.classList.toggle('through', !!spot.through);
+}
+const eyes = () => {
+  const r = pkb!.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height * 0.35 };
+};
+const lookAt = (x: number, y: number) => {
+  const e = eyes();
+  bot?.look((x - e.x) / 330, -(y - e.y) / 300);
+};
+
+// Where a thing really is: for a heading or a paragraph the words, not the full-width row.
+function boxOf(el: Element) {
+  if (!el.matches('h1, h2, h3, h4, p')) return el.getBoundingClientRect();
+  const words = document.createRange();
+  words.selectNodeContents(el);
+  return words.getBoundingClientRect();
+}
+
+type Why = 'scroll' | 'point' | 'field';
+let seen: Element | null = null; // the last thing he read
+
+// Goes to a part of the page and takes an interest in it.
+async function attend(el: Element, why: Why) {
+  if (!pkb || !bot || !live()) return;
+  const t = begin();
+  const box = boxOf(el);
+  const [w, h] = [pkb.offsetWidth, pkb.offsetHeight];
+  const now = pkb.getBoundingClientRect();
+  // Already beside it, and in nobody's way: he only turns to it.
+  const stay: Spot = { x: pkb.offsetLeft + here().x, y: pkb.offsetTop + here().y, kind: 'float', lean: 0 };
+  const settled = roaming && flight!.speed < 60 && gap(now, box) < 170;
+  let spot = settled ? findSpot(w, h, { only: stay }) : null;
+  if (!spot) spot = findSpot(w, h, { mouse, near: box });
+  if (!spot) return goHome(); // no free place on the screen
   bot.face('happy');
-  bot.jets(true);
-  bot.look(Math.max(-0.9, Math.min(0.9, dx / 260)), Math.max(-0.6, Math.min(0.6, -dy / 400)));
-  lean(Math.max(-14, Math.min(14, dx / 24)));
-  const frames = Array.from({ length: 25 }, (_, i) => {
-    const k = i / 24;
-    const e = (1 - Math.cos(Math.PI * k)) / 2;
-    return { transform: `translate(${from.x + dx * e}px, ${from.y + dy * e - Math.sin(Math.PI * e) * lift}px)` };
-  });
-  flight = pkb.animate(frames, { duration: Math.min(2300, 750 + far * 1.25), fill: 'forwards' });
-  try {
-    await flight.finished;
-  } catch {
-    return false;
+  if (!(await fly(spot.x, spot.y, spot.lean)) || t !== trip) return;
+  landed(spot);
+  const r = boxOf(el);
+  lookAt(r.left + r.width / 2, r.top + r.height / 2);
+  if (why === 'field') {
+    bot.face('happy');
+  } else if (el.matches('.btn, button')) {
+    bot.face('star');
+    puff('✦');
+    await play([turn(0), turn(-5, -12), turn(0), turn(5, -7), turn(0)], 700, t);
+    await wait(500);
+  } else if (el !== seen) {
+    seen = el;
+    bot.face('open');
+    holo?.scan(eyes(), r);
+    if (!narrow() && Math.random() < 0.25) say(pick(NICE), 2400);
+    await wait(1500);
+    if (t !== trip) return;
+    bot.face('happy');
+    bot.blink();
+    await wait(500);
   }
-  if (t !== trip) return false;
-  putAt(x, y);
-  flight.cancel();
-  pkb.classList.remove('flying');
-  bot.jets(false);
-  lean(end);
-  return play([{ transform: 'none' }, { transform: 'scale(1.07, 0.9)' }, { transform: 'scale(0.98, 1.03)' }, { transform: 'none' }], 420, t);
+  if (t === trip) acting = false;
+}
+const here = () => {
+  const m = new DOMMatrixReadOnly(getComputedStyle(pkb!).transform);
+  return { x: m.m41, y: m.m42 };
+};
+
+const FIELD = 'input:not([type="checkbox"], [type="radio"], [type="hidden"]), textarea, select';
+const THINGS = 'main :is(a, button, h1, h2, h3, h4, p, li, article, figure, img, canvas)';
+const HEADS = 'main :is(h1, h2, h3, figure, article)';
+
+// What the visitor has just scrolled to: the heading or picture nearest to where people read.
+function inView(): Element | null {
+  let best: Element | null = null;
+  let near = innerHeight * 0.42;
+  for (const el of document.querySelectorAll(HEADS)) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 40 || r.top < 60 || r.top > innerHeight - 60) continue;
+    const d = Math.abs(r.top + Math.min(r.height, 160) / 2 - innerHeight * 0.4);
+    if (d < near) [best, near] = [el, d];
+  }
+  return best;
+}
+
+// Everything he does because the visitor did something.
+function follow() {
+  if (!pkb) return;
+
+  // Scrolling: the page carries him, he catches up along the nearest edge and leads the way; when it stops he goes to
+  // what is now being read.
+  let lastY = scrollY;
+  let stopTimer = 0;
+  let riding = false;
+  addEventListener(
+    'scroll',
+    () => {
+      const dy = scrollY - lastY;
+      lastY = scrollY;
+      if (!dy || !live()) return;
+      const field = document.activeElement?.matches(FIELD);
+      if (field && narrow()) return goHome();
+      if (!riding) {
+        riding = true;
+        begin();
+        say(null);
+      } else if (getState() !== 'idle') begin();
+      const [w, h] = [pkb.offsetWidth, pkb.offsetHeight];
+      const vw = document.documentElement.clientWidth;
+      const right = !roaming || pkb.offsetLeft + here().x + w / 2 > vw / 2;
+      const y = innerHeight * (dy > 0 ? 0.6 : 0.24) - h / 2;
+      takeOff();
+      flight!.push(clamp(-dy * 0.45, -120, 120), 60 - pkb.offsetTop, innerHeight - h - 20 - pkb.offsetTop);
+      void fly(right ? vw - w * 0.72 : -w * 0.28, y, right ? -8 : 8);
+      bot?.face(Math.abs(dy) > 70 ? 'joy' : 'happy');
+      clearTimeout(stopTimer);
+      stopTimer = window.setTimeout(() => {
+        riding = false;
+        if (!live()) return;
+        const el = inView();
+        if (el) void attend(el, 'scroll');
+        else {
+          acting = false;
+          void wander(begin());
+        }
+      }, 170);
+    },
+    { passive: true },
+  );
+
+  // Pointing at something with the mouse: he comes over. A short pause first, so crossing the page doesn't call him.
+  let dwell = 0;
+  let over: Element | null = null;
+  addEventListener(
+    'pointerover',
+    (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const t = e.target as Element;
+      let el = t.closest?.(THINGS) ?? null;
+      el = el?.closest('main :is(a, button)') ?? el; // the whole link or button, not the words in it
+      if (el === over) return;
+      over = el;
+      clearTimeout(dwell);
+      if (!el) return;
+      dwell = window.setTimeout(
+        () => {
+          if (riding || over !== el || getState() === 'interacting' || !live() || getSelection()?.toString()) return;
+          if (document.activeElement?.matches(FIELD)) return;
+          void attend(el, 'point');
+        },
+        el.matches('a, button') ? 110 : 260,
+      );
+    },
+    { passive: true },
+  );
+  let queued = false;
+  addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'mouse') return;
+      mouse = { x: e.clientX, y: e.clientY };
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        near = !!mouse && !calm() && ['idle', 'interacting'].includes(getState());
+        if (near && !acting && mouse) lookAt(mouse.x, mouse.y);
+      });
+    },
+    { passive: true },
+  );
+  document.documentElement.addEventListener('pointerleave', () => {
+    mouse = null;
+    near = false;
+  });
+
+  // A click or tap anywhere: he looks there and jumps.
+  addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!live() || riding || getState() !== 'idle' || (e.target as Element).closest?.('[data-chat]')) return;
+      lookAt(e.clientX, e.clientY);
+      bot?.face('happy');
+      if (flight!.speed < 60) void play([turn(0), { transform: 'scale(1.08, 0.88)' }, turn(0, -20), turn(0)], 420, trip);
+    },
+    { passive: true },
+  );
+
+  // Forms: he stands beside the field, never on it, and nods along while the visitor types. Keyboard focus on anything
+  // else moves him only if he is in the way.
+  document.addEventListener('focusin', (e) => {
+    const el = e.target as Element;
+    if (pkb.contains(el) || !live()) return;
+    if (el.matches(FIELD) && el.closest('main')) {
+      if (narrow()) goHome();
+      else void attend(el, 'field');
+    } else if (el.matches(':focus-visible') && gap(pkb.getBoundingClientRect(), el.getBoundingClientRect()) < 8) goHome();
+  });
+  let nod = 0;
+  document.addEventListener('input', (e) => {
+    if (!live() || !roaming || flight!.speed > 60 || !(e.target as Element).closest('main')) return;
+    if (performance.now() - nod < 260) return;
+    nod = performance.now();
+    bot?.face('happy');
+    if (Math.random() < 0.3) bot?.blink();
+    void play([turn(0), turn(Math.random() < 0.5 ? -3 : 3, -4), turn(0)], 240, trip);
+  });
 }
 
 // A short movement of his whole body, on the spot.
 async function play(frames: Keyframe[], ms: number, t: number) {
   if (!pkbBtn || t !== trip) return false;
+  trick?.cancel();
   trick = pkbBtn.animate(frames, { duration: ms, easing: 'ease-in-out' });
   try {
     await trick.finished;
@@ -478,23 +644,11 @@ const ACTS: Record<string, Act> = {
     b.look(0, 0.2);
     await play([turn(0), turn(-4, -20), turn(0), turn(4, -14), turn(0), turn(0, -7), turn(0)], 1200, t);
   },
-  // Nods off, then wakes with a start.
-  async nap(t, b) {
-    b.face('sleepy');
-    b.look(-0.1 * side, -0.6);
-    pkb?.classList.add('asleep');
-    await wait(3400);
-    pkb?.classList.remove('asleep');
-    if (t !== trip) return;
-    b.face('open');
-    b.look(0, 0.3);
-    await play([turn(0), turn(0, -16), turn(0)], 380, t);
-  },
 };
 let lastAct = '';
 async function perform(t: number, only?: string[]) {
   if (!bot || t !== trip || getState() !== 'idle') return;
-  const name = pick((only ?? Object.keys(ACTS)).filter((n) => n !== lastAct && !(n === 'nap' && pkb?.classList.contains('saying'))));
+  const name = pick((only ?? Object.keys(ACTS)).filter((n) => n !== lastAct));
   lastAct = name;
   acting = true;
   await ACTS[name](t, bot);
@@ -505,82 +659,46 @@ async function perform(t: number, only?: string[]) {
 
 const busyElsewhere = () => {
   const a = document.activeElement;
-  return (
-    !!a?.matches('input, textarea, select, [contenteditable]') ||
-    !!pkb?.contains(a) ||
-    document.documentElement.hasAttribute('data-menu-open') ||
-    !!getSelection()?.toString()
-  );
+  return !!a?.matches(FIELD) || !!pkb?.contains(a) || !!getSelection()?.toString() || !!toggle?.matches(':hover');
 };
-const canGo = () =>
-  !calm() &&
-  !document.hidden &&
-  !isOpen() &&
-  getState() === 'idle' &&
-  !pkb?.classList.contains('asleep') &&
-  !toggle?.matches(':hover') &&
-  performance.now() - lastScroll > 1600 &&
-  !busyElsewhere();
 
-// Out to two to four spots, home, a rest, and again, for as long as the page is open. Ends when the chat opens or
-// closes (gen); onChatChange starts a new round.
+// To a free place somewhere on the screen, and something small there.
+async function wander(t: number, line: string | null = null) {
+  if (!pkb || !live()) return;
+  const spot = findSpot(pkb.offsetWidth, pkb.offsetHeight, { mouse, last: roaming ? pkb.getBoundingClientRect() : null });
+  if (spot) {
+    bot?.face('happy');
+    if (!(await fly(spot.x, spot.y, spot.lean)) || t !== trip) return;
+    landed(spot);
+    // On a phone a bubble would sit on the text he is careful not to cover, so there he only acts.
+    if (!narrow() && (line || Math.random() < 0.35)) say(line ?? pick(CHAT), line ? 4200 : 2600);
+  }
+  await perform(t, spot?.kind === 'edge' ? ['wave', 'search', 'love'] : undefined);
+  if (t === trip) acting = false;
+}
+
+// When the visitor leaves him alone he finds something to do himself. Ends when the chat opens or closes (gen);
+// onChatChange starts a new round.
 async function roam(g: number, first: number, intro = false) {
   let pause = first;
   while (g === gen) {
     await wait(pause);
     if (g !== gen) return;
-    pause = 1000;
-    if (!pkb || !canGo()) continue;
-    const t = ++trip;
-    let last: Spot | null = null;
-    for (let left = 2 + Math.floor(Math.random() * 3); left > 0 && t === trip; left--) {
-      const spot: Spot | null = canGo() ? findSpot(pkb.offsetWidth, pkb.offsetHeight, mouse, last) : null;
-      if (!spot) break;
-      last = spot;
-      if (!(await fly(t, spot.x - pkb.offsetLeft, spot.y - pkb.offsetTop, spot.lean))) break;
-      side = spot.x + pkb.offsetWidth / 2 < innerWidth / 2 ? -1 : 1;
-      pkb.classList.toggle('on-left', side < 0);
-      pkb.classList.toggle('through', !!spot.through);
-      if (getState() !== 'interacting') setState('idle'); // the mouse may already be on him
-      // On a phone a bubble would sit on the text he is careful not to cover, so there he only acts.
-      if (intro && !narrow()) say(BUILD, 4200);
-      else if (!narrow() && Math.random() < 0.35) say(pick(CHAT), 2600);
-      intro = false;
-      await perform(t, spot.kind === 'edge' ? ['wave', 'search', 'love'] : undefined);
-      await wait(900 + Math.random() * 1600);
-      while (t === trip && getState() !== 'idle') await wait(400); // someone is playing with him
-    }
-    if (t === trip && roaming) {
-      const home = homePlace();
-      side = 1;
-      pkb.classList.remove('on-left', 'through');
-      if (await fly(t, home.x, home.y)) {
-        pkb.style.transition = 'none';
-        pkb.classList.remove('roam');
-        void pkb.offsetWidth;
-        pkb.style.transition = '';
-        roaming = acting = false;
-        setState('idle');
-        if (!pointed) {
-          pointed = true;
-          await beat(g, 'point', POINT, 4800);
-        }
-      }
-    } else if (t === trip) await perform(t); // nowhere free to go: a small act at home
-    acting = false;
-    // Called back by a scroll: out again soon after. A finished trip: a longer rest.
-    pause = t === trip ? 5000 + Math.random() * 5000 : 2200;
+    pause = 700;
+    if (!pkb || acting || !live() || getState() !== 'idle' || pkb.classList.contains('asleep') || busyElsewhere()) continue;
+    if (performance.now() - lastInput < 3800) continue;
+    const dice = Math.random();
+    if (!pointed && !intro) {
+      pointed = true;
+      goHome();
+      await wait(1100);
+      if (!roaming) await beat(g, 'point', POINT, 4400);
+    } else if (intro || dice < 0.6) await wander(begin(), intro ? BUILD : null);
+    else if (dice < 0.92) await perform(begin());
+    else goHome();
+    intro = false;
+    pause = 1500 + Math.random() * 2500;
   }
-}
-let pointed = true;
-function homePlace() {
-  pkb!.style.transition = 'none';
-  pkb!.classList.remove('roam');
-  const p = here();
-  pkb!.classList.add('roam');
-  void pkb!.offsetWidth;
-  pkb!.style.transition = '';
-  return p;
 }
 
 /* ---------- Fallback face and the button's own moves ---------- */

@@ -1,6 +1,7 @@
 /**
  * Site-wide flow field: fine lines carried by curl noise (the curl of a smooth noise field, so the flow swirls and
- * never bunches up), curling around the mouse. Plain 2D canvas, no WebGL.
+ * never bunches up), curling around the mouse. It answers the visitor (founder-requested, Dec 2026): scrolling makes the
+ * lines stream past, a click or tap sends a ring through them, and they part behind PK Buddy ('pkb:wake'). Plain 2D canvas, no WebGL.
  *
  * Every canvas[data-flowfield] gets its own field: one fixed behind the whole page (BaseLayout), and one in each dark zone
  * that paints its own background (home lower half, footer). Loaded after the page has finished loading, when the
@@ -20,6 +21,31 @@ addEventListener(
 );
 document.documentElement.addEventListener('pointerleave', () => {
   pointer.x = pointer.y = -1e4;
+});
+
+// Scroll speed, rings from clicks, and PK Buddy's wake. Read by every field; each fades by itself.
+let warp = 0;
+let lastScroll = scrollY;
+addEventListener(
+  'scroll',
+  () => {
+    warp = Math.max(-11, Math.min(11, warp * 0.7 - (scrollY - lastScroll) * 0.09));
+    lastScroll = scrollY;
+  },
+  { passive: true },
+);
+let rings: { x: number; y: number; at: number }[] = [];
+addEventListener(
+  'pointerdown',
+  (e) => {
+    rings = [...rings.slice(-2), { x: e.clientX, y: e.clientY, at: performance.now() }];
+  },
+  { passive: true },
+);
+const wake = { x: 0, y: 0, vx: 0, vy: 0, at: -1e4 };
+addEventListener('pkb:wake', (e) => {
+  [wake.x, wake.y, wake.vx, wake.vy] = (e as CustomEvent<number[]>).detail;
+  wake.at = performance.now();
 });
 
 document.querySelectorAll<HTMLCanvasElement>('canvas[data-flowfield]').forEach((c) => {
@@ -101,6 +127,17 @@ function start(canvas: HTMLCanvasElement) {
     const mx = pointer.x - box.left;
     const my = pointer.y - box.top;
 
+    const now = performance.now();
+    warp *= 0.94;
+    const pull = still() ? 0 : warp;
+    const waves = still() ? [] : rings.filter((g) => now - g.at < 700).map((g) => {
+      const k = (now - g.at) / 700;
+      return { x: g.x - box.left, y: g.y - box.top, r: 30 + 430 * (1 - (1 - k) ** 2), k: (1 - k) * 9 };
+    });
+    const drag = !still() && now - wake.at < 120;
+    const wx = wake.x - box.left;
+    const wy = wake.y - box.top;
+
     const e = 1.5;
     const speed = 1.6;
     for (let pass = 0; pass < 2; pass++) {
@@ -120,6 +157,22 @@ function start(canvas: HTMLCanvasElement) {
           const k = (1 - d2 / 32000) * 3.2;
           vx += (-dy / Math.sqrt(d2 + 1)) * k;
           vy += (dx / Math.sqrt(d2 + 1)) * k;
+        }
+        vy += pull * (0.55 + (i % 7) / 8); // nearer lines pass faster
+        for (const g of waves) {
+          const gx = x - g.x, gy = y - g.y, d = Math.hypot(gx, gy) || 1, off = Math.abs(d - g.r);
+          if (off < 60) {
+            vx += (gx / d) * g.k * (1 - off / 60);
+            vy += (gy / d) * g.k * (1 - off / 60);
+          }
+        }
+        if (drag) {
+          const gx = x - wx, gy = y - wy, d = Math.hypot(gx, gy) || 1;
+          if (d < 150) {
+            const k = 1 - d / 150;
+            vx += ((gx / d) * 5 - wake.vx / 260) * k;
+            vy += ((gy / d) * 5 - wake.vy / 260) * k;
+          }
         }
         const nx = x + vx, ny = y + vy;
         age[i]++;
