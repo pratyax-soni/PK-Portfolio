@@ -67,6 +67,8 @@ export function findSpot(w: number, h: number, { mouse, last, near, only }: Ask 
   const clickable = boxes(CLICKABLE).filter((r) => !big(r));
   const text = boxes(TEXT, true);
 
+  const scene = document.querySelector('[data-scene]')?.getBoundingClientRect();
+
   const free = (s: Spot) => {
     // His drawn shape, without the empty corners of the picture.
     const me = {
@@ -78,6 +80,7 @@ export function findSpot(w: number, h: number, { mouse, last, near, only }: Ask 
     if (me.top < top || me.bottom > bottom + 1) return false;
     if (mouse && Math.hypot(mouse.x - (s.x + w / 2), mouse.y - (s.y + h / 2)) < (near ? 105 : 170)) return false;
     if (last && Math.hypot(last.x - s.x, last.y - s.y) < (phone ? 110 : 240)) return false;
+    if (!near && !only && scene && cross(me, scene) > w * h * 0.25) return false; // the home page's 3D scene stays clear
     const roomy = { left: me.left - 6, right: me.right + 6, top: me.top - 6, bottom: me.bottom - 2 };
     if (clickable.some((r) => cross(roomy, r) > 0)) return false;
     const covered = text.reduce((sum, r) => sum + cross(me, r), 0) / ((me.right - me.left) * (me.bottom - me.top));
@@ -124,7 +127,10 @@ export function findSpot(w: number, h: number, { mouse, last, near, only }: Ask 
       kind: 'float',
       lean: 0,
     }));
-    const far = (s: Spot) => gap({ left: s.x, right: s.x + w, top: s.y, bottom: s.y + h }, near) + Math.random() * 40;
+    // Beside something big (the home page's 3D scene), not in front of it, when there is room.
+    const wide = (near.right - near.left) * (near.bottom - near.top) > w * h * 8;
+    const far = (s: Spot) =>
+      (wide && cross({ left: s.x, right: s.x + w, top: s.y, bottom: s.y + h }, near) > w * h * 0.3 ? 1000 : 0) + gap({ left: s.x, right: s.x + w, top: s.y, bottom: s.y + h }, near) + Math.random() * 40;
     return (
       [...around, ...perches, ...floats, ...edges]
         .map((s) => ({ s, d: far(s) }))

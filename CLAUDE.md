@@ -214,9 +214,13 @@ TODO.md (founder photos, project screenshots, resume PDF).
   questions as tap-to-send chips (text only). Project tags use `serviceLabel(slug)`, never the raw slug.
 - `lead-engine/` is a separate Python app (FastAPI, SQLAlchemy, its own DB, own Brevo account on a separate domain). It never
   touches the website, D1 or the site's Brevo key. It never sends an email a person did not approve. Setup and rules: lead-engine/README.md.
-- Pointer tilt (`scripts/tilt.ts`, `data-tilt`): hero collage and capability cards lean toward the mouse via the CSS `rotate`
+- Home hero in 3D (founder-requested, Dec 2026, "a website from 2080"): `Hero.astro` + `scripts/hero3d.ts`. CSS 3D only. The screenshots
+  are slabs; their real parts (product cards, bill, menu, listed as cuts in Hero.astro) are the SAME picture file cropped, so nothing
+  extra downloads: keep src/srcset/sizes identical. New screenshot → re-measure the cuts. It turns with the mouse, opens when PK Buddy scans
+  it (`pkb:scan`), ripples on click, and flies apart on scroll into the Globe. Labels must be true of what the screenshot shows.
+- Pointer tilt (`scripts/tilt.ts`, `data-tilt`): the capability cards lean toward the mouse via the CSS `rotate`
   property (adds to reveal transforms), with `[data-spot]` lights moved by transform. Mouse only; off with reduced motion or the
-  Motion switch. It is interaction, not drift: keep it to these two places.
+  Motion switch. It is interaction, not drift: keep it to these cards.
 - Founder-requested (Dec 2026): a curl-noise flow field behind every page (`scripts/curl.ts`, 2D canvas `canvas[data-flowfield]`:
   one fixed in BaseLayout, plus a sticky one in each dark zone that paints its own background — home lower half, footer;
   not on owner pages). Loaded after page load + idle, each runs only on screen, 30 fps and fewer lines on phones, still

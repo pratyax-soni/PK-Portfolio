@@ -422,6 +422,7 @@ async function attend(el: Element, why: Why) {
     seen = el;
     bot.face('open');
     holo?.scan(eyes(), r);
+    dispatchEvent(new CustomEvent('pkb:scan', { detail: el })); // the home page's 3D scene opens (hero3d.ts)
     if (!narrow() && Math.random() < 0.25) say(pick(NICE), 2400);
     await wait(1500);
     if (t !== trip) return;
@@ -507,7 +508,7 @@ function follow() {
       if (e.pointerType !== 'mouse') return;
       const t = e.target as Element;
       let el = t.closest?.(THINGS) ?? null;
-      el = el?.closest('main :is(a, button)') ?? el; // the whole link or button, not the words in it
+      el = t.closest?.('[data-scene]') ?? el?.closest('main :is(a, button)') ?? el; // the whole link or button, not the words in it
       if (el === over) return;
       over = el;
       clearTimeout(dwell);

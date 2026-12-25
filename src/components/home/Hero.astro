@@ -1,16 +1,52 @@
 ---
 /**
  * Home hero: the promise on the left, a collage of our own products on the right (real screenshots with
- * sample data, plus one small interface card describing a real DukaanOS feature). Cards rise in on load
- * (CSS only): the collage swings in from a slight 3D angle, then leans toward the mouse (scripts/tilt.ts) with the
- * note card floating in front. Scrolling on, the Globe section below picks up the story.
+ * sample data, plus one small interface card describing a real DukaanOS feature) in real 3D: the screens are slabs over
+ * a grid floor, and the real parts of each screen lift off it as separate layers. A part is the same picture file cropped,
+ * so nothing extra is downloaded. scripts/hero3d.ts moves it all; without it the CSS pose stands still.
  * If the headline changes, update OG_TITLE in scripts/build-brand.mjs and run `pnpm brand`.
  */
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { availability } from '../../config/studio';
 import dukaanBilling from '../../assets/projects/dukaanos-billing.webp';
 import dukaanPhone from '../../assets/projects/dukaanos-phone.webp';
 import peakcut from '../../assets/projects/peakcut-home.webp';
+
+// One picture used many times: the attributes must be identical so the browser downloads it once.
+const picture = async (src: ImageMetadata, widths: number[], sizes: string) => {
+  const i = await getImage({ src, widths, sizes });
+  return { src: i.src, srcset: i.srcSet.attribute, sizes, width: src.width, height: src.height, alt: '', decoding: 'async' as const };
+};
+const main = await picture(dukaanBilling, [640, 960, 1400], '(min-width: 1024px) 44vw, 72vw');
+const phone = await picture(dukaanPhone, [200, 320, 480], '(min-width: 1024px) 14vw, 50vw');
+
+// A part of a screenshot: its place in the picture (x, y, w, h) and how high it lifts.
+type Cut = [kind: string, x: number, y: number, w: number, h: number, z: number];
+const cut = (W: number, H: number) => ([kind, x, y, w, h, z]: Cut) => ({
+  kind,
+  z,
+  cx: ((x + w / 2) / W - 0.5).toFixed(3),
+  cy: ((y + h / 2) / H - 0.5).toFixed(3),
+  style: `left:${((x / W) * 100).toFixed(3)}%;top:${((y / H) * 100).toFixed(3)}%;width:${((w / W) * 100).toFixed(3)}%;height:${((h / H) * 100).toFixed(3)}%;--z:${z}px`,
+  img: `width:${((W / w) * 100).toFixed(2)}%;left:${((-x / w) * 100).toFixed(2)}%;top:${((-y / h) * 100).toFixed(2)}%`,
+});
+const products: Cut[] = [278, 475, 673].flatMap((y, r) =>
+  [265, 450, 635, 820].map((x, c): Cut => ['product', x, y, 172, 185, 46 + ((r * 5 + c * 3) % 4) * 22]),
+);
+const billing = [
+  ['menu', 0, 0, 241, 875, 44] as Cut,
+  ['search', 265, 168, 727, 43, 50] as Cut,
+  ...products,
+  ['bill', 1008, 169, 368, 706, 92] as Cut,
+].map(cut(1400, 875));
+const phoneParts = (
+  [
+    ['search', 32, 286, 716, 88, 34],
+    ['product', 34, 632, 342, 532, 78],
+    ['product', 404, 632, 342, 532, 48],
+    ['nav', 0, 1558, 780, 130, 26],
+  ] as Cut[]
+).map(cut(780, 1688));
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -43,13 +79,14 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
       </div>
     </div>
 
-    <figure class="stage lg:col-span-7">
-      <div class="collage" aria-hidden="true" data-tilt="3">
-        <div class="card c-peak">
+    <figure class="stage lg:col-span-7" data-scene>
+      <div class="collage" aria-hidden="true" data-world>
+        <span class="floor"></span>
+        <div class="card c-peak" data-depth="-90">
           <Image src={peakcut} alt="" widths={[320, 520, 760]} sizes="(min-width: 1024px) 18vw, 34vw" loading="lazy" decoding="async" class="fill left" />
         </div>
 
-        <div class="card c-note">
+        <div class="card c-note" data-depth="120">
           <p class="note-kicker">DukaanOS · billing</p>
           <p class="note-title">Bills keep working when the internet drops</p>
           <p class="note-text">Saved on the phone first, sent to the server when the connection is back.</p>
@@ -60,29 +97,45 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
         </div>
 
         <div class="card c-main">
-          <Image
-            src={dukaanBilling}
-            alt=""
-            widths={[640, 960, 1400]}
-            sizes="(min-width: 1024px) 40vw, 72vw"
-            loading="eager"
-            fetchpriority="high"
-            class="fill"
-          />
+          <span class="edge"></span>
+          <div class="face"><img {...main} fetchpriority="high" class="fill" /></div>
+          {billing.map((p) => <span class:list={['slot', p.kind]} style={p.style} />)}
+          {billing.map((p) => (
+            <div class:list={['part', p.kind]} style={p.style} data-z={p.z} data-x={p.cx} data-y={p.cy}>
+              <img {...main} style={p.img} />
+            </div>
+          ))}
+          <span class="tag t-stock">Stock left, on every item</span>
+          <span class="tag t-bill">The bill adds itself up</span>
         </div>
 
-        <div class="card c-phone">
-          <Image src={dukaanPhone} alt="" widths={[200, 320, 480]} sizes="(min-width: 1024px) 14vw, 40vw" loading="eager" fetchpriority="low" decoding="async" class="fill" />
+        <div class="card c-phone" data-depth="95">
+          <span class="edge"></span>
+          <div class="face"><img {...phone} class="fill" /></div>
+          {phoneParts.map((p) => <span class:list={['slot', p.kind]} style={p.style} />)}
+          {phoneParts.map((p) => (
+            <div class:list={['part', p.kind]} style={p.style} data-z={p.z} data-x={p.cx} data-y={p.cy}>
+              <img {...phone} style={p.img} />
+            </div>
+          ))}
+          <span class="tag t-phone">Same shop, on the phone</span>
         </div>
       </div>
-      <figcaption class="mt-5 text-step--1 text-muted">
+      <figcaption class="mt-5 lg:mt-10 text-step--1 text-muted">
         <span class="sr-only">Screenshots: </span>Screens from our own products, DukaanOS and PeakCut, shown with sample data.
       </figcaption>
     </figure>
   </div>
 </section>
 
+<script>
+  import '../../scripts/hero3d';
+</script>
+
 <style>
+  .hero {
+    overflow-x: clip; /* parts that come toward the visitor may pass the screen's edge */
+  }
   .dot {
     width: 0.5rem;
     height: 0.5rem;
@@ -106,25 +159,129 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
     display: inline-block;
   }
 
+  .ctas {
+    position: relative;
+    z-index: 1; /* never under a part of the 3D scene */
+  }
+
   /* Collage: two rows of rounded cards, in a little 3D space (the note floats 40px in front of the screens). */
   .stage {
-    perspective: 1600px;
+    perspective: 1300px;
+    perspective-origin: 45% 30%;
   }
   .collage {
+    position: relative;
     transform-style: preserve-3d;
-    transition: rotate 0.7s var(--ease);
+    transform: rotateX(14deg) rotateY(-20deg);
     display: grid;
     grid-template-columns: 1fr 1.15fr 0.62fr;
     grid-template-rows: auto auto;
     gap: clamp(0.5rem, 1.2vw, 0.9rem);
   }
+  /* A grid floor under the screens, fading out toward its edges. */
+  .floor {
+    position: absolute;
+    inset: auto -14% -9%;
+    height: 105%;
+    transform-origin: 50% 100%;
+    transform: translateZ(-20px) rotateX(62deg);
+    background:
+      radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent),
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, transparent) 0 1.5px, transparent 1.5px 3.5rem),
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 45%, transparent) 0 1.5px, transparent 1.5px 3.5rem);
+    -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent);
+    mask-image: radial-gradient(closest-side, #000 20%, transparent);
+    pointer-events: none;
+  }
+  /* A screen: a slab with a lit edge, its picture, and the parts that lift off it. */
+  .c-main,
+  .c-phone {
+    transform-style: preserve-3d;
+  }
+  .edge,
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .edge {
+    transform: translateZ(-14px);
+    background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 75%, #fff), color-mix(in srgb, var(--accent) 60%, #0b0d10));
+    box-shadow: 0 40px 70px -20px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .face {
+    overflow: hidden;
+  }
+  /* The empty place a part leaves on its screen. */
+  .slot {
+    position: absolute;
+    border-radius: clamp(4px, 0.75vw, 10px);
+    background: #eceff5;
+    box-shadow: inset 0 0 0 1px rgb(53 80 204 / 0.16);
+  }
+  .slot.menu {
+    border-radius: var(--radius-card) 0 0 var(--radius-card);
+    background: #0a1230;
+  }
+  .slot.nav {
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+  .part {
+    position: absolute;
+    overflow: hidden;
+    border-radius: clamp(4px, 0.75vw, 10px);
+    box-shadow: 0 10px 20px -8px rgb(11 13 16 / 0.35);
+    transform: translateZ(calc(var(--z) * 0.6));
+  }
+  .part.menu {
+    border-radius: var(--radius-card) 0 0 var(--radius-card);
+  }
+  .part.nav {
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+  .part img {
+    position: absolute;
+    max-width: none;
+    height: auto;
+  }
+  .tag {
+    position: absolute;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: #fff;
+    background: #0b0d10;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent), 0 8px 24px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+    transform: translateZ(210px);
+    opacity: 0;
+  }
+  .stage:global(.open) .tag {
+    opacity: 1;
+  }
+  .t-stock {
+    left: 24%;
+    bottom: 24%;
+  }
+  .t-bill {
+    right: 1%;
+    bottom: 6%;
+  }
+  .t-phone {
+    right: 4%;
+    bottom: 27%;
+  }
   .card {
     position: relative;
-    overflow: hidden;
     border-radius: var(--radius-card);
     background: var(--glass-bg);
     border: 1px solid transparent;
     box-shadow: var(--glass-shine), var(--shadow-lift);
+  }
+  .c-peak {
+    overflow: hidden;
+    transform: translateZ(-70px);
   }
   .fill {
     width: 100%;
@@ -147,13 +304,13 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
     grid-row: 1;
     z-index: 2;
     align-self: end;
-    margin-bottom: -4.5rem;
+    margin: 0 0 -0.75rem 6%;
     padding: clamp(0.9rem, 1.6vw, 1.4rem);
     display: grid;
     align-content: start;
     gap: 0.4rem;
     box-shadow: var(--glass-shine), var(--glass-drop);
-    translate: 0 0 40px;
+    transform: translateZ(100px);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
   }
@@ -168,6 +325,7 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
     aspect-ratio: 390 / 844;
     align-self: start;
     border-radius: calc(var(--radius-card) + 4px);
+    transform: translateZ(78px);
   }
   .note-kicker {
     font-size: 0.72rem;
@@ -218,23 +376,27 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
   /* Phones: no shrunken desktop screenshots. The note card and the real phone screen, side by side. */
   @media (max-width: 40rem) {
     .collage {
+      transform: rotateX(12deg) rotateY(-12deg);
       grid-template-columns: 1.5fr 1fr;
       grid-template-rows: auto;
       align-items: start;
     }
     .c-peak,
-    .c-main {
+    .c-main,
+    .tag {
       display: none;
     }
     .c-note {
       grid-column: 1;
       grid-row: 1;
       align-self: start;
-      margin: 2.5rem -3.5rem 0 0;
+      margin: 2.5rem -3.5rem 0 0.4rem;
+      transform: translateZ(45px);
     }
     .c-phone {
       grid-column: 2;
       grid-row: 1;
+      transform: translateZ(20px);
     }
   }
   @media (max-width: 30rem) {
@@ -261,25 +423,13 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
     .ctas {
       animation-delay: 140ms;
     }
-    .card {
-      animation: nudge-far var(--dur-section) var(--ease) backwards;
-    }
-    /* The whole collage swings in from a slight angle (primary), while each card settles (secondary). Movement
+    /* The whole collage swings in from a slight angle (primary), while the script opens the layers (secondary). Movement
        only: the screenshots are painted from the first frame. */
     .collage {
       animation: swing-in 1s var(--ease) backwards;
     }
-    .collage:global(.is-tilting) {
-      transition-duration: 0.15s;
-    }
-    .c-note {
-      animation-delay: 60ms;
-    }
-    .c-main {
-      animation-delay: 120ms;
-    }
-    .c-phone {
-      animation-delay: 180ms;
+    .tag {
+      transition: opacity 0.35s var(--ease);
     }
   }
   @keyframes nudge {
@@ -289,12 +439,7 @@ import peakcut from '../../assets/projects/peakcut-home.webp';
   }
   @keyframes swing-in {
     from {
-      transform: rotateX(12deg) rotateY(-14deg) translateY(24px);
-    }
-  }
-  @keyframes nudge-far {
-    from {
-      transform: translateY(16px);
+      transform: rotateX(30deg) rotateY(-42deg) translateY(24px);
     }
   }
 </style>
