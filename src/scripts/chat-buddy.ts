@@ -3,27 +3,29 @@
  * is idle (ChatWidget.astro). Plain script and CSS: no React (it would cost ~68 KB on every page, see CLAUDE.md) and
  * no Rive (a new dependency plus an animation file). Nothing here re-renders: a state is one data attribute.
  *
- * PK Buddy is the mascot drawn in public/pk-buddy.svg, fetched here and put inside his button. He stands at the
- * bottom right, peeking in from the edge just behind the Ask us button. States (data-state on .pkb; the CSS moves him):
+ * PK Buddy is the 3D robot mascot (pictures in public/pk-bot.webp, drawn by pk-bot.ts on the canvas in his button). He
+ * stands at the bottom right, peeking in from the edge just behind the Ask us button. States (data-state on .pkb):
  *   away         off screen, before he arrives;
- *   peek         slides in, head tilted, looking at the visitor;
- *   idle         breathes, blinks at random, small head movement;
- *   greeting     head tilt and a speech bubble (with a wave unless data-nowave);
- *   wave         waves (the arm only, never the whole body);
- *   point        points at Ask us, which gets a soft blue light;
- *   interacting  the mouse is on him: leans in, eyebrows up;
- *   chat-open    the chat window is open: he stands beside it, still;
+ *   peek         slides in, looking at the visitor;
+ *   idle         blinks at random, glances around; after 45 s without any input he naps (first movement wakes him);
+ *   greeting     happy eyes and a speech bubble (with a wave unless told otherwise);
+ *   wave         waves;
+ *   point        looks and points down at Ask us, which gets a soft blue light;
+ *   interacting  the mouse is on him: leans in, laughing;
+ *   chat-open    the chat window is open: star eyes, then he stands beside it, looking at it;
  *   return       going back to his place after the chat closes.
  * One bubble at a time. The first page of a visit gets the short intro: "Hey! Need a hand?" with a wave, later
  * "Looking to build something awesome?", later still he points at Ask us ("Let's talk about your project!"). Other pages
  * of the same visit get no greetings (sessionStorage pk-chat-hello, listed on /privacy). Opening the chat shows
  * "Hi! I'm PK Buddy. What are you looking to build?" beside it, when there is room.
  *
- * His button opens the chat by clicking Ask us, so the chat code (chat.ts, /api/chat) is untouched. Eyes and head turn
- * toward the mouse only when it is near him. He tucks further out while the page scrolls. Nothing moves with reduced
- * motion or the Motion switch off (he still shows, and the first greeting shows without movement). Blinking and the
- * idle loops stop while the tab is hidden. If the drawing can't load, the earlier small face peeks in instead.
+ * His button opens the chat by clicking Ask us, so the chat code (chat.ts, /api/chat) is untouched. He turns toward the
+ * mouse only when it is near him. He tucks further out while the page scrolls. Nothing moves with reduced motion or the
+ * Motion switch off (he still shows, and the first greeting shows without movement). Everything stops while the tab is
+ * hidden. If his pictures can't load, the earlier small face peeks in instead.
  */
+import { createBot, type Arm, type Bot, type Face } from './pk-bot';
+
 const toggle = document.querySelector<HTMLButtonElement>('[data-chat-toggle]');
 const root = document.querySelector<HTMLElement>('[data-chat]');
 const panel = document.getElementById('chat-panel');
@@ -32,7 +34,7 @@ const buddySay = buddy?.querySelector<HTMLElement>('[data-buddy-say]');
 const pkb = document.querySelector<HTMLElement>('[data-pkb]');
 const pkbSay = pkb?.querySelector<HTMLElement>('[data-pkb-say]');
 const pkbBtn = pkb?.querySelector<HTMLButtonElement>('[data-pkb-btn]');
-const fig = pkb?.querySelector<HTMLElement>('[data-pkb-fig]');
+const fig = pkb?.querySelector<HTMLCanvasElement>('[data-pkb-fig]');
 
 const calm = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
@@ -51,25 +53,41 @@ type Move = (typeof MOVES)[number];
 type State = 'away' | 'peek' | 'idle' | 'greeting' | 'wave' | 'point' | 'interacting' | 'chat-open' | 'return';
 
 let mascot = false;
+let bot: Bot | null = null;
 let count = 0;
 let gen = 0; // bumped when the chat opens or closes: any scripted sequence still running stops
 
 /* ---------- PK Buddy ---------- */
 
 const getState = () => (pkb?.dataset.state ?? 'away') as State;
-const setState = (s: State) => {
-  if (pkb) pkb.dataset.state = s;
+// What the robot does in each state: face, arm and where he looks (left/right, up/down; -1 to 1).
+const POSES: Partial<Record<State, [Face, Arm, number, number]>> = {
+  peek: ['open', 'rest', -0.45, 0],
+  idle: ['open', 'rest', -0.25, 0],
+  greeting: ['happy', 'wave', -0.2, 0.15],
+  wave: ['happy', 'wave', -0.2, 0.1],
+  point: ['open', 'point', -0.3, -1],
+  interacting: ['joy', 'rest', 0, 0.1],
+  'chat-open': ['open', 'rest', 0.6, 0.25],
+  return: ['happy', 'rest', -0.2, 0],
+};
+const setState = (s: State, wave = true) => {
+  if (!pkb) return;
+  pkb.dataset.state = s;
+  pkb.classList.remove('asleep');
+  const pose = POSES[s];
+  if (!pose) return;
+  bot?.face(pose[0]);
+  bot?.arm(wave ? pose[1] : 'rest');
+  bot?.look(pose[2], pose[3]);
 };
 const atHome = () => !['away', 'chat-open'].includes(getState());
 
 async function mount(): Promise<boolean> {
   if (!pkb || !fig || !toggle) return false;
   try {
-    const res = await fetch('/pk-buddy.svg');
-    if (!res.ok) return false;
-    const text = await res.text();
-    if (!text.trimStart().startsWith('<svg')) return false;
-    fig.innerHTML = text;
+    bot = await createBot(fig, calm);
+    if (!bot) return false;
     pkb.classList.add('ready');
     root?.classList.add('has-pkb');
     return true;
@@ -95,8 +113,7 @@ function say(text: string | null, ms = 4200) {
 // One scripted beat: a state (and a line) for a while, then back to idle. False if something took over meanwhile.
 async function beat(g: number, s: State, line: string | null, ms: number, wave = true) {
   if (!pkb || !toggle || g !== gen || isOpen() || getState() === 'interacting') return false;
-  pkb.toggleAttribute('data-nowave', !wave);
-  setState(s);
+  setState(s, wave);
   if (line) say(line, ms);
   if (s === 'point') toggle.classList.add('pkb-pointed');
   await wait(ms);
@@ -110,7 +127,7 @@ const rest = async (g: number, ms: number) => {
 };
 
 // Beside the chat window: to its left when there is room, otherwise peeking over its top edge (the window sits in
-// front of him, so his lower half is hidden), otherwise out of the way. offset* ignore transforms, so the window's
+// front of him, so only his head shows), otherwise out of the way. offset* ignore transforms, so the window's
 // opening animation and his own position don't skew the numbers.
 function place(): 'left' | 'top' | 'out' {
   if (!pkb || !panel || panel.hidden) return 'out';
@@ -125,9 +142,9 @@ function place(): 'left' | 'top' | 'out' {
     x = panel.offsetLeft + w * 0.14 - homeRight;
     y = panel.offsetTop + panel.offsetHeight - homeBottom;
     side = 'left';
-  } else if (panel.offsetTop - h * 0.5 > 76) {
+  } else if (panel.offsetTop - h * 0.62 > 66) {
     x = panel.offsetLeft + panel.offsetWidth - 20 - homeRight;
-    y = panel.offsetTop + h * 0.5 - homeBottom;
+    y = panel.offsetTop + h * 0.38 - homeBottom; // eyes and smile above the edge
     side = 'top';
   } else {
     x = w * 1.3;
@@ -149,6 +166,12 @@ function onChatChange() {
     requestAnimationFrame(() => {
       const side = place();
       setState('chat-open');
+      // On a phone he looks down over the window's edge, otherwise across at it.
+      if (side === 'top') bot?.look(-0.2, -0.8);
+      if (!calm()) {
+        bot?.face('star');
+        window.setTimeout(() => getState() === 'chat-open' && bot?.face('open'), 1300);
+      }
       if (side === 'left') say(OPENED, 4600);
       else say(null);
     });
@@ -165,19 +188,34 @@ function openChat() {
   else toggle.click();
 }
 
-// Blinks at irregular times, now and then twice.
-function blinkLoop() {
-  window.setTimeout(() => {
-    if (pkb && !document.hidden && !calm() && getState() !== 'away') {
-      const blink = () => {
-        pkb.classList.add('blink');
-        window.setTimeout(() => pkb.classList.remove('blink'), 130);
-      };
-      blink();
-      if (Math.random() < 0.22) window.setTimeout(blink, 280);
-    }
-    blinkLoop();
-  }, 2200 + Math.random() * 4600);
+// Blinks at irregular times, now and then twice, and sometimes glances somewhere else.
+let near = false; // the mouse is close and he is looking at it
+let lastInput = performance.now();
+function lifeLoop() {
+  window.setTimeout(
+    () => {
+      if (pkb && bot && !document.hidden && !calm() && getState() !== 'away') {
+        if (getState() === 'idle' && performance.now() - lastInput > 45000) {
+          pkb.classList.add('asleep');
+          bot.face('sleepy');
+          bot.look(-0.15, -0.5);
+        } else if (!pkb.classList.contains('asleep')) {
+          bot.blink();
+          if (Math.random() < 0.22) window.setTimeout(() => bot?.blink(), 280);
+          if (getState() === 'idle' && !near && Math.random() < 0.45) {
+            bot.look(-0.8 + Math.random() * 1.1, -0.4 + Math.random() * 0.8);
+            window.setTimeout(() => getState() === 'idle' && !near && bot?.look(-0.25, 0), 1500);
+          }
+        }
+      }
+      lifeLoop();
+    },
+    2200 + Math.random() * 4200,
+  );
+}
+function awake() {
+  lastInput = performance.now();
+  if (pkb?.classList.contains('asleep')) setState(getState());
 }
 
 function wire() {
@@ -199,6 +237,8 @@ function wire() {
     if (getState() === 'interacting') setState('idle');
   });
 
+  for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll'] as const) addEventListener(type, awake, { passive: true });
+
   // Tuck away while the page scrolls, back a moment after it stops.
   let tuckTimer = 0;
   addEventListener(
@@ -215,7 +255,7 @@ function wire() {
   // Pause the idle loops while the tab is hidden.
   document.addEventListener('visibilitychange', () => pkb.classList.toggle('paused', document.hidden));
 
-  // Eyes and head turn toward the mouse only while it is near him (he doesn't follow it around the page).
+  // He turns toward the mouse only while it is near him (he doesn't follow it around the page).
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let px = 0,
       py = 0,
@@ -232,23 +272,21 @@ function wire() {
           queued = false;
           const r = pkb.getBoundingClientRect();
           const dx = px - (r.left + r.width * 0.5);
-          const dy = py - (r.top + r.height * 0.36);
-          const d = Math.hypot(dx, dy);
-          if (calm() || !atHome() || getState() === 'point' || d > 320) {
-            pkb.style.removeProperty('--pkb-look');
-            pkb.style.removeProperty('--pkb-turn');
+          const dy = py - (r.top + r.height * 0.42);
+          const s = getState();
+          if (calm() || !['idle', 'interacting'].includes(s) || Math.hypot(dx, dy) > 380) {
+            if (near && s === 'idle') bot?.look(-0.25, 0);
+            near = false;
             return;
           }
-          const k = Math.min(1, d / 160);
-          const a = Math.atan2(dy, dx);
-          pkb.style.setProperty('--pkb-look', `${(Math.cos(a) * 1.6 * k).toFixed(2)}px ${(Math.sin(a) * 1.3 * k).toFixed(2)}px`);
-          pkb.style.setProperty('--pkb-turn', `${Math.max(-3, Math.min(3, (dx / 320) * 3)).toFixed(2)}deg`);
+          near = true;
+          bot?.look(dx / 190, -dy / 170);
         });
       },
       { passive: true },
     );
   }
-  blinkLoop();
+  lifeLoop();
 }
 
 async function arrive() {
